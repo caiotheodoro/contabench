@@ -23,7 +23,7 @@
    "path": "data/manifests/statute_mutants_freshness.json",
    "state": "behind",
    "n_differ_and_make_the_report_stale": 12,
-   "n_differ_and_are_never_run_on_a_mutant": 0
+   "n_differ_and_are_never_run_on_a_mutant": 1
   },
   "adoption": {
    "path": "data/manifests/statute_report_adoption.json",
@@ -34,7 +34,7 @@
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 12
+    "differing_files": 13
    }
   }
  },
@@ -158,6 +158,13 @@
     "syntax_tree": "differs",
     "effect": "rows_resting_on_it_and_survivors",
     "why": "its tests are not the ones the run had"
+   },
+   {
+    "path": "tests/test_statute_mutants_report.py",
+    "how": "changed",
+    "role": "test_module",
+    "effect": "none",
+    "why": "no test of the file is run on a mutant (D105)"
    },
    {
     "path": "tests/test_validation_receipt_portability.py",
@@ -295,7 +302,7 @@
    },
    {
     "key": "differing_suite_files",
-    "statement": "The adoption record lists 12 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
+    "statement": "The adoption record lists 13 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],
