@@ -287,3 +287,27 @@ That outcome is evidence only about the unmodified copy of that lane tree. It is
 4. The journal path is outside the working tree or under `.git`, does not already exist for a fresh run, and will not be copied into planted trees.
 
 Only then start a fresh journal with `make named-defects-logged JOURNAL=<new path> WORKERS=<authorized worker count>` in the explicitly authorized lane, with `CONTABENCH_NAMED_DEFECTS_HEAVY_COMMIT` set to the exact commit being measured. The target is the controlled path: before writing a journal or starting a copy it refuses when the journal path or launch directory cannot be the one requested, when the checkout is not clean, when no exact green `make validate` receipt of HEAD exists, when that environment value is absent or names another commit, or when the committed focused gate-check artifact is not internally current and held. `make named-defects-preflight JOURNAL=<path>` prints the same mechanical facts as JSON and starts nothing. The artifact control cannot prove the time of the required fresh gate-check rerun; that ordering remains procedural. None of these controls is matrix evidence. If the matrix process is interrupted, resume the same journal only under the launcher's identity rules; do not restart a non-baseline copy with a durable row, while the unmodified copy is always run again by the process that writes the report. Exit 1 or 2 writes no report and remains negative or incomplete evidence exactly as the journal records it; exit 0 or 3 is checked against its report before any record, comparison, adoption or prose claim.
+
+## Wave-21 launcher controls: the receipt is named, the journal is held, a stop is classified
+
+This section describes launcher behaviour only. No matrix was started for it, and nothing in it is matrix evidence. A `DECISIONS.md` entry for it is left to the integration stage, which owns decision numbering.
+
+**The green receipt.** The controlled path still takes its decision from `scripts/integration_gate.py` (`receipt_refusal` with the gate's required command): an exact receipt of HEAD with exit code 0 and a clean tree before and after. What is added is that the launcher also reads which file that decision was made on. `make named-defects-preflight` prints, under `validation_receipt`, the receipt path of the exact commit, whether it is present, its SHA-256 and recorded exit code, and the durable validate-progress state when one exists. A progress state (`interrupted`, a timeout) is printed as a state and is never a receipt. A launch that is allowed writes the receipt's SHA-256 into the journal header, so the journal says which receipt allowed it; if the decision is green and the file cannot be read again to be named, the launch is refused. A resumed launch is held to every control again, the receipt included.
+
+**The preflight, control by control.** `preconditions` lists each control in a fixed order with `required`, `held` and its `refusal`; `missing_preconditions` names the ones that refuse. `problems` is exactly the refusals of that list. A control that is not asked for has `held: null`: it is neither held nor missing.
+
+**The journal.** One launcher holds a journal at a time (an advisory lock for the life of the process, released by the kernel when the process dies, so there is no stale lock file). A second launcher on the same journal is refused before it writes. A stop in the middle of a write leaves a last line without its end; the next launcher ends that line before its own header, and the header records `earlier_last_line_cut_short`. Before this, a header written after a cut line was joined to it and lost.
+
+**Resume.** `--resume` refuses a journal whose first line is not a header, a journal with a line that is not a JSON object anywhere except as the last line a run wrote, and a journal whose last run ended with a report code (0 or 3). The header of a resumed run carries `earlier_run` with one of:
+
+| `classification` | What the journal shows | `evidence` |
+|---|---|---|
+| `interrupted_unobserved` | no end line and no signal line | `incomplete` |
+| `interrupted_by_signal` | a `signal` line (SIGTERM or SIGHUP, journalled as it arrived) and no end line | `incomplete` |
+| `ended_raised` | an end line with no exit code | `incomplete` |
+| `ended_without_report` | an end line with a code that is not 0 or 3 | `incomplete` |
+| `ended_with_report_code` | an end line with 0 or 3 | `complete`; not resumable |
+
+`interrupted_unobserved` does not say what stopped the process. An incomplete run gives its durable rows to a resume under the identity rules above and says nothing about a copy without a row. `make named-defects-journal JOURNAL=...` prints the same classification as `last_run`, with `integrity_problems` and `last_line_cut_short`.
+
+**Limits.** The lock is advisory and local to one machine and filesystem. SIGKILL and a machine stop cannot be journalled; they are `interrupted_unobserved`. The launcher does not stop the pytest processes of copies that were running when it was stopped: look for them (`make named-defects-harvest-status`) before a resume, or two processes may run the same copy. The receipt hash in the header is provenance a person can edit, not cryptographic authenticity.
