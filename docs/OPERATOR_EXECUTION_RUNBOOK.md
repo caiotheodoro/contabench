@@ -2436,7 +2436,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 |---|---|---|---|
 | data/manifests/operator_decision_register.json | owner/operator decision inventory | `f409d5a365c48b1fdcd5a8d678c2b950836d1d6d385755e70bd358cbeaf275ef` | 93090 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524` | 312689 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `e8351acf8abe4b98a4f20ffb7d13ab90cb1ada35ba75db2064ded4d6123dad3b` | 429120 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `b20cb5afeaf073c878184a0f8488d95dbc394aafb02d77229a5c907039252822` | 429633 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
 | data/manifests/review_operator_packet.json | professional-review operator packet | `9ae5a029818e432e5893c3445f63ba4593628787bbf037b70929a5ac16042908` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
@@ -2448,9 +2448,9 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/legal_l234_review_evidence.json | L2/L3/L4 evidence gaps and questions | `baba46b7f57ba201253d9c80cca309426fcb6ba64d553a097b7700ae95fd550c` | 71874 |
 | data/manifests/legal_l234_prototype_tests.json | prototype patch test record | `9e7285d6880d527e6a315cc5e8793954236824310598297ea94bcf6b89130ee5` | 16220 |
 | data/manifests/selective_pair_decision_packages.json | L2/L3 policy consequences | `462216df87bccc6be14088d4eb689a34418f2f33ada9e36fa81840eb45080ab6` | 45262 |
-| data/manifests/strict_json_unwalked_pair_execution_readiness.json | strict-pair execution readiness | `7cef66aa4ec78b4809e31995b70d2ed62c3a80df63c973a952ae56303518ec2b` | 30643 |
+| data/manifests/strict_json_unwalked_pair_execution_readiness.json | strict-pair execution readiness | `c2602071bcb5870e2b501aae553ad1e683fbdc43acbeb57fb609b64c718c7506` | 30643 |
 | data/manifests/strict_json_signoff.json | strict-parsing signoff state | `417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37` | 517 |
-| data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `2ff4f4045e3bdb47d467a2a4d8673ceb12a28df6762b3b7a9dd6fc55ce5be320` | 98928 |
+| data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `cfb4373d772714ba7ec0d5efb99630742f0578e60dec452b5b4d9ad2cb97d2ac` | 100063 |
 | data/manifests/strict_json_migration_rehearsal.json | completed strict migration rehearsal state | `6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef` | 44917 |
 | data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `e7073bf09063beb0218b95dd76a5fff464bbad755ca59fb3ee0a35febbb5a5b1` | 41062 |
 | data/manifests/h4_signoff.json | H4 signoff state | `1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23` | 703 |

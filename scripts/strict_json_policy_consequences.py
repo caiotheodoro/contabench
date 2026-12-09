@@ -433,6 +433,7 @@ WRITTEN_BY = {
     "data/manifests/statute_mutant_rerun_readiness.json": "make statute-mutant-rerun-readiness",
     "data/manifests/statute_freshness_endgame.json": "make statute-freshness-endgame",
     "data/manifests/operator_evidence_endgame.json": "make operator-evidence-endgame",
+    "data/manifests/operator_evidence_reversal_atlas.json": "make operator-evidence-reversal-atlas",
     "data/manifests/owner_operator_prerequisites.json": "make owner-operator-prerequisites",
     "data/manifests/reproducibility_boundary.json": (
         "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write"
