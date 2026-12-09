@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D301 and the gates that carry what each left open
+### Entries D103 to D304 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -422,4 +422,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D299 | none: the lane records an exact fail-closed named-defect matrix preflight refusal and a later byte-preserved receipt recovery, starts no matrix, creates no baseline, neutral, defect or closure evidence, and leaves the fresh gate-check rerun and current-tree matrix measurement open | 0 of 0 |
 | D300 | none: the recording entry discloses fourteen completed not-green hosted runs of the wave-20 integration history as temporary typed debt without exact evidence, records the completed failed local validation and the red statute-adoption pin without editing the pin or the report, repairs followers through owning builders, expires no temporary row, executes no conversion or measurement, creates no validation of the recording commit, closes no gate and decides nothing | 0 of 0 |
 | D301 | `issue-21-mutant-report-policy` | 1 of 1 |
+| D302 | none: the recording entry discloses the one completed failed hosted run of the wave-20 final head as temporary typed debt without exact evidence, repeats the reported failed local validations as attributed statements, leaves the red statute-adoption pin, the statute report and the adoption history unedited, expires no temporary row, executes no conversion or measurement, creates no validation of the final head or of the recording commit, closes no gate and decides nothing | 0 of 0 |
+| D303 | none: the entry records the wave-20 statute-mutant report as unreproduced measurement evidence in a hand-written standing record and makes the paper scaffold gate refuse values read from unreproduced or withdrawn measurement files and print the affected negative-result rows as withheld; it edits, withdraws, replaces or reruns no report, leaves the adoption history and its red pin as they are, creates no measurement or validation evidence, closes no gate and decides nothing | 0 of 0 |
+| D304 | none: the recording entry discloses eighteen completed not-green hosted runs of the wave-21 integration history as temporary typed debt without exact evidence, keeps cancellation and failure distinct, expires no temporary row, executes no conversion or measurement, creates no validation of any integration or recording commit, closes no gate and decides nothing | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->

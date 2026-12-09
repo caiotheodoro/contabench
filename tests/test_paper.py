@@ -13,6 +13,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import measurement_standing as standing  # noqa: E402
+
 import paper  # noqa: E402
 from contabench.audit import claims_gate as gate  # noqa: E402
 
@@ -27,6 +29,7 @@ def box(tmp_path: Path) -> Path:
     files |= {paper.OUTLINE, paper.DECISIONS}
     files |= {ev["artifact"] for c in CLAIMS["claims"] for ev in c.get("evidence", [])}
     files |= set(paper.paper_roadmap.inputs(ROOT))
+    files |= {row["artifact"] for row in standing.load(ROOT)["records"]}
     for rel in sorted(files):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)

@@ -297,12 +297,12 @@ Files that hold a hash a parser change moves (searched: `*.md`, `*.json`, `data/
 | `data/manifests/operator_evidence_execution_matrix.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make operator-evidence-execution-matrix |
 | `data/manifests/operator_evidence_reversal_atlas.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make operator-evidence-reversal-atlas |
 | `data/manifests/operator_execution_runbook.json` | `amount_parser_file`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make operator-execution-runbook |
-| `data/manifests/owner_operator_prerequisites.json` | `amount_parser_file`, `engine_fingerprint`, `envelope_parser_file`, `t1_real_rows`, `t1_real_summaries` | the hash of a file that holds it | make owner-operator-prerequisites |
 | `data/manifests/pilot_pending_amendments.json` | `engine_fingerprint` | the hash itself | scripts/recollection.py amend, per decision |
 | `data/manifests/recollection_inventory.json` | `t1_real_rows` | the hash itself | make recollection-inventory |
 | `data/manifests/recollection_plan.json` | `engine_fingerprint` | the hash itself | make recollection-plan |
 | `data/manifests/replay_receipt.json` | `engine_fingerprint`, `t1_real_rows`, `t1_real_summaries` | the hash itself | make manifests |
 | `data/manifests/reproducibility_boundary.json` | `amount_parser_file`, `engine_fingerprint`, `envelope_parser_file` | the hash of a file that holds it | PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write |
+| `data/manifests/statute_control_reproducibility.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-control-evidence |
 | `data/manifests/statute_freshness_endgame.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-freshness-endgame |
 | `data/manifests/statute_mutant_rerun_readiness.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-mutant-rerun-readiness |
 | `data/manifests/statute_mutants_freshness.json` | `amount_parser_file`, `envelope_parser_file` | the hash of a file that holds it | make statute-mutants-freshness |

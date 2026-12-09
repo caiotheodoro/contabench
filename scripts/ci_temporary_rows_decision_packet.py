@@ -96,13 +96,13 @@ def _writer_reads_no_rule() -> bool:
     return not any(name in source for name in _RULE_READERS)
 
 
-def _blockers(row: dict[str, Any], strict_ancestor_of_head: bool) -> list[str]:
+def _blockers(row: dict[str, Any], in_history_of_head: bool) -> list[str]:
     """The unmet preconditions of one row, in the order the readiness inventory lists them."""
     preflight = row["same_commit_storage_preflight"]
     out: list[str] = []
     if not row["green_strict_descendants_in_committed_receipt"]:
         out.append("strict_descendant")
-    if not strict_ancestor_of_head:
+    if not in_history_of_head:
         out.append("commit_not_in_history_of_head")
     if preflight["required_exact_evidence_to_complete_latest"] is not None:
         out.append("latest_run_completeness")
@@ -151,7 +151,8 @@ def packet(root: Path = ROOT) -> dict[str, Any]:
     for row in source_rows:
         preflight = row["same_commit_storage_preflight"]
         canonical = preflight["canonical_observation_in_committed_receipt"]
-        strict = row["head_sha"] != head and row["head_sha"] in head_ancestors
+        in_history = row["head_sha"] in head_ancestors
+        strict = row["head_sha"] != head and in_history
         priced = later_runs.get((row["head_sha"], row["run_id"]))
         if canonical is not None and priced is None:
             raise PacketError(
@@ -192,8 +193,9 @@ def packet(root: Path = ROOT) -> dict[str, Any]:
                 "permanent_cancellation_kind_holds_now": row["permanent_cancellation_kind"][
                     "holds_now"
                 ],
+                "in_history_of_head": in_history,
                 "strict_ancestor_of_head": strict,
-                "unmet_preconditions": _blockers(row, strict),
+                "unmet_preconditions": _blockers(row, in_history),
                 "displacement_rule_sensitivity": sensitivity,
             }
         )

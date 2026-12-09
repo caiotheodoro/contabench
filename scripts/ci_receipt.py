@@ -71,10 +71,14 @@ RECORDING_PATHS = (f"{EVIDENCE}/", RECEIPT, OBSERVATIONS_DOC)
 # which reads both trees.
 RUN_DISPLACEMENT_OPERATOR_PACKET = "data/integration/ci_run_displacement_operator_packet.json"
 RECURSIVE_CONVERSION_READINESS = "data/integration/ci_recursive_conversion_readiness.json"
+TEMPORARY_ROWS_DECISION_PACKET = (
+    "data/integration/ci_temporary_rows_displacement_decision_packet.json"
+)
 MERGED_RUN_JUSTIFICATIONS = "data/manifests/ci_merged_run_justifications.json"
 RECEIPT_DIGEST_HOLDERS = (
     RUN_DISPLACEMENT_OPERATOR_PACKET,
     RECURSIVE_CONVERSION_READINESS,
+    TEMPORARY_ROWS_DECISION_PACKET,
     "paper/generated/tab-provenance.tex",
 )
 # The displacement packet is an exact input-provenance follower of the recording evidence: a
@@ -91,6 +95,14 @@ RECORDING_INPUT_DIGESTS_ALLOWED = {
         MERGED_RUN_JUSTIFICATIONS,
         PROSE_CLAIMS,
         RUN_DISPLACEMENT_OPERATOR_PACKET,
+    ),
+    TEMPORARY_ROWS_DECISION_PACKET: (
+        LEDGER,
+        RECEIPT,
+        MERGED_RUN_JUSTIFICATIONS,
+        PROSE_CLAIMS,
+        RUN_DISPLACEMENT_OPERATOR_PACKET,
+        RECURSIVE_CONVERSION_READINESS,
     ),
     "paper/generated/tab-provenance.tex": (RECEIPT,),
 }

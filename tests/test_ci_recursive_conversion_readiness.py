@@ -94,6 +94,24 @@ EXPECTED_ROWS = {
     48237630373: ("f48229b5415752f489780da893795dfe3305565a", "failure"),
     48241849442: ("8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6", "failure"),
     48252709883: ("098958e44e92b9128049f1f3eeef8af6a71f61c4", "failure"),
+    48265925763: ("fd19329523905168b2fd487905b59d3e85865e6c", "cancelled"),
+    48265961618: ("cd7f1801f5a664e64ca100ca8405a458a1961813", "failure"),
+    48266693016: ("9bc487e23e3378992bde7153fef7314ee924274c", "cancelled"),
+    48266708456: ("3d37b0e504bafa4e8ed2ab8931f915f04cd33ecd", "failure"),
+    48267117502: ("a995c5d8348b2918f0760bbc25f9ada8879cc3aa", "failure"),
+    48267277540: ("769da666c2cf06718000bd353aa6cd936cc7971c", "cancelled"),
+    48267547584: ("3155c02b5d1560a424dfd7e1211894d7b128d5c6", "failure"),
+    48267573387: ("3aced48d483e38451fcf4e847f65df769b3da5c7", "failure"),
+    48267658031: ("2e4a5d19ac0998c1c950ad8a181a3c7797493e28", "failure"),
+    48271963789: ("098958e44e92b9128049f1f3eeef8af6a71f61c4", "failure"),
+    48272562813: ("fb972451ab15c6bd867ecd060ddbb8087c879d04", "failure"),
+    48273353632: ("48adc22648891aa47a50ecfcf95eca36f3c0131f", "failure"),
+    48274992055: ("682c435a53884c035c603b10e4277f8bb6dbde36", "failure"),
+    48298465134: ("93d114731c8809015574dc64ef6237d58d961619", "failure"),
+    48314983788: ("3909cbaa887e2826a6355cc8e3fc85013a3267ae", "cancelled"),
+    48317104623: ("5e239b8e2701097f4657afaab7cf52458f0c1169", "cancelled"),
+    48318265920: ("377b29fdb18c17afaa141409cf7b7b7675f19cb3", "failure"),
+    48319131024: ("79667bbd6a5837c0734fd7df4061a8b64aeed364", "failure"),
 }
 
 
@@ -110,9 +128,9 @@ def test_the_committed_readiness_artifact_is_byte_current() -> None:
     assert len(artifact["input_files"]["receipt"].rsplit("#sha256:", 1)[1]) == 64
 
 
-def test_the_inventory_is_exactly_the_67_temporary_rows_with_exact_expiry_state() -> None:
+def test_the_inventory_is_exactly_the_85_temporary_rows_with_exact_expiry_state() -> None:
     data = rr.inventory(ROOT)
-    assert data["inventory"]["n_temporary_rows"] == 67
+    assert data["inventory"]["n_temporary_rows"] == 85
     rows = {row["run_id"]: row for row in data["inventory"]["rows"]}
     assert set(rows) == set(EXPECTED_ROWS)
     for run_id, (sha, conclusion) in EXPECTED_ROWS.items():
@@ -129,15 +147,18 @@ def test_the_inventory_is_exactly_the_67_temporary_rows_with_exact_expiry_state(
             assert (
                 row["readiness_state"] == "blocked_no_green_strict_descendant_in_committed_receipt"
             )
-    assert data["inventory"]["counts_by_conclusion"] == {"cancelled": 15, "failure": 52}
+    assert data["inventory"]["counts_by_conclusion"] == {"cancelled": 20, "failure": 65}
     assert data["overall_readiness"] == {
         "state": "blocked_no_green_strict_descendant_in_committed_receipt",
-        "n_rows_blocked": 67,
+        "n_rows_blocked": 85,
         "n_rows_with_green_strict_descendant": 0,
         "conversion_executed_by_this_reader": False,
         "ledger_boundary": data["overall_readiness"]["ledger_boundary"],
     }
-    assert "2026-12-09T08:53:56Z" in data["overall_readiness"]["ledger_boundary"]
+    ledger = json.loads(
+        (ROOT / "data/manifests/ci_evidence/runs_ledger.json").read_text(encoding="utf-8")
+    )
+    assert ledger["fetched_at"] in data["overall_readiness"]["ledger_boundary"]
 
 
 def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> None:
@@ -147,7 +168,7 @@ def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> N
     assert boundary["claimed_outside_ledger_rows"] == []
     assert boundary["n_unjustified_ledger_rows"] == 0
     assert boundary["unjustified_ledger_rows"] == []
-    assert boundary["n_rows_in_offline_conversion_scope"] == 67
+    assert boundary["n_rows_in_offline_conversion_scope"] == 85
     rows = {row["run_id"]: row for row in data["inventory"]["rows"]}
     successor = rows[48039728855]
     assert successor["head_sha"] == "5ad5fa00af7d79d63f162390068572f82b9f7c35"
@@ -167,10 +188,10 @@ def test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requ
     assert preflight["state"] == "blocked_owner_displacement_decision_null"
     assert preflight["counts_by_state"] == {
         "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
-        "ordinary_storage_shape_under_current_rule": 65,
+        "ordinary_storage_shape_under_current_rule": 83,
         "requires_exact_green_evidence_of_latest_in_same_conversion": 1,
     }
-    assert preflight["n_rows_ordinary_storage_shape"] == 65
+    assert preflight["n_rows_ordinary_storage_shape"] == 83
     assert preflight["conversion_executed_by_this_reader"] is False
     assert preflight["network_or_write_performed_by_this_reader"] is False
 
@@ -306,8 +327,8 @@ def test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidat
     assert candidate["schema"] == "contabench.ci_recursive_conversion_candidate_readiness.v1"
     assert candidate["candidate_not_green_by_this_reader"] is True
     assert candidate["conversion_executed_by_this_reader"] is False
-    assert candidate["n_rows"] == 67
-    assert candidate["n_exact_fetch_required"] == 67
+    assert candidate["n_rows"] == 85
+    assert candidate["n_exact_fetch_required"] == 85
     assert {row["run_id"] for row in candidate["rows"]} == set(EXPECTED_ROWS)
     assert {row["state"] for row in candidate["rows"]} == {"exact_fetch_required"}
     command = candidate["fetch_command"]

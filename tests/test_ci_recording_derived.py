@@ -574,9 +574,15 @@ def test_the_listed_files_are_the_only_ones_that_print_the_receipts_digest() -> 
     for rel in (ci.OBSERVATIONS_DOC, ci.LEDGER, *ci.RECEIPT_DIGEST_HOLDERS):
         other = ci.sha256_bytes((ROOT / rel).read_bytes())[: ci.DIGEST_LENGTH]
         if rel == ci.LEDGER:
-            expected = {ci.RUN_DISPLACEMENT_OPERATOR_PACKET, ci.RECURSIVE_CONVERSION_READINESS}
+            expected = {
+                ci.RUN_DISPLACEMENT_OPERATOR_PACKET,
+                ci.RECURSIVE_CONVERSION_READINESS,
+                ci.TEMPORARY_ROWS_DECISION_PACKET,
+            }
         elif rel == ci.RUN_DISPLACEMENT_OPERATOR_PACKET:
-            expected = {ci.RECURSIVE_CONVERSION_READINESS}
+            expected = {ci.RECURSIVE_CONVERSION_READINESS, ci.TEMPORARY_ROWS_DECISION_PACKET}
+        elif rel == ci.RECURSIVE_CONVERSION_READINESS:
+            expected = {ci.TEMPORARY_ROWS_DECISION_PACKET}
         else:
             expected = set()
         assert _files_printing(other) == expected, rel

@@ -151,10 +151,10 @@ Predicted stale and not moved by a walk (stale after a signature until its targe
 | `data/manifests/operator_evidence_execution_matrix.json` | make operator-evidence-execution-matrix | 5 of 5 | no |
 | `data/manifests/operator_evidence_reversal_atlas.json` | make operator-evidence-reversal-atlas | 5 of 5 | no |
 | `data/manifests/operator_execution_runbook.json` | make operator-execution-runbook | 5 of 5 | no |
-| `data/manifests/owner_operator_prerequisites.json` | make owner-operator-prerequisites | 5 of 5 | no |
 | `data/manifests/recollection_inventory.json` | make recollection-inventory | 2 of 5 | no |
 | `data/manifests/recollection_plan.json` | make recollection-plan | 4 of 5 | yes |
 | `data/manifests/reproducibility_boundary.json` | PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write | 5 of 5 | no |
+| `data/manifests/statute_control_reproducibility.json` | make statute-control-evidence | 5 of 5 | no |
 | `data/manifests/statute_freshness_endgame.json` | make statute-freshness-endgame | 5 of 5 | no |
 | `data/manifests/statute_mutant_rerun_readiness.json` | make statute-mutant-rerun-readiness | 5 of 5 | no |
 | `data/manifests/statute_mutants_freshness.json` | make statute-mutants-freshness | 5 of 5 | no |

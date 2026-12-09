@@ -424,6 +424,7 @@ WRITTEN_BY = {
     "data/manifests/recollection_inventory.json": "make recollection-inventory",
     "data/manifests/statute_mutants_report.json": "make statute-mutants (over an hour)",
     "data/manifests/statute_mutants_freshness.json": "make statute-mutants-freshness",
+    "data/manifests/statute_control_reproducibility.json": "make statute-control-evidence",
     "data/manifests/statute_mutants_report_origin.json": (
         "written by hand when a report is imported from another session's run (D105); "
         "a full run deletes it"

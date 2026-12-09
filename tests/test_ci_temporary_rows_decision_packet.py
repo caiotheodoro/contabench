@@ -178,7 +178,7 @@ def test_the_descendant_boundary_is_ancestry_only(packet: dict) -> None:
     rows = packet["rows"]
     assert boundary["synthetic_commit"] == "f" * 40
     assert boundary["n_rows_answerable_by_ancestry"] == sum(
-        row["strict_ancestor_of_head"] for row in rows
+        row["in_history_of_head"] for row in rows
     )
     assert boundary["n_rows_answerable_by_ancestry"] + boundary[
         "n_rows_not_answerable_by_ancestry"
@@ -195,8 +195,11 @@ def test_the_descendant_boundary_is_ancestry_only(packet: dict) -> None:
     )
     for row in rows:
         assert ("commit_not_in_history_of_head" in row["unmet_preconditions"]) is (
-            not row["strict_ancestor_of_head"]
+            not row["in_history_of_head"]
         )
+        if row["head_sha"] == "79667bbd6a5837c0734fd7df4061a8b64aeed364":
+            assert row["in_history_of_head"] is True
+            assert row["strict_ancestor_of_head"] is False
 
 
 def test_the_dry_run_rewrite_reported_is_the_rewrite_of_the_tree(packet: dict) -> None:

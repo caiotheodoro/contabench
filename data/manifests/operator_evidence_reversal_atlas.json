@@ -3013,12 +3013,6 @@
       "kind": "reversal:hash_holder"
     },
     {
-      "artifact": "data/manifests/owner_operator_prerequisites.json",
-      "dependent": "strict-policy-walkback-consequences",
-      "detail": "make owner-operator-prerequisites",
-      "kind": "reversal:hash_holder"
-    },
-    {
       "artifact": "data/manifests/pilot_pending_amendments.json",
       "dependent": "strict-policy-walkback-consequences",
       "detail": "scripts/recollection.py amend, per decision",
@@ -3046,6 +3040,12 @@
       "artifact": "data/manifests/reproducibility_boundary.json",
       "dependent": "strict-policy-walkback-consequences",
       "detail": "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write",
+      "kind": "reversal:hash_holder"
+    },
+    {
+      "artifact": "data/manifests/statute_control_reproducibility.json",
+      "dependent": "strict-policy-walkback-consequences",
+      "detail": "make statute-control-evidence",
       "kind": "reversal:hash_holder"
     },
     {
@@ -3226,12 +3226,12 @@
     "operator_decision_register": {
       "bytes": 93504,
       "path": "data/manifests/operator_decision_register.json",
-      "sha256": "5d1eefc9a2bbd57c0039893c37cad27270fbff6b9dca5d649e10ad86472f1ed5"
+      "sha256": "9ad91cef6631c7a1071c0c014fb9c6de93370d3eff6790063f34f61db0479d5e"
     },
     "operator_evidence_endgame": {
       "bytes": 523812,
       "path": "data/manifests/operator_evidence_endgame.json",
-      "sha256": "b915b1e2baad3ef87d92a7389f6da35a3b98104520ab0c77524a751b5a64336f"
+      "sha256": "7123097322f93df7ed38cb29c0d76d583e2db2924a6187754ba80dd4611067b4"
     },
     "review_blind_minimum": {
       "bytes": 166232,
@@ -3241,12 +3241,12 @@
     "review_operator_packet": {
       "bytes": 60093,
       "path": "data/manifests/review_operator_packet.json",
-      "sha256": "830eee4d2d8bb74dc793cd5b40d61bcb18f2720f5676a08142bd52e0a4a0a1ff"
+      "sha256": "74cc84115295916673ffc708399396ba57aa0a7325fa08195af612b33e0e8688"
     },
     "strict_decision_evidence": {
-      "bytes": 100063,
+      "bytes": 100058,
       "path": "data/manifests/strict_json_decision_evidence.json",
-      "sha256": "cfb4373d772714ba7ec0d5efb99630742f0578e60dec452b5b4d9ad2cb97d2ac"
+      "sha256": "c46464d685b2639480f38d83d0921bc8c161b054bf3f4d1bb3a881472f848115"
     },
     "strict_pair_readiness": {
       "bytes": 30643,
@@ -3254,9 +3254,9 @@
       "sha256": "c2602071bcb5870e2b501aae553ad1e683fbdc43acbeb57fb609b64c718c7506"
     },
     "strict_policy_consequences": {
-      "bytes": 141601,
+      "bytes": 141538,
       "path": "data/manifests/strict_json_policy_consequences.json",
-      "sha256": "91fcb664d0d7e594bac3b7c4498a4f4364d61dd4a79848a86c16ce9c7c6fd58f"
+      "sha256": "66711acf26a1752d1352e8eecfaaae7285e3b8916396a94672f96ccdfde3feae"
     },
     "strict_signoff": {
       "bytes": 517,
@@ -13374,19 +13374,6 @@
           "written_by": "make operator-execution-runbook"
         },
         {
-          "artifact": "data/manifests/owner_operator_prerequisites.json",
-          "follows": [
-            "amount_parser_file",
-            "engine_fingerprint",
-            "envelope_parser_file",
-            "t1_real_rows",
-            "t1_real_summaries"
-          ],
-          "level": 3,
-          "through": "the hash of a file that holds it",
-          "written_by": "make owner-operator-prerequisites"
-        },
-        {
           "artifact": "data/manifests/pilot_pending_amendments.json",
           "follows": [
             "engine_fingerprint"
@@ -13434,6 +13421,16 @@
           "level": 2,
           "through": "the hash of a file that holds it",
           "written_by": "PYTHONPATH=src .venv/bin/python scripts/reproducibility_boundary.py --write"
+        },
+        {
+          "artifact": "data/manifests/statute_control_reproducibility.json",
+          "follows": [
+            "amount_parser_file",
+            "envelope_parser_file"
+          ],
+          "level": 2,
+          "through": "the hash of a file that holds it",
+          "written_by": "make statute-control-evidence"
         },
         {
           "artifact": "data/manifests/statute_freshness_endgame.json",
