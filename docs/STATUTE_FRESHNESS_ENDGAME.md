@@ -46,25 +46,41 @@ run, a test run, an owner policy or permission to execute.
 | killed rows still supported | 51 |
 | killed rows not supported | 0 |
 | survivors in report | 0 |
-| differing files | 12 |
+| differing files | 28 |
 | differing row-bearing files | 0 |
 
 ### 2. Exact gap decomposition, file by file
 
 | File | How | Class | Executes on a mutant | Rows resting on it | In control failures |
 |---|---|---|---|---|---|
+| `tests/test_ci_chronology.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_conversion_execution.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_merged_runs.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_ci_receipt.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_recording_derived.py` | changed | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_recording_followers.py` | changed | executing_not_row_bearing | True | — | False |
-| `tests/test_ci_recursive_conversion_readiness.py` | changed | control_bearing | True | — | True |
+| `tests/test_ci_recording_order.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_ci_recursive_conversion_readiness.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_ci_run_displacement.py` | changed | executing_not_row_bearing | True | — | False |
-| `tests/test_integration_gate.py` | changed | control_bearing | True | — | True |
+| `tests/test_ci_wave15_run_classification.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_evidence_provenance.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_final_validation_chain.py` | changed | control_bearing | True | — | True |
+| `tests/test_gb_grant_strict_boundaries.py` | added | executing_not_row_bearing | True | — | False |
+| `tests/test_generated_staleness.py` | changed | control_bearing | True | — | True |
+| `tests/test_integration_gate.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_integration_lane_run_provenance.py` | added | executing_not_row_bearing | True | — | False |
+| `tests/test_named_defect_logged_run.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_operator_evidence_endgame.py` | added | executing_not_row_bearing | True | — | False |
+| `tests/test_operator_evidence_execution_matrix.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_operator_evidence_reversal_atlas.py` | added | executing_not_row_bearing | True | — | False |
-| `tests/test_pytest_exact_coverage.py` | changed | control_bearing | True | — | True |
+| `tests/test_operator_execution_runbook.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_owner_operator_prerequisites.py` | added | executing_not_row_bearing | True | — | False |
+| `tests/test_pytest_exact_coverage.py` | added | executing_not_row_bearing | True | — | False |
 | `tests/test_pytest_skip_composition.py` | added | executing_not_row_bearing | True | — | False |
-| `tests/test_segmented_validate.py` | changed | control_bearing | True | — | True |
-| `tests/test_validation_receipt_portability.py` | changed | control_bearing | True | — | True |
+| `tests/test_reproducibility_boundary.py` | changed | control_bearing | True | — | True |
+| `tests/test_segmented_validate.py` | changed | executing_not_row_bearing | True | — | False |
+| `tests/test_statute_mutants_report.py` | changed | never_run_on_a_mutant | False | — | False |
+| `tests/test_validation_receipt_portability.py` | added | executing_not_row_bearing | True | — | False |
 
 0 differing files are row-bearing and the adoption record lists 0 kills not supported: no moved file carries a standing kill, so every killed row still rests on tests that did not move, while the files that did move would execute on a mutant and therefore break byte identity. That combination is exactly kills_supported: weaker than byte identity, stronger than partly_supported, and never an owner decision.
 
@@ -85,8 +101,8 @@ run, a test run, an owner policy or permission to execute.
 | `tests/test_prompt_contract.py` | 4 | False |
 | `tests/test_rfb_receipt.py` | 4 | False |
 | `tests/test_loss_and_calibration.py` | 3 | False |
+| `tests/test_rfb_alignment.py` | 2 | False |
 | `tests/test_conventions_and_agents.py` | 1 | False |
-| `tests/test_rfb_alignment.py` | 0 | False |
 
 the largest single-file blast radius is tests/test_transition_components.py carrying 29 of the standing killed rows; ordinary engine-test development is exactly what erodes the content class, and no artifact edit can restore what such a movement costs
 
@@ -116,7 +132,7 @@ Owner readings of the empty list; none decided:
 | 2 | faithful green exact validation receipt of the target commit | blocked upstream: the wave-17 final head carries no receipt, its focused red blockers are disclosed in DECISIONS.md D270 and the verifier report, and a commit cannot hold a receipt of itself — the receipt is local evidence adopted into the tree only for ancestors |
 | 3 | explicit heavyweight authorization naming the same commit (CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT) | not present anywhere by design: the variable is operator-local, is never committed and is not evidence |
 | 4 | clean-tree preflight: environment, anchors, mutant list, live lock, journal state | machinery committed (make statute-mutant-rerun-preflight); passing it is a precondition of a run, not evidence |
-| 5 | one full control-plus-every-mutant measurement of the target | not started on any post-wave-16 tree; the committed report measures 1257559e6af5d17e06a54602ce47bcb8892dacba exactly and no descendant |
+| 5 | one full control-plus-every-mutant measurement of the target | not started on any post-wave-16 tree; the committed report measures 09504a5c420927b59f2000d2eb93161a2885635e exactly and no descendant |
 | 6 | post-run reading order: completion, outcome, regenerated freshness/adoption, comparison checks | machinery committed; nothing to read before a run exists |
 | 7 | owner adoption decision | open gate issue-21-mutant-report-policy; a byte-fresh report would not close it, because acceptance is a policy, not a measurement |
 

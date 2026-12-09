@@ -13,9 +13,10 @@
   "incomplete_run_journal": "durable rows written before a run ended or was lost; evidence about which copies started or returned, never a completed matrix, report, verdict or adoption",
   "completed_run_journal": "durable rows of a run that ended, joined across the processes of one journal; evidence about which copies ran or were reused and what each returned, of the clone head named in its headers only, never this tree's matrix, report, verdict, count or adoption",
   "baseline_failure_run_journal": "the durable baseline row and end record of a named-defect run that stopped before any neutral or defect copy; evidence about the unmodified copy of the clone head named in its header only, never a matrix, report, verdict, count, adoption or current-tree failure",
-  "adopted_unreproduced_measurement_claim": "a measurement file carried forward from before the access protocol, bound to an engine and inputs that are not this tree's and never reproduced since; it preserves what was claimed, never a current authorized measurement"
+  "adopted_unreproduced_measurement_claim": "a measurement file carried forward from before the access protocol, bound to an engine and inputs that are not this tree's and never reproduced since; it preserves what was claimed, never a current authorized measurement",
+  "withdrawn_unreproduced_measurement_report": "a completed measurement report kept byte for byte after a dated entry withdrew it because part of it was not reproduced; it preserves what the run wrote and the reading it gave, never the tree's report, an adoption, or a finding about a row"
  },
- "n_records": 21,
+ "n_records": 22,
  "n_records_that_are_production_evidence": 0,
  "records": {
   "regeneration_only_exercise": {
@@ -429,7 +430,7 @@
     "can_exist_when": "the owning artifacts record real professional review, legal source/answer, strict-parsing and H4 signature evidence; even then this matrix remains a reader"
    },
    "facts": {
-    "sha256": "b6710aabc42a8fb0ad508e883c8d576d080f67858aa73df19ff0feab5b8cfa1d",
+    "sha256": "38ab6e661dc77333b32131958194d23a93fee24fa00cd9351f11700a6fb9bd20",
     "the_artifact_says_it_is_not_production_evidence": true,
     "the_artifact_says_no_professional_was_contacted": true,
     "the_artifact_says_no_legal_source_was_fetched": true,
@@ -477,7 +478,7 @@
     "can_exist_when": "the owning artifacts record real decisions, professional review, legal source/answer, strict-parsing and H4 signature evidence; even then this matrix remains a reader"
    },
    "facts": {
-    "sha256": "16c9a8c3ded411c41cfcd896d352302b7b28dc43e4d5d7a71f711eac11a961b7",
+    "sha256": "8671fc7437246221d3b97661b2ada5a2f1aa3a440444042ee09c943c61dda698",
     "the_artifact_says_it_is_not_production_evidence": true,
     "the_artifact_says_it_decides_nothing": true,
     "the_artifact_says_it_authorizes_nothing": true,
@@ -552,7 +553,7 @@
     "can_exist_when": "the owning artifacts record real decisions, professional review, legal source/answer, strict-parsing and H4 signature evidence; even then this reader remains a reader"
    },
    "facts": {
-    "sha256": "ac5bd033b6e5f686db34bf3fc3b4ef4d55e239d7be76f7f6f2ffac9ed5b30e0e",
+    "sha256": "b915b1e2baad3ef87d92a7389f6da35a3b98104520ab0c77524a751b5a64336f",
     "the_artifact_says_it_is_not_production_evidence": true,
     "the_artifact_says_it_decides_nothing": true,
     "the_artifact_says_it_authorizes_nothing": true,
@@ -610,7 +611,7 @@
     "can_exist_when": "the owning artifacts record real decisions, professional review, legal source/answer, strict-parsing and H4 signature evidence; even then this atlas remains a reader"
    },
    "facts": {
-    "sha256": "4768219a2d82a6a7606050b45a69ce74f3b76f81f30bf7ce464a5bffb55ccdd8",
+    "sha256": "3d354761ccbb5d632c08c9a15314495cce2cd6577c5ccd35394c52e3aca11dfc",
     "the_artifact_says_it_is_not_production_evidence": true,
     "the_artifact_says_it_decides_nothing": true,
     "the_artifact_says_it_authorizes_nothing": true,
@@ -715,7 +716,7 @@
     "can_exist_when": "the owning artifacts record real operator decisions, professional review, legal source/answer, strict-parsing and H4 signature evidence, a fresh live RFB measurement or an authorized Guard G-b probe; even then this binder remains a reader"
    },
    "facts": {
-    "sha256": "469dd64209c352ae6ce3a9d5abb0c72f072e70a8c7965efe460a03bf79cb3baf",
+    "sha256": "37d91839c3f3c7e32623273b3990021a2a495614f32c91c4e24e91831af5b2a7",
     "the_artifact_says_it_is_not_production_evidence": true,
     "the_artifact_says_it_decides_nothing": true,
     "the_artifact_says_it_authorizes_nothing": true,
@@ -1213,6 +1214,46 @@
     "a leak probe, a test_frozen build, or a current Guard G-b measurement",
     "operator permission: a passing static control is only a non-automation boundary",
     "freedom from automation hidden in Make variables or included files, which the conservative scan cannot parse"
+   ],
+   "problems": []
+  },
+  "statute_report_withdrawals": {
+   "class": "withdrawn_unreproduced_measurement_report",
+   "labelled_files": [
+    "data/withdrawn/statute_mutants_report_1257559/withdrawal.json",
+    "data/withdrawn/statute_mutants_report_1257559/statute_mutants_report.json"
+   ],
+   "production_evidence": false,
+   "production_counterpart": {
+    "path": "data/manifests/statute_mutants_report.json",
+    "command": "one authorized `make statute-mutants-report` on the tree to be reported, control and every mutant",
+    "in_the_tree": false,
+    "can_exist_when": "a full controlled measurement of the tree completes; the report the tree holds after a withdrawal is an earlier run's and is not that measurement"
+   },
+   "facts": {
+    "n_withdrawals": 1,
+    "withdrawals": [
+     {
+      "withdrawal_record": "data/withdrawn/statute_mutants_report_1257559/withdrawal.json",
+      "decision": "D301",
+      "status": "withdrawn",
+      "cause": null,
+      "run_on_commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+      "preserved_at": "data/withdrawn/statute_mutants_report_1257559/statute_mutants_report.json",
+      "preserved_sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
+      "preserved_bytes_are_the_recorded_report": true,
+      "is_the_report_of_the_tree": false,
+      "is_a_run_of_the_adoption_chain": false,
+      "listed_by_the_adoption_history_as_withdrawn": true
+     }
+    ]
+   },
+   "not_evidence_of": [
+    "the statute-mutant report of this tree or of any tree",
+    "an adopted or accepted measurement, or a class of the adoption history",
+    "a wrong row: a control list that is too long removes tests and adds no kill",
+    "a cause of the unreproduced control list, which no record in the tree proves",
+    "a measurement made by the withdrawal, which planted and ran nothing"
    ],
    "problems": []
   }

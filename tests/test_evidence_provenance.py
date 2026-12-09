@@ -61,6 +61,10 @@ def tree(tmp_path: Path) -> Path:
     (tmp_path / "data/manifests").mkdir(parents=True, exist_ok=True)
     for path in (ROOT / "data/manifests").glob("*.json"):
         shutil.copy2(path, tmp_path / "data/manifests" / path.name)
+    for path in (ROOT / "data/withdrawn").glob("statute_mutants_report_*/*.json"):
+        to = tmp_path / path.relative_to(ROOT)
+        to.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, to)
     return tmp_path
 
 
@@ -792,3 +796,53 @@ def test_owner_operator_prerequisites_label_refuses_ready_or_promoted_recording(
 
     _edit(tree, EP.OWNER_OPERATOR_PREREQUISITES_REL, promote)
     assert "the_artifact_says_it_is_not_production_evidence no longer holds" in _problems(tree)
+
+
+# --- a withdrawn statute-mutant report is kept and never the tree's report (D301) ---------
+
+STATUTE_WITHDRAWAL = "data/withdrawn/statute_mutants_report_1257559/withdrawal.json"
+STATUTE_WITHDRAWN_REPORT = (
+    "data/withdrawn/statute_mutants_report_1257559/statute_mutants_report.json"
+)
+
+
+def test_the_withdrawn_statute_report_is_labelled_and_is_not_production_evidence() -> None:
+    record = MANIFEST["records"]["statute_report_withdrawals"]
+    assert record["class"] == "withdrawn_unreproduced_measurement_report"
+    assert record["production_evidence"] is False
+    assert set(record["labelled_files"]) == {STATUTE_WITHDRAWAL, STATUTE_WITHDRAWN_REPORT}
+    (row,) = record["facts"]["withdrawals"]
+    assert row["cause"] is None
+    assert row["preserved_bytes_are_the_recorded_report"] is True
+    assert row["is_the_report_of_the_tree"] is False
+    assert row["is_a_run_of_the_adoption_chain"] is False
+    assert row["listed_by_the_adoption_history_as_withdrawn"] is True
+
+
+def test_a_withdrawn_statute_report_put_back_as_the_tree_report_is_refused(tree: Path) -> None:
+    shutil.copy2(tree / STATUTE_WITHDRAWN_REPORT, tree / EP.STATUTE_REPORT_REL)
+    assert "the withdrawn report is the report of the tree" in _problems(tree)
+
+
+def test_a_withdrawn_statute_report_whose_kept_bytes_moved_is_refused(tree: Path) -> None:
+    kept = tree / STATUTE_WITHDRAWN_REPORT
+    kept.write_bytes(kept.read_bytes() + b"\n")
+    assert "the preserved bytes are not the report the record names" in _problems(tree)
+
+
+def test_a_withdrawal_the_adoption_history_does_not_list_or_still_runs_is_refused(
+    tree: Path,
+) -> None:
+    def back_in_the_chain(history: dict) -> None:
+        row = history["withdrawn_runs"].pop()
+        history["runs"].append({"report_sha256": row["report_sha256"]})
+
+    _edit(tree, EP.STATUTE_HISTORY_REL, back_in_the_chain)
+    problems = _problems(tree)
+    assert "still a run of the adoption chain" in problems
+    assert "does not list this withdrawal" in problems
+
+
+def test_a_withdrawal_problem_of_the_adoption_history_is_a_problem_here(tree: Path) -> None:
+    _edit(tree, EP.STATUTE_HISTORY_REL, lambda h: h["withdrawal_problems"].append("x: refused"))
+    assert "x: refused" in _problems(tree)

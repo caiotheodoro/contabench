@@ -1,0 +1,39 @@
+{
+ "schema": "contabench.statute_report_withdrawal.v1",
+ "written_by": "hand, with DECISIONS.md D301; scripts/statute_report_adoption.py holds every field below to the tree and to git history and refuses a withdrawal it cannot hold",
+ "decision": "D301",
+ "withdrawn_on": "2026-12-09",
+ "status": "withdrawn",
+ "what_is_withdrawn": "The statute-mutant report of a full run on 1257559e6af5d17e06a54602ce47bcb8892dacba, as the tree's statute-mutant report and as a run the adoption history reads an earlier report against. The report file is kept byte for byte beside this record and stays in git history at the commit named below.",
+ "withdrawn_report": {
+  "preserved_at": "data/withdrawn/statute_mutants_report_1257559/statute_mutants_report.json",
+  "sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
+  "run_on_commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+  "committed_in": "edf23b03d01c5a020eeb75f69bbee16f1fdc038e",
+  "was_at": "data/manifests/statute_mutants_report.json"
+ },
+ "replaced_report": {
+  "sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
+  "run_on_commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+  "restored_to": "data/manifests/statute_mutants_report.json",
+  "restored_from": "git show 1257559e6af5d17e06a54602ce47bcb8892dacba:data/manifests/statute_mutants_report.json, byte for byte",
+  "state_on_restoration": "behind by hash, as it was before the withdrawn report replaced it; the restoration refreshes nothing"
+ },
+ "reason": {
+  "class": "control_list_not_reproduced",
+  "in_the_tree": "data/manifests/statute_report_adoption_history.json, under withdrawn_runs: read against the report it replaced, the withdrawn report puts on its control list a test that the replaced report credits to two mutants, and its control list is the replaced report's list plus entries the replaced report does not have, on an engine and on that test's file unchanged between the two run commits.",
+  "outside_the_tree": "The wave-20 independent verifier reran the control only (no mutant planted) on the tracked files of the run commit with the script's own preparation, command, deselections and environment, serial, and reported that most of the control failures this report lists did not occur, the test credited to the two mutants among them. That rerun's log is not committed; its counts are in the verifier's report and are not transcribed here.",
+  "that_rerun_is": "one control run on one machine: evidence against the withdrawn control list, not a replacement measurement and not a report of any tree"
+ },
+ "cause": null,
+ "cause_note": "Unproven. The measurement journal the report names is outside the tree and was not read. No cause is asserted by this record or by D301.",
+ "what_the_withdrawal_is_not": [
+  "a deletion: the report is preserved byte for byte and stays in git history",
+  "a finding that any row of the withdrawn report is wrong: an over-long control list can remove tests from a row and cannot add a kill",
+  "a measurement: no mutant was planted and no test was run for it",
+  "a refresh of the restored report, which is of 09504a5 and behind this tree by hash",
+  "a current-tree statute-mutant measurement, which does not exist",
+  "an owner decision on closure gate issue-21-mutant-report-policy, which stays open"
+ ],
+ "reversal": "Remove this directory and the D301 entry, copy the preserved report back over data/manifests/statute_mutants_report.json byte for byte, then make statute-mutants-freshness, make statute-report-adoption and every follower. The adoption-history pin is then red again on the same two tests; a reversal must not edit the pin."
+}
