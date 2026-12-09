@@ -7,6 +7,8 @@ it reads, `docs/CI_RUN_DISPLACEMENT_OWNER_PACKET.md` is rendered from the same p
 those volatile hashes, and `data/integration/ci_recursive_conversion_readiness.json` pins its
 four CI recording inputs in one-line references. After CI evidence is fetched, the receipt
 must therefore be rebuilt before either follower.
+`data/integration/ci_temporary_rows_displacement_decision_packet.json` joins those two
+followers and pins their hashes, so it is rebuilt after both; its document prints no hash.
 A CI-recording commit also carries a dated `DECISIONS.md` entry, and
 `data/manifests/reproducibility_boundary.json` pins the hash of `DECISIONS.md` among its inputs:
 the wave-17 final recording commit left that boundary stale because this fixed point did not own
@@ -43,6 +45,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import ci_receipt  # noqa: E402
 import ci_recursive_conversion_readiness  # noqa: E402
 import ci_run_displacement  # noqa: E402
+import ci_temporary_rows_decision_packet  # noqa: E402
 import reproducibility_boundary  # noqa: E402
 
 import paper  # noqa: E402
@@ -95,6 +98,7 @@ def regenerate_once(root: Path) -> None:
     ci_receipt.write_build(root, ci_receipt.build_receipt(root))
     ci_run_displacement.write_packet(root)
     ci_recursive_conversion_readiness.write_inventory(root)
+    ci_temporary_rows_decision_packet.write_packet(root)
     paper.build(root)
     reproducibility_boundary.write_outputs(root)
 
@@ -110,6 +114,8 @@ def follower_outputs(root: Path) -> list[str]:
             ci_run_displacement.OPERATOR_PACKET,
             ci_run_displacement.OWNER_PACKET_DOC,
             ci_recursive_conversion_readiness.OUT,
+            ci_temporary_rows_decision_packet.OUT,
+            ci_temporary_rows_decision_packet.DOC,
             reproducibility_boundary.MANIFEST_REL,
             reproducibility_boundary.DOC_REL,
             *paper_outputs,

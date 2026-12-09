@@ -596,6 +596,13 @@ integration-lane-provenance-verify: ## Fail (exit 2) when FILE pairs a known wav
 ci-conversion-rewrite: ## After the receipt is rebuilt: remove only exact-observed temporary rows and convert only rows whose permanent cancellation condition holds. With WRITE=1 writes data/manifests/ci_merged_run_justifications.json; otherwise prints the controlled rewrite. Offline; not part of validate.
 	$(PYTHON) scripts/ci_merged_runs.py conversion-rewrite $(if $(WRITE),--write,)
 
+.PHONY: ci-temporary-rows-decision-packet ci-temporary-rows-decision-packet-check
+ci-temporary-rows-decision-packet: ## Rewrite the undecided joined packet of every temporary recursive-CI row against every candidate run-displacement rule, and its generated document. Offline; decides, fetches and converts nothing.
+	$(PYTHON) scripts/ci_temporary_rows_decision_packet.py build --write
+
+ci-temporary-rows-decision-packet-check: ## The joined temporary-row/displacement packet and its document are what the committed CI inputs give; still undecided. Offline; not evidence.
+	$(PYTHON) scripts/ci_temporary_rows_decision_packet.py check
+
 .PHONY: ci-run-displacement-packet ci-run-displacement-packet-check
 ci-run-displacement-packet: ## Rewrite the machine-readable undecided run-displacement owner/operator packet and its generated owner document from committed CI evidence. Offline; decides and fetches nothing.
 	$(PYTHON) scripts/ci_run_displacement.py packet --write

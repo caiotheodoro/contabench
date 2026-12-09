@@ -1,0 +1,1833 @@
+{
+  "schema": "contabench.ci_temporary_rows_displacement_decision_packet.v1",
+  "what": "The temporary recursive-CI rows of the committed inventory read against every candidate run-displacement rule of the undecided operator packet. A layout of facts and conditional consequences. Not a decision, a recommendation, a run observation, hosted evidence, a validation receipt, exact evidence, a conversion or permission to fetch, convert, tag or close anything.",
+  "decision": null,
+  "recommended_rule": null,
+  "question": {
+    "id": "ci-run-displacement-policy",
+    "owner": "operator",
+    "owner_packet": true,
+    "text": "When a hosted run of a commit is listed after an exact stored observation of that commit, which kinds of later run displace the stored observation?",
+    "recording_surface": "a dated DECISIONS.md entry plus the code/test change it names"
+  },
+  "decision_recording_contract": {
+    "decision_surface": "/decision",
+    "current_value": null,
+    "authorized_actor": "the owner/operator named by the operator decision register, never this packet",
+    "allowed_rule_values": [
+      "latest_concluded_run_unless_inconclusive_cancellation",
+      "latest_listed_run",
+      "latest_listed_run_that_concluded_something",
+      "latest_run_on_the_observed_branch",
+      "latest_run_that_was_not_cancelled_whole"
+    ],
+    "non_rule_deferral_value": "leave_the_head_unrecorded",
+    "a_lawful_record_requires": [
+      "a dated DECISIONS.md entry naming `ci-run-displacement-policy` and the selected rule or deferral in words",
+      "an explicit answer to whether fetch continues date-order latest-run selection or is aligned with the selected displacement rule",
+      "implementation, tests, the operator-register row and this packet's undecided-state machinery changed coherently in the same commit so no artifact still asserts a decided question is open",
+      "a rollback clause naming the prior rule, the fetch semantics being restored, generated followers and validation cascade",
+      "no edit that merely suppresses the red receipt check or rewrites evidence to agree with it"
+    ],
+    "a_lawful_record_must_not": [
+      "choose a policy inside this generated packet before the dated entry exists",
+      "erase exact run records, logs, ledger rows, prose claims or green observations",
+      "treat cancellation, partial matrix success, interruption, timeout or missing evidence as a completed pass or failure",
+      "claim recursive-CI conversion eligibility without the independent green-descendant and exact-evidence preconditions"
+    ],
+    "deferral_disposition": {
+      "id": "leave_the_head_unrecorded",
+      "what": "leave the head unrecorded and the receipt red while lawful exact evidence or a later explicit policy changes the facts; no rule or fetch implementation moves",
+      "consequence": "the latest-run receipt check remains red on the wave-16 row under the rule in force; temporary recursive-CI debt remains unconverted; no evidence is erased",
+      "rollback": "remove the deferral record and return the question to undecided, or supersede it with a dated policy decision; because deferral changes no implementation, there is no code rollback beyond generated bookkeeping"
+    }
+  },
+  "inputs": {
+    "readiness_inventory": "data/integration/ci_recursive_conversion_readiness.json#sha256:171f76f5a6b9fafedf12f5004283366580072c5d04b653efff2ec56302db1a3c",
+    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:3c118122fc4cbfe3376041d36f84593fceda8f8f6253b2457ac341a553b5fdb5",
+    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:7ef895e8521b333c07bdb856a873774d8d5fbc0ed59486fb873a13085f17532b",
+    "receipt": "data/manifests/ci_receipt.json#sha256:c5750fa19f1e2464b29273d49df41218c16ce4bc889b3cb0462def07c385ab46",
+    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:4cdcc408cda67e4e62b39b77114e75ef598d377601750622404ee57ea831d5d9",
+    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:4affaf95daa79e770ae80512d0df7741ed4ed294f1203c9c4c67aa74a4e0c58f",
+    "script": "scripts/ci_temporary_rows_decision_packet.py#sha256:50117ffd0c9745899035a67e65f5b6c31b480febbcbd17d6eb43228e975d8658"
+  },
+  "ledger_boundary": {
+    "fetched_at": "2026-12-09T07:07:47Z",
+    "n_runs": 353,
+    "reading": "the committed ledger was fetched at 2026-12-09T07:07:47Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
+  },
+  "inventory_summary": {
+    "n_temporary_rows": 66,
+    "n_distinct_commits": 66,
+    "counts_by_conclusion": {
+      "cancelled": 15,
+      "failure": 51
+    },
+    "counts_by_matrix_shape": {
+      "all_jobs_cancelled": 10,
+      "all_jobs_failure": 44,
+      "one_job_cancelled_one_job_failure": 9,
+      "one_job_cancelled_one_job_success": 3
+    },
+    "counts_by_storage_state": {
+      "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
+      "ordinary_storage_shape_under_current_rule": 64,
+      "requires_exact_green_evidence_of_latest_in_same_conversion": 1
+    },
+    "counts_by_readiness_state": {
+      "blocked_no_green_strict_descendant_in_committed_receipt": 66
+    },
+    "counts_by_stated_in": {
+      "DECISIONS.md D270; ISSUES.md issue 16": 8,
+      "DECISIONS.md D271; ISSUES.md issue 16": 1,
+      "DECISIONS.md D277; ISSUES.md issue 16": 7,
+      "DECISIONS.md D279; ISSUES.md issue 16": 1,
+      "DECISIONS.md D285; ISSUES.md issue 16": 21,
+      "DECISIONS.md D286; ISSUES.md issue 16": 1,
+      "DECISIONS.md D287; ISSUES.md issue 16": 1,
+      "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D270, D271; ISSUES.md issue 16); ISSUES.md issue 16": 1,
+      "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D270; ISSUES.md issue 16); ISSUES.md issue 16": 1,
+      "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D277; ISSUES.md issue 16); ISSUES.md issue 16": 2,
+      "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D285; ISSUES.md issue 16); ISSUES.md issue 16": 1,
+      "DECISIONS.md D288; ISSUES.md issue 16": 2,
+      "DECISIONS.md D289; ISSUES.md issue 16": 2,
+      "DECISIONS.md D291; ISSUES.md issue 16": 1,
+      "DECISIONS.md D292; ISSUES.md issue 16": 1,
+      "DECISIONS.md D295; ISSUES.md issue 16": 1,
+      "DECISIONS.md D300; ISSUES.md issue 16": 14
+    },
+    "n_rows_whose_permanent_cancellation_kind_holds_now": 0,
+    "n_rows_strict_ancestors_of_head": 66,
+    "n_rows_outside_history_of_head": 0
+  },
+  "what_the_decision_is_necessary_and_sufficient_for": {
+    "n_rows_whose_storage_reading_depends_on_the_rule": 1,
+    "n_rows_whose_state_is_the_same_under_every_rule_and_deferral": 65,
+    "n_rows_the_writer_refuses_until_the_decision_and_its_code_change": 1,
+    "n_rows_convertible_by_the_decision_alone_under_any_rule": 0,
+    "n_rows_blocked_by_no_green_strict_descendant_whatever_is_chosen": 66,
+    "n_rows_also_needing_exact_evidence_of_a_later_run_in_the_same_conversion": 1,
+    "writer_refusal_reads_no_displacement_rule": true,
+    "reading": "The refusal of `scripts/ci_receipt.py::_conversion_write_modes` is a storage rule on the latest listed run and the canonical observation; it reads none of the receipt's displacement functions. Choosing a rule therefore changes how the receipt check reads the rule-sensitive rows and nothing about what the writer will store, until the code/test change the dated decision names. No rule gives any row a green strict descendant."
+  },
+  "policy_cross": [
+    {
+      "rule": "latest_listed_run_that_concluded_something",
+      "in_force": true,
+      "n_temporary_rows_read_by_the_rule": 1,
+      "n_temporary_rows_not_read_by_the_rule": 65,
+      "n_temporary_rows_displacing_a_stored_observation": 1,
+      "rows_read_by_the_rule": [
+        {
+          "run_id": 47768197942,
+          "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "stored_observation_run_id": 47754479990,
+          "displaces_stored_observation": true,
+          "consequence": "The rule reads the temporary run as displacing the stored observation of its commit: the receipt's latest-run check fails on that commit until the commit is recorded again. The stored observation's files are not erased by the reading, the run stays a temporary row, and the conversion writer still refuses it until the code/test change the dated decision names says how the canonical observation is replaced."
+        }
+      ],
+      "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 66,
+      "conversion_writer_refusal_removed_by_the_choice_alone": false,
+      "receipt_latest_run_check_projection": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "observed_run_id": 47754479990,
+            "later_run_ids": [
+              47768197942
+            ]
+          }
+        ],
+        "latest_run_check_would_pass_on_current_committed_rows": false
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "No rule-code edit is needed to confirm the D161 ledger-check semantics already in `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks`; the dated decision entry must still say that confirmation in words.",
+        "fetch_semantics": "`scripts/ci_receipt.py::fetch` still stores the latest listed run whatever it concluded. The same decision must say explicitly whether that mismatch remains or whether `_latest_listed_run`, `_check_latest_listed` and `fetch` are changed to the confirmed displacement reading.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback": "Rollback of a confirmation removes the confirmation entry and any fetch-alignment change made with it, restores the prior generated followers through their owning builders, and leaves D161's implementation as the unconfirmed rule in force. It does not erase public run history or turn the red receipt check green.",
+      "cost_named_by_the_operator_packet": "The stored run stands on the word of a ledger row for the spared run, whose logs are not stored; a fetch of the commit still replaces the stored run with the spared one. It was put in force by an entry (D161) written beside the entry that left the rule to the operator (D163); whether it stays is the operator's."
+    },
+    {
+      "rule": "latest_listed_run",
+      "in_force": false,
+      "n_temporary_rows_read_by_the_rule": 1,
+      "n_temporary_rows_not_read_by_the_rule": 65,
+      "n_temporary_rows_displacing_a_stored_observation": 1,
+      "rows_read_by_the_rule": [
+        {
+          "run_id": 47768197942,
+          "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "stored_observation_run_id": 47754479990,
+          "displaces_stored_observation": true,
+          "consequence": "The rule reads the temporary run as displacing the stored observation of its commit: the receipt's latest-run check fails on that commit until the commit is recorded again. The stored observation's files are not erased by the reading, the run stays a temporary row, and the conversion writer still refuses it until the code/test change the dated decision names says how the canonical observation is replaced."
+        }
+      ],
+      "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 66,
+      "conversion_writer_refusal_removed_by_the_choice_alone": false,
+      "receipt_latest_run_check_projection": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [
+          {
+            "commit": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+            "observed_run_id": 47157399177,
+            "later_run_ids": [
+              47183427616
+            ]
+          },
+          {
+            "commit": "756faac4811a7f50c4f8a530f607fba6e2d7526e",
+            "observed_run_id": 47303811854,
+            "later_run_ids": [
+              47322406022
+            ]
+          },
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "observed_run_id": 47754479990,
+            "later_run_ids": [
+              47768197942
+            ]
+          }
+        ],
+        "latest_run_check_would_pass_on_current_committed_rows": false
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Remove the narrow D161 spare case from `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks`, or make those functions encode the pre-D161 latest-listed reading; the tests that pin D161 must change in the same decision commit.",
+        "fetch_semantics": "No fetch-policy widening is needed for consistency: `fetch` already stores the latest listed run whatever it concluded. Consequences for green observations that would be replaced by concluded-nothing runs must be named in the decision entry.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback": "Rollback restores the D161 spare-case implementation and its exact test expectations, regenerates the receipt, packet and downstream followers, and leaves any already committed observation files in place even when the restored rule again lets their stored runs stand or fall differently.",
+      "cost_named_by_the_operator_packet": "A branch pushed with an observed commit as its head, and pushed again, turns `make ci-receipt-check` red for every later recording until the commit is fetched again, and that fetch replaces a stored green run with one that concluded nothing (D144)."
+    },
+    {
+      "rule": "latest_run_that_was_not_cancelled_whole",
+      "in_force": false,
+      "n_temporary_rows_read_by_the_rule": 1,
+      "n_temporary_rows_not_read_by_the_rule": 65,
+      "n_temporary_rows_displacing_a_stored_observation": 1,
+      "rows_read_by_the_rule": [
+        {
+          "run_id": 47768197942,
+          "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "stored_observation_run_id": 47754479990,
+          "displaces_stored_observation": true,
+          "consequence": "The rule reads the temporary run as displacing the stored observation of its commit: the receipt's latest-run check fails on that commit until the commit is recorded again. The stored observation's files are not erased by the reading, the run stays a temporary row, and the conversion writer still refuses it until the code/test change the dated decision names says how the canonical observation is replaced."
+        }
+      ],
+      "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 66,
+      "conversion_writer_refusal_removed_by_the_choice_alone": false,
+      "receipt_latest_run_check_projection": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [
+          {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "observed_run_id": 47754479990,
+            "later_run_ids": [
+              47768197942
+            ]
+          }
+        ],
+        "latest_run_check_would_pass_on_current_committed_rows": false
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Change the ledger-check reading in `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks` so exactly the whole-cancelled kind is spared, with no pytest progress marker, failed job or missing job evidence recolored.",
+        "fetch_semantics": "Change `_latest_listed_run`, `_check_latest_listed` and `fetch` together if fetch is to follow the rule; otherwise the decision must explicitly preserve the present date-order fetch/ledger-check mismatch.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback": "Rollback removes the whole-cancellation carve-out from both ledger check and any aligned fetch selection, restores the D161 spare case and date-order fetch semantics, and reruns the full validation cascade. It never rewrites cancelled jobs as successful, failed or timed out.",
+      "cost_named_by_the_operator_packet": "The stored run stands on the word of a ledger row: the cancelled run's logs are not stored, and a job cancelled after a test had failed and before pytest printed its name is read as this kind. `fetch` and the ledger check would have to choose the run by its jobs and not by its date."
+    },
+    {
+      "rule": "latest_concluded_run_unless_inconclusive_cancellation",
+      "in_force": false,
+      "n_temporary_rows_read_by_the_rule": 1,
+      "n_temporary_rows_not_read_by_the_rule": 65,
+      "n_temporary_rows_displacing_a_stored_observation": 0,
+      "rows_read_by_the_rule": [
+        {
+          "run_id": 47768197942,
+          "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "stored_observation_run_id": 47754479990,
+          "displaces_stored_observation": false,
+          "consequence": "The rule reads the temporary run as not displacing the stored observation of its commit: the stored observation stands in the receipt's latest-run check. The run stays a temporary row, and the conversion writer still refuses it until the code/test change the dated decision names says how a later run is stored beside a canonical observation."
+        }
+      ],
+      "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 66,
+      "conversion_writer_refusal_removed_by_the_choice_alone": false,
+      "receipt_latest_run_check_projection": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [],
+        "latest_run_check_would_pass_on_current_committed_rows": true
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Change `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks` to distinguish inconclusive cancellation from failed/unknown cancellation exactly as the rule states; a successful job in an incomplete matrix must remain partial evidence only.",
+        "fetch_semantics": "Change `_latest_listed_run`, `_check_latest_listed` and `fetch` together if fetch is to choose by the same job-evidence reading; otherwise the decision must explicitly preserve the present date-order fetch/ledger-check mismatch.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback": "Rollback removes the job-evidence displacement reading from both ledger check and any aligned fetch selection, restores the prior rule and test pins, and preserves the distinction between partial matrix success, cancellation, failure and unknown state.",
+      "cost_named_by_the_operator_packet": "A cancellation can hide a failure before pytest prints a test name, and the ledger row is thinner than the logs. A successful job in a cancelled run is not a completed matrix outcome, while treating it as displacement evidence also treats no adverse evidence as adverse. `fetch` and the ledger check would have to apply this job-evidence reading rather than date alone."
+    },
+    {
+      "rule": "latest_run_on_the_observed_branch",
+      "in_force": false,
+      "n_temporary_rows_read_by_the_rule": 1,
+      "n_temporary_rows_not_read_by_the_rule": 65,
+      "n_temporary_rows_displacing_a_stored_observation": 0,
+      "rows_read_by_the_rule": [
+        {
+          "run_id": 47768197942,
+          "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "stored_observation_run_id": 47754479990,
+          "displaces_stored_observation": false,
+          "consequence": "The rule reads the temporary run as not displacing the stored observation of its commit: the stored observation stands in the receipt's latest-run check. The run stays a temporary row, and the conversion writer still refuses it until the code/test change the dated decision names says how a later run is stored beside a canonical observation."
+        }
+      ],
+      "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 66,
+      "conversion_writer_refusal_removed_by_the_choice_alone": false,
+      "receipt_latest_run_check_projection": {
+        "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
+        "rows_failing_latest_run_check_on_current_committed_rows": [],
+        "latest_run_check_would_pass_on_current_committed_rows": true
+      },
+      "implementation_surfaces": {
+        "rule_semantics": "Change `scripts/ci_receipt.py::ledger_row_of` and `ledger_checks` to compare each later run's branch with the stored observation's branch, and state in the decision entry that same-commit adverse evidence on another branch is set aside by this rule.",
+        "fetch_semantics": "A fetch implementation would need a branch-aware selection rule tied to the stored observation, not merely a date ordering; `_latest_listed_run`, `_check_latest_listed` and `fetch` must change together if fetch is aligned.",
+        "tests": [
+          "tests/test_ci_run_displacement.py",
+          "tests/test_ci_receipt.py",
+          "tests/test_ci_recording_order.py"
+        ]
+      },
+      "rollback": "Rollback removes branch-aware displacement and any branch-aware fetch selection, restores branch-independent evidence treatment and the prior test pins, and does not delete or demote same-commit evidence merely because it arrived on another branch.",
+      "cost_named_by_the_operator_packet": "A later run of the same commit that failed on another branch would not displace a stored green run. The commit and its tree are the same on both branches, so that failure is evidence about the commit, and this rule sets it aside."
+    }
+  ],
+  "non_rule_disposition": {
+    "id": "leave_the_head_unrecorded",
+    "n_temporary_rows_still_temporary": 66,
+    "n_rows_the_writer_still_refuses": 1,
+    "rollback": "remove the deferral record and return the question to undecided, or supersede it with a dated policy decision; because deferral changes no implementation, there is no code rollback beyond generated bookkeeping"
+  },
+  "preconditions_unmet_whatever_is_chosen": [
+    {
+      "id": "strict_descendant",
+      "state": "unsatisfied_in_committed_receipt",
+      "requirement": "the answering green commit must be a strict git descendant of each red or cancelled commit it answers; equality never answers a row",
+      "n_temporary_rows_unmet_in_committed_inputs": 66,
+      "moved_by_the_displacement_decision": false
+    },
+    {
+      "id": "faithful_local_validation_receipt",
+      "state": "external_precondition_not_satisfied_by_this_reader",
+      "requirement": "the exact green content commit must have a faithful local make validate receipt with exit code zero before any network fetch",
+      "n_temporary_rows_unmet_in_committed_inputs": null,
+      "moved_by_the_displacement_decision": false
+    },
+    {
+      "id": "exact_hosted_green_run",
+      "state": "external_precondition_not_satisfied_by_this_reader",
+      "requirement": "the exact hosted run id of that same content commit must be completed with run conclusion success and green matrix jobs; no partial success, cancelled sibling, timeout, failure, unknown state or substituted run qualifies",
+      "n_temporary_rows_unmet_in_committed_inputs": null,
+      "moved_by_the_displacement_decision": false
+    },
+    {
+      "id": "recording_position",
+      "state": "execution_time_precondition",
+      "requirement": "HEAD must be exactly the green commit and the worktree must be clean",
+      "n_temporary_rows_unmet_in_committed_inputs": null,
+      "moved_by_the_displacement_decision": false
+    },
+    {
+      "id": "latest_run_completeness",
+      "state": "unsatisfied_in_committed_ledger_projection",
+      "requirement": "for every red or cancelled commit, the latest listed run must be in the same conversion or already exact canonical evidence",
+      "machine_reading": "rows_requiring_latest_exact_evidence_in_same_conversion in conversion_storage_preflight are the committed-input rows that do not meet this shape",
+      "n_temporary_rows_unmet_in_committed_inputs": 1,
+      "moved_by_the_displacement_decision": false
+    },
+    {
+      "id": "same_commit_canonical_storage_policy",
+      "state": "blocked_owner_displacement_decision_null",
+      "requirement": "a conversion batch may not write the latest listed run of a commit over, beside or instead of an existing canonical observation until the operator's displacement policy and the implementing code/test change lawfully say how",
+      "machine_reading": "owner_displacement_blocking_rows in conversion_storage_preflight are exact; the reader copies the packet decision and never answers it",
+      "n_temporary_rows_unmet_in_committed_inputs": 1,
+      "moved_by_the_displacement_decision": true
+    },
+    {
+      "id": "network_before_write",
+      "state": "execution_time_preflight",
+      "requirement": "every API read and log read must complete before any evidence or ledger write",
+      "n_temporary_rows_unmet_in_committed_inputs": null,
+      "moved_by_the_displacement_decision": false
+    }
+  ],
+  "offline_rewrite_available_now": {
+    "command": "make ci-conversion-rewrite",
+    "n_actions": 0,
+    "changed": false,
+    "problems": [],
+    "written": false,
+    "reading": "the controlled rewrite removes a temporary row only when the same run is exact evidence and changes a cancellation row's kind only when the permanent checked condition holds; on the committed inputs it has no action"
+  },
+  "descendant_boundary": {
+    "what": "What one exactly green strict descendant of HEAD would answer by ancestry. The commit name and run id are synthetic and exist nowhere; no commit is called green, and HEAD itself can answer no row because equality never does.",
+    "synthetic_commit": "ffffffffffffffffffffffffffffffffffffffff",
+    "synthetic_run_id": 99999999999,
+    "n_rows_answerable_by_ancestry": 66,
+    "n_rows_not_answerable_by_ancestry": 0,
+    "rows_not_answerable_by_ancestry": [],
+    "n_exact_fetch_required": 66,
+    "n_permanent_cancellation_kind_available": 0,
+    "n_already_exact": 0,
+    "n_ancestor_green_rows": 3,
+    "n_ancestor_green_exact_fetch_required": 1,
+    "n_rows_the_writer_would_refuse_inside_that_conversion_today": 1,
+    "external_preconditions_uninspected": [
+      "faithful local validation receipt of the exact content commit",
+      "completed success of the exact hosted run id on every matrix job",
+      "HEAD equality and a clean worktree at execution time"
+    ],
+    "candidate_not_green_by_this_reader": true,
+    "conversion_executed_by_this_reader": false
+  },
+  "rows": [
+    {
+      "run_id": 47768197942,
+      "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+      "conclusion": "cancelled",
+      "matrix_shape": "one_job_cancelled_one_job_success",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/nameddefect-currenttree-fullmatrix-execution",
+      "created_at": "2026-12-07T06:59:36Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "blocked_existing_canonical_observation_latest_row_in_conversion",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant",
+        "same_commit_canonical_storage_policy"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": true,
+        "stored_observation_run_id": 47754479990,
+        "stored_observation_green": true,
+        "kind_of_this_run": "cancelled_with_a_job_success_and_no_failed_evidence_read",
+        "displaces_stored_observation_under": {
+          "latest_listed_run_that_concluded_something": true,
+          "latest_listed_run": true,
+          "latest_run_that_was_not_cancelled_whole": true,
+          "latest_concluded_run_unless_inconclusive_cancellation": false,
+          "latest_run_on_the_observed_branch": false
+        }
+      }
+    },
+    {
+      "run_id": 47772365625,
+      "head_sha": "b823061c0995a65e5860593df0f47c6a1d4e9068",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/closure-operator-agenda-decisionpacket-consolidation",
+      "created_at": "2026-12-07T07:30:35Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47772389881,
+      "head_sha": "19052b1aaf351467dbc36d7133398a5d530bf760",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/rfb-receipt-live-evidence-operator-boundary-deepening",
+      "created_at": "2026-12-07T07:30:44Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47772756079,
+      "head_sha": "7026222be07df14c4c2c2214796690e6edd64a3b",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/professional-legal-strict-h4-operatorpacket-completion",
+      "created_at": "2026-12-07T07:33:20Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47773681228,
+      "head_sha": "da1e422615ab8f6c5e7f8fdfdf6851314d2aca30",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/generated-staleness-broadprose-unreadgap-closure",
+      "created_at": "2026-12-07T07:40:06Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47774200532,
+      "head_sha": "ee5ad6029c195b00841db51e9b30ba8f8b7b3397",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/adversarial-wave16-verifier-integration-audit",
+      "created_at": "2026-12-07T07:43:52Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47774715290,
+      "head_sha": "b7f6c79b4e37315640c36b79d67511d68c2e0423",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/leakprobe-freeze-evidence-renewal-controls",
+      "created_at": "2026-12-07T07:47:33Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47784041335,
+      "head_sha": "044a3bdc9c753d64544e8a9a2488402a9a3d8eac",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D270; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17/statute-fresh-currenttree-measurement",
+      "created_at": "2026-12-07T08:50:07Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47786888699,
+      "head_sha": "9890fb031f07f6f32338388c09207be756421f6d",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D270; ISSUES.md issue 16); ISSUES.md issue 16",
+      "head_branch": "contabench-wave17-integrated",
+      "created_at": "2026-12-07T09:08:06Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47794311386,
+      "head_sha": "f3f516f4fae46f27c58b8e001d75f4ed30144d12",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D270, D271; ISSUES.md issue 16); ISSUES.md issue 16",
+      "head_branch": "contabench-wave17-integrated",
+      "created_at": "2026-12-07T09:51:58Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 47798101625,
+      "head_sha": "f3262dd7d06087a5678e30de25e1827ba643b545",
+      "conclusion": "failure",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D271; ISSUES.md issue 16",
+      "head_branch": "contabench-wave17-integrated",
+      "created_at": "2026-12-07T10:14:21Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48002921515,
+      "head_sha": "9766066f84628340ca166e34bd2fb433528c31f4",
+      "conclusion": "failure",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18/HEAVY_ALLOWED-currenttree-nameddefect-fullmatrix",
+      "created_at": "2026-12-08T06:31:22Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48003034027,
+      "head_sha": "3c8382c8bcaf727a2ae5f82203905ef1ebad8365",
+      "conclusion": "failure",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18/rfb-leakprobe-freshness-renewal-boundary",
+      "created_at": "2026-12-08T06:32:14Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48003573518,
+      "head_sha": "0bf19557478e3eb8a7eac3ca93247d75632c2ade",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18/cancelledrun-displacement-exactevidence-policy",
+      "created_at": "2026-12-08T06:36:07Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48004477179,
+      "head_sha": "9c7894bcc3e24d695b8e6cd9fd30b4b2c1ec6eac",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18/professional-legal-strict-h4-operator-evidence-endgame",
+      "created_at": "2026-12-08T06:42:46Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48006515439,
+      "head_sha": "58f799f0af87c18b384f54e1d93d7e3fa47287a1",
+      "conclusion": "failure",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18/statute-freshness-adoption-regeneration-endgame",
+      "created_at": "2026-12-08T06:57:30Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48007450330,
+      "head_sha": "659868a146f83dd1759a5f92d6cdda4c4d25d739",
+      "conclusion": "failure",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18/recursive-ci-residual-conversion-cancellation-endgame",
+      "created_at": "2026-12-08T07:04:14Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48015976002,
+      "head_sha": "c74554d60d4df33f8adfea694a6a18be92756769",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D277; ISSUES.md issue 16); ISSUES.md issue 16",
+      "head_branch": "contabench-wave18-integrated",
+      "created_at": "2026-12-08T08:03:17Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48019151562,
+      "head_sha": "b2dd9d173181e9900c98f48b54b14379d1a1fc51",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D277; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18-integrated",
+      "created_at": "2026-12-08T08:23:42Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48026109057,
+      "head_sha": "1152e49812b95cd1b975dc381764b83f4c8f17e4",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D277; ISSUES.md issue 16); ISSUES.md issue 16",
+      "head_branch": "contabench-wave18-integrated",
+      "created_at": "2026-12-08T09:07:07Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48039728855,
+      "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+      "conclusion": "cancelled",
+      "matrix_shape": "one_job_cancelled_one_job_success",
+      "stated_in": "DECISIONS.md D279; ISSUES.md issue 16",
+      "head_branch": "contabench-wave18-integrated",
+      "created_at": "2026-12-08T10:26:32Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "requires_exact_green_evidence_of_latest_in_same_conversion",
+      "row_is_latest_listed_run_of_its_commit": false,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant",
+        "latest_run_completeness"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48060896030,
+      "head_sha": "40440f911fe26a7f45fb3648df416ca06960b183",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/validationlog-immutable-attemptpaths-repair",
+      "created_at": "2026-12-08T12:33:41Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48061312655,
+      "head_sha": "24afd4756def0ebaa4b0461925c3ca78d204b6b8",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/HEAVY_ALLOWED-statute-currenttree-fresh-measurement",
+      "created_at": "2026-12-08T12:36:06Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48067762369,
+      "head_sha": "3fb434809b284b95be9f49facf9b429435997f32",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+      "created_at": "2026-12-08T13:13:11Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48067814899,
+      "head_sha": "e749b8afb71cb688bea936065f51a222fcb259a7",
+      "conclusion": "cancelled",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/successorrun-48039728855-ledger-recording",
+      "created_at": "2026-12-08T13:13:28Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48067867921,
+      "head_sha": "1756929c02544308eb48984427b1e61ba8fa5e9f",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/hostedvalidation-throughput-timeout-green-endgame",
+      "created_at": "2026-12-08T13:13:46Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48067948843,
+      "head_sha": "1dace1f490460072a34f42e06c1688da1d13e10e",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/recursive-ci-17temporaryrows-conversion-endgame",
+      "created_at": "2026-12-08T13:14:13Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48067992869,
+      "head_sha": "d94314b4fe75aae3da63510a455f71f4295504c6",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D288 (correcting the permanent-cancellation row originally stated as DECISIONS.md D285; ISSUES.md issue 16); ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame",
+      "created_at": "2026-12-08T13:14:29Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48068579966,
+      "head_sha": "9033c4e448722b9296f43fa0a8d5daca10d29049",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+      "created_at": "2026-12-08T13:17:42Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48068598098,
+      "head_sha": "e47b12b8e0bf8ba41279e1d05d107609b373bf02",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/rejectedrun-lanemetadata-mispair-control",
+      "created_at": "2026-12-08T13:17:49Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48070070787,
+      "head_sha": "6a795114b277fd88fc220a3911d0f271c59bbe98",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+      "created_at": "2026-12-08T13:25:55Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48073394752,
+      "head_sha": "a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9",
+      "conclusion": "failure",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame",
+      "created_at": "2026-12-08T13:44:12Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48075445570,
+      "head_sha": "421405b8facb2676c80ecf2cdc606d243aafc4bf",
+      "conclusion": "cancelled",
+      "matrix_shape": "one_job_cancelled_one_job_success",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/successorrun-48039728855-ledger-recording",
+      "created_at": "2026-12-08T13:55:25Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48075836438,
+      "head_sha": "242d1dab8462d1793cc673dc62e7a0d052c52125",
+      "conclusion": "failure",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/rejectedrun-lanemetadata-mispair-control",
+      "created_at": "2026-12-08T13:57:35Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48076868261,
+      "head_sha": "498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe",
+      "conclusion": "cancelled",
+      "matrix_shape": "one_job_cancelled_one_job_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19/hostedvalidation-throughput-timeout-green-endgame",
+      "created_at": "2026-12-08T14:03:03Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48088280740,
+      "head_sha": "ee237d18fc750aa0bee08e01acfef1e51a730094",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:00:49Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48091237572,
+      "head_sha": "2452a084fc7de9507f48a5accbe1707dcd39fb84",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:15:10Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48092043043,
+      "head_sha": "fbf0a5e8f9110cc535636aa56d39d55e76a2e577",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:19:04Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48093080803,
+      "head_sha": "c47b05de4b3e70b5af6138bce037598c52c96f3c",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:24:05Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48093702241,
+      "head_sha": "2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:27:04Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48094263279,
+      "head_sha": "9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:29:55Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48095337051,
+      "head_sha": "55b496b1f6b9f21812058158799411508888879f",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:35:03Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48096148211,
+      "head_sha": "364bf666ae8072594c1a3fa4e5c9dd620c4ebe21",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D285; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T15:39:01Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48111084213,
+      "head_sha": "d37dceee096e0c1ac1a8d0dc905a24d153812b6a",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D286; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T16:51:15Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48132347640,
+      "head_sha": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D287; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T18:37:05Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48146286596,
+      "head_sha": "118c4c4e82fbcc4c0bfa4da0d38a85f01c3cb86e",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D288; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T19:47:54Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48149000013,
+      "head_sha": "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D288; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T20:01:55Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48168782883,
+      "head_sha": "91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D289; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T21:45:29Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48170814487,
+      "head_sha": "ec19f092daad77404c046808b6bacb921fe9e880",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D289; ISSUES.md issue 16",
+      "head_branch": "contabench-wave19-integrated",
+      "created_at": "2026-12-08T21:56:31Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48205228876,
+      "head_sha": "b7772b4f606fb01b826d5c1d42c5cfaf4327ba9e",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/hostedlocal-skipcount-10v11-machinepin",
+      "created_at": "2026-12-09T01:29:14Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48206091902,
+      "head_sha": "306f6550a1729f98dabcc2f03b16715ee3f3c3d9",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/displacement-policy-ownerpacket-endgame",
+      "created_at": "2026-12-09T01:35:17Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48207281959,
+      "head_sha": "c9549ebf5ecac4caff978b588c5ad84365e92a16",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
+      "created_at": "2026-12-09T01:43:48Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48207466387,
+      "head_sha": "19580f33c774dac9f2b098d8190820cad8e2e750",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame",
+      "created_at": "2026-12-09T01:45:10Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48207513820,
+      "head_sha": "3bbda888f3b869f44da9ea5d2bdebb9f7920e570",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D295; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/ci-mergedruns-assertion-inversion-repair",
+      "created_at": "2026-12-09T01:45:29Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48207572902,
+      "head_sha": "34a0846dc43ad0a880c924ddb79fcca09610add9",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D291; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/greenrun-48188295222-ledger-cascade",
+      "created_at": "2026-12-09T01:45:55Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48207739402,
+      "head_sha": "34f042a4e37cedf3cae2eee63b39b98a0f6eef37",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
+      "created_at": "2026-12-09T01:47:10Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48208438673,
+      "head_sha": "4f9a89c6b8387452397846eae3b54d7180e82bbd",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
+      "created_at": "2026-12-09T01:52:21Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48213460022,
+      "head_sha": "4d4036a94fef02bc6e9a566152afc5d06c86d5b6",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D292; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/greenrun-48188295222-ledger-cascade",
+      "created_at": "2026-12-09T02:29:12Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48216104647,
+      "head_sha": "d67532d8413498a549da54253691bdbf073cf560",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/hostedlocal-skipcount-10v11-machinepin",
+      "created_at": "2026-12-09T02:49:18Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48217417057,
+      "head_sha": "de9906848ad193a350c35dd2209bda93138055e0",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/validationreceipt-portability-strictpin-repair",
+      "created_at": "2026-12-09T02:59:41Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48220746593,
+      "head_sha": "3f43d75b4b97c7dc24a28969a8aebf7ba46a18cc",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame",
+      "created_at": "2026-12-09T03:25:19Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48233465111,
+      "head_sha": "2095b47ee02aeea7b5574b8700436acfec207c0c",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20-integrated",
+      "created_at": "2026-12-09T05:06:24Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48234276226,
+      "head_sha": "edf23b03d01c5a020eeb75f69bbee16f1fdc038e",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20/HEAVY_ALLOWED-statute-currenttree-fresh-measurement",
+      "created_at": "2026-12-09T05:12:49Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48237546041,
+      "head_sha": "8058f1cb2639bd2954d460a6f622aad14cde8ee5",
+      "conclusion": "cancelled",
+      "matrix_shape": "all_jobs_cancelled",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20-integrated",
+      "created_at": "2026-12-09T05:38:28Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48237630373,
+      "head_sha": "f48229b5415752f489780da893795dfe3305565a",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20-integrated",
+      "created_at": "2026-12-09T05:39:10Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48241849442,
+      "head_sha": "8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+      "head_branch": "contabench-wave20-integrated",
+      "created_at": "2026-12-09T06:12:02Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    }
+  ],
+  "machine_self_checks": {
+    "decision_is_null": true,
+    "operator_packet_decides_and_recommends_nothing": true,
+    "every_temporary_row_of_the_inventory_is_carried_once": true,
+    "every_rule_of_the_reader_is_crossed": true,
+    "rule_sensitive_rows_are_exactly_the_owner_blocking_rows": true,
+    "writer_refusal_reads_no_displacement_rule": true,
+    "no_row_has_a_green_strict_descendant": true,
+    "offline_rewrite_has_no_lawful_action": true,
+    "synthetic_descendant_rows_are_the_rows_in_history_of_head": true,
+    "no_conversion_executed": true
+  },
+  "not_established": "Which rule is right; what a cancelled run would have concluded; why a run was cancelled; that any commit is or will be green; anything about a hosted run created after the ledger was fetched; that the conversion writer would accept a batch after any decision, since the code/test change a decision names does not exist yet.",
+  "preservation_rule": "Failure remains failure, cancellation remains cancellation, partial success plus cancellation remains partial rather than green or failed, timeout is never inferred from cancellation, unknown or unfinished state is never typed as a conclusion, and a successful run is never passed as red debt.",
+  "calls_no_model": true,
+  "fetches_nothing": true,
+  "builds_no_test_frozen_item": true,
+  "converts_nothing": true
+}
