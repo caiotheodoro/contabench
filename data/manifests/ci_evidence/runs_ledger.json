@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget, failed_tests and pytest_progress are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed, and pytest failure/error progress markers are failure signals even when no final failed-test summary was reached.",
-  "fetched_at": "2026-12-08T22:50:00Z",
+  "fetched_at": "2026-12-09T01:15:43Z",
   "runs": [
     {
       "id": 46576852079,
@@ -19668,6 +19668,70 @@
             "x": 2,
             "X": 0
           }
+        }
+      ]
+    },
+    {
+      "id": 48188295222,
+      "run_number": 331,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave19-integrated",
+      "head_sha": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T23:36:25Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48188295222",
+      "jobs": [
+        {
+          "id": 147909084309,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 147909084519,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 48199020884,
+      "run_number": 332,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave20/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
+      "head_sha": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T00:46:32Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48199020884",
+      "jobs": [
+        {
+          "id": 147946198151,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 147946198617,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
         }
       ]
     }

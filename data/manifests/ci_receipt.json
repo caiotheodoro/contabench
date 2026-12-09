@@ -61595,7 +61595,7 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 191,
+      "n": 193,
       "n_not_success": 81
     },
     "prose_only": {
@@ -61614,16 +61614,16 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "b73578cbfcaf1aef4c782e898f1a42562897dc94a1f43fce7792bec512d7c3a2",
-    "fetched_at": "2026-12-08T22:50:00Z",
-    "n_runs": 330,
+    "sha256": "89b908daaf4930da725a43bfd194a25715a8e2ba13e6f577a1736cdea0347f2b",
+    "fetched_at": "2026-12-09T01:15:43Z",
+    "n_runs": 332,
     "n_runs_by_conclusion": {
       "cancelled": 51,
       "failure": 144,
-      "success": 135
+      "success": 137
     },
     "n_runs_observed": 139,
-    "n_runs_ledger_only": 191,
+    "n_runs_ledger_only": 193,
     "n_runs_without_a_conclusion": 0,
     "runs_not_success": [
       {
@@ -74022,7 +74022,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "97b23395be209931f7846708d3beabfab799ff320228363f9c887b6061e64aee",
+    "sha256": "5de3335559c5021bc05017906246554d5615d9f4e853e239ee5c7ff52d745be1",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -76050,6 +76050,18 @@
         "recorded": {
           "head_sha": "ec19f092daad77404c046808b6bacb921fe9e880",
           "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "success",
+        "claimed_in": "DECISIONS.md D290",
+        "head_sha": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "run_id": 48188295222,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+          "conclusion": "success"
         },
         "contradicted": false
       }
