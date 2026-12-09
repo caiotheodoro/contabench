@@ -159,6 +159,10 @@ def test_what_each_rule_says_of_each_kind_of_later_run(kind: str, same: bool) ->
     (later,) = row["later_listed_runs"]
     assert later["kind"] == kind
     assert later["started_by_the_observed_branch"] is same
+    assert {rule for rule, hit in later["displaces_under"].items() if hit} == EXPECTED[(kind, same)]
+    assert row["displaced_under"] == {
+        rule: any(x["displaces_under"][rule] for x in row["later_listed_runs"]) for rule in EVERY
+    }
     assert {rule for rule, hit in row["displaced_under"].items() if hit} == EXPECTED[(kind, same)]
     assert result["n_displaced_under"] == {
         rule: int(rule in EXPECTED[(kind, same)]) for rule in EVERY
@@ -299,6 +303,7 @@ def test_the_committed_ledger_lists_d144_wave7_and_the_exact_wave16_displacement
             MATRIX_OR_FAILED: False,
             SAME_BRANCH: False,
         }
+        assert later["displaces_under"] == row["displaced_under"]
     row = by_commit[W16_GREEN_COMMIT]
     assert row["observed_run_id"] == W16_GREEN_RUN
     assert row["observed_green"] is True
@@ -323,6 +328,7 @@ def test_the_committed_ledger_lists_d144_wave7_and_the_exact_wave16_displacement
         MATRIX_OR_FAILED: False,
         SAME_BRANCH: False,
     }
+    assert later["displaces_under"] == row["displaced_under"]
     assert base.RECEIPT["ledger"]["checks"][LATEST] is False
     assert disp.main(["check"]) == 1
     assert disp.main(["check", "--rule", OLD]) == 1
@@ -583,7 +589,7 @@ def test_the_machine_readable_operator_packet_is_current_exact_and_undecided() -
     committed = json.loads(path.read_text(encoding="utf-8"))
     rebuilt = disp.operator_packet(base._ledger(ROOT), base.RECEIPT)
     assert committed == rebuilt
-    assert committed["schema_version"] == "contabench.ci_run_displacement_operator_packet.v2"
+    assert committed["schema_version"] == "contabench.ci_run_displacement_operator_packet.v3"
     assert committed["decision"] is None
     assert committed["decides"] == []
     assert committed["recommends"] == []
@@ -622,6 +628,91 @@ def test_the_machine_readable_operator_packet_is_current_exact_and_undecided() -
         SAME_BRANCH: False,
     }
     assert "No candidate rule is put in force" in committed["non_deciding_repair"]["not_made"]
+    assert committed["affected_run_scope"]["n_observation_rows"] == 3
+    assert committed["affected_run_scope"]["n_later_listed_runs"] == 3
+    assert len(committed["affected_runs"]) == 3
+    assert [r["later_run_id"] for r in committed["affected_runs"]] == [
+        D144_CANCELLED_RUN,
+        W7_CANCELLED_RUN,
+        W16_CANCELLED_RUN,
+    ]
+    wave16_flat = committed["affected_runs"][2]
+    assert wave16_flat["commit"] == W16_GREEN_COMMIT
+    assert wave16_flat["observed_run_id"] == W16_GREEN_RUN
+    assert wave16_flat["job_conclusions"] == ["cancelled", "success"]
+    assert wave16_flat["a_failed_test_is_read"] is False
+    assert wave16_flat["displaces_under_rule_in_force"] is True
+    contract = committed["decision_recording_contract"]
+    assert contract["current_value"] is None
+    assert set(contract["allowed_rule_values"]) == EVERY
+    assert contract["non_rule_deferral_value"] == disp.DEFER_RECORDING
+    assert "fetch" in " ".join(contract["a_lawful_record_requires"])
+    assert not any(
+        owner in step.lower()
+        for step in contract["a_lawful_record_must_not"]
+        for owner in ("the owner has decided", "the operator has decided")
+    )
+    for option in committed["options"]:
+        assert option["implementation_surfaces"]["rule_semantics"]
+        assert option["implementation_surfaces"]["fetch_semantics"]
+        assert option["rollback_semantics"]
+        assert option["ci_conversion_closure_effect"].startswith("At most this removes")
+        effect = option["projected_receipt_effect"]
+        assert effect["does_not_convert_temporary_debt_or_create_exact_evidence"] is True
+        assert effect["other_committed_receipt_red_checks"] == []
+    assert {
+        o["id"]: o["projected_receipt_effect"][
+            "would_clear_the_only_committed_red_receipt_check_on_current_rows"
+        ]
+        for o in committed["options"]
+    } == {
+        disp.IN_FORCE: False,
+        OLD: False,
+        NOT_WHOLE: False,
+        MATRIX_OR_FAILED: True,
+        SAME_BRANCH: True,
+    }
+    assert [s["order"] for s in committed["validation_cascade"]] == list(range(1, 10))
+    cascade_commands = [
+        command for stage in committed["validation_cascade"] for command in stage["commands"]
+    ]
+    for command in (
+        "make ci-receipt-check",
+        "make ci-merged-runs-check",
+        "make validate",
+        "make validate-receipt",
+    ):
+        assert command in cascade_commands
+    assert len(committed["machine_checks"]) >= 6
+    assert all(check["does_not_prove"] for check in committed["machine_checks"])
+    assert committed["machine_self_checks"] == {
+        "decision_is_null": True,
+        "exactly_one_option_is_in_force": True,
+        "every_candidate_rule_prices_every_committed_row": True,
+        "flattened_affected_rows_match_committed_rows": True,
+        "per_later_displacement_rows_are_exact": True,
+        "committed_red_checks_are_carried_exactly": True,
+        "no_successful_job_is_called_a_completed_matrix": True,
+        "no_failed_step_is_called_a_failed_test": True,
+    }
+    assert len(committed["rollback_semantics"]["common_invariants"]) == 5
+    assert set(committed["rollback_semantics"]["by_rule"]) == EVERY
+    doc = (ROOT / disp.OWNER_PACKET_DOC).read_text(encoding="utf-8")
+    assert doc == disp.owner_document_text(committed)
+    for required in (
+        'Scope of "all affected runs"',
+        str(W16_GREEN_RUN),
+        str(W16_CANCELLED_RUN),
+        "Validation cascade for adoption or rollback",
+        "Machine checks and their proof boundaries",
+        "Rollback invariants",
+        "leave_the_head_unrecorded",
+        "Rollback:** remove the deferral record",
+        "Decision:** `null`",
+    ):
+        assert required in doc
+    assert "sha256" not in doc.lower()
+    assert "not a validation receipt" in doc
 
 
 def test_the_packet_check_rewrites_only_the_packet_and_refuses_a_stale_one(
@@ -632,6 +723,7 @@ def test_the_packet_check_rewrites_only_the_packet_and_refuses_a_stale_one(
         disp.LEDGER,
         base.ci.RECEIPT,
         disp.OPERATOR_PACKET,
+        disp.OWNER_PACKET_DOC,
         "scripts/ci_run_displacement.py",
         "scripts/ci_receipt.py",
     ):
@@ -646,6 +738,12 @@ def test_the_packet_check_rewrites_only_the_packet_and_refuses_a_stale_one(
     assert "not what the evidence gives" in capsys.readouterr().err
     assert disp.main(["packet", "--write"]) == 0
     assert (root / disp.OPERATOR_PACKET).read_text(encoding="utf-8") == before
+    doc_before = (root / disp.OWNER_PACKET_DOC).read_text(encoding="utf-8")
+    (root / disp.OWNER_PACKET_DOC).write_text(doc_before + "hand edit\n", encoding="utf-8")
+    assert disp.main(["packet"]) == 1
+    assert disp.OWNER_PACKET_DOC in capsys.readouterr().err
+    assert disp.main(["packet", "--write"]) == 0
+    assert (root / disp.OWNER_PACKET_DOC).read_text(encoding="utf-8") == doc_before
 
 
 def test_issue_16_and_the_protocol_point_at_the_packet_and_leave_the_questions_open() -> None:

@@ -3,9 +3,10 @@
 
 `paper/generated/tab-provenance.tex` pins the digest of `data/manifests/ci_receipt.json`.
 `data/integration/ci_run_displacement_operator_packet.json` pins the receipt and ledger hashes
-it reads, and `data/integration/ci_recursive_conversion_readiness.json` pins its four CI
-recording inputs in one-line references. After CI evidence is fetched, the receipt must
-therefore be rebuilt before either follower.
+it reads, `docs/CI_RUN_DISPLACEMENT_OWNER_PACKET.md` is rendered from the same packet without
+those volatile hashes, and `data/integration/ci_recursive_conversion_readiness.json` pins its
+four CI recording inputs in one-line references. After CI evidence is fetched, the receipt
+must therefore be rebuilt before either follower.
 A CI-recording commit also carries a dated `DECISIONS.md` entry, and
 `data/manifests/reproducibility_boundary.json` pins the hash of `DECISIONS.md` among its inputs:
 the wave-17 final recording commit left that boundary stale because this fixed point did not own
@@ -107,6 +108,7 @@ def follower_outputs(root: Path) -> list[str]:
             ci_receipt.RECEIPT,
             ci_receipt.OBSERVATIONS_DOC,
             ci_run_displacement.OPERATOR_PACKET,
+            ci_run_displacement.OWNER_PACKET_DOC,
             ci_recursive_conversion_readiness.OUT,
             reproducibility_boundary.MANIFEST_REL,
             reproducibility_boundary.DOC_REL,

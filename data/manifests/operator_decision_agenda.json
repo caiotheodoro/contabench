@@ -3767,7 +3767,8 @@
     "D161",
     "D163",
     "D270",
-    "D273"
+    "D273",
+    "D290"
    ],
    "decision": null,
    "decided_by": null,
@@ -3833,6 +3834,16 @@
       "what": "the candidate rules and exact cancellation kinds",
       "path": "scripts/ci_run_displacement.py",
       "quote": "RULES: dict[str, dict[str, Any]]"
+     },
+     {
+      "what": "the validation cascade each adoption or rollback must survive",
+      "path": "data/integration/ci_run_displacement_operator_packet.json",
+      "pointer": "/validation_cascade"
+     },
+     {
+      "what": "the rollback invariants and per-policy rollback semantics",
+      "path": "data/integration/ci_run_displacement_operator_packet.json",
+      "pointer": "/rollback_semantics"
      }
     ]
    },
