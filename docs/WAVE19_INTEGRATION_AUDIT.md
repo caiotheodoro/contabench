@@ -26,6 +26,10 @@ The three red non-validate targets are therefore reproduced exactly as open bloc
 
 The author-identity residual is also reproduced exactly: `1257559` has author/committer `Caio Theodoro <dev.caiotheodoro@gmail.com>`, not the repository-instructed `48462974+caiotheodoro@users.noreply.github.com`. This lane sets the required identity repo-locally before committing; it does not rewrite the public wave-19 commit or treat the mismatch as evidence of fabrication.
 
+## Wave-6 pin inversion: real, evidence-driven, and not a greenness loosening
+
+The verifier's pin-inversion residual is also real. In the wave-18-to-wave-19 diff of `tests/test_ci_merged_runs.py`, the two wave-6 cancelled commits `feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4` and `2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232` move from the negative pin `sha not in observed` to the positive exact-observation pin `sha in observed`, with `green_on_every_matrix_interpreter is False` and run conclusion `cancelled`. The committed receipt reproduces that state exactly: run `47088772294` of `feeff48bf3b6dd7d5d2e94be358f4fbcf94eb7b4` and run `47108317480` of `2cff9a7f36a9ad2ceec503fdd3e7ce2d24e19232` are observations, both not green and both cancelled. This is therefore not a weakening of green classification: it strengthens the evidence requirement from absence of observation to exact cancelled/not-green observation. It is nevertheless a reversal of a prior assertion, not a mere count update, and remains a disclosed residual. No row is recoloured here.
+
 ## Genuine defect 1: the portability inventory pin was loosened
 
 The verifier's nonblocking finding is confirmed. Before this lane, `tests/test_validation_receipt_portability.py` derived the receipt and portable-package sets from the committed directory. It still required exactly four legacy rows and the presence of the two original portable packages, but a third or fourth portable package could appear without a deliberate test-pin edit. That is a weaker pin than the pre-D289 exact inventory pin, so the sentence “No gate, reader or builder was loosened” in D289 and in the integration report is too broad.
