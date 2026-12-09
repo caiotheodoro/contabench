@@ -1,25 +1,26 @@
 {
-  "schema": "contabench.ci_recursive_conversion_readiness.v2",
-  "what": "Exact offline inventory and fail-closed readiness state of the committed temporary recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission to fetch, or a conversion. Input references use the one-line path#sha256 form so the CI receipt digest-holder reader can audit which recording inputs the artifact prints.",
+  "schema": "contabench.ci_recursive_conversion_readiness.v3",
+  "what": "Exact offline inventory and fail-closed readiness state of the committed temporary recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission to fetch, or a conversion. The same-commit storage preflight reads the displacement packet but decides it never. Input references use the one-line path#sha256 form so the CI receipt digest-holder reader can audit which recording inputs the artifact prints.",
   "input_files": {
     "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:0efe05bacefb87987f9142ca12c211215c021836ebf752337e3c5ea9efd722ab",
-    "receipt": "data/manifests/ci_receipt.json#sha256:319c1c4af581033763959bd253aac1df06ce45683151bea8e7440e66952b5950",
-    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:b0942801bb57ad24dd8e6122edc54f323c6874ffd326560f4fb35408ba0eea32",
-    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:ab983a93da8bcc78a1bb2c15ef957a2ae42e39e216a31bbe93fbad26a93a23ba"
+    "receipt": "data/manifests/ci_receipt.json#sha256:3b5b0faa13c82d4ffddfcb05f42938495f38a22f0b41b6f5b101e467859959c4",
+    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:4d0b5d5a48032718376913f12479ea1ef2476309d54efbcf8e41f7b952596e48",
+    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:cdfc5df67d2ef3bf4d3e1d23d6dfd9e1b0c9f57442934df15d9b56d189f17fbe",
+    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:2e47746f3a974875c8239c5cd648e4685bc5aabb757ccbdc672da852cc59b948"
   },
   "ledger_input_state": {
     "fetched_at": "2026-12-09T03:03:34Z",
     "n_runs": 345
   },
   "inventory": {
-    "n_temporary_rows": 51,
+    "n_temporary_rows": 52,
     "counts_by_conclusion": {
       "cancelled": 13,
-      "failure": 38
+      "failure": 39
     },
     "counts_by_matrix_shape": {
       "all_jobs_cancelled": 8,
-      "all_jobs_failure": 31,
+      "all_jobs_failure": 32,
       "one_job_cancelled_one_job_failure": 9,
       "one_job_cancelled_one_job_success": 3
     },
@@ -49,6 +50,38 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "blocked_existing_canonical_observation_latest_row_in_conversion",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47768197942,
+            "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave17/nameddefect-currenttree-fullmatrix-execution",
+            "created_at": "2026-12-07T06:59:36Z",
+            "job_conclusions": {
+              "validate (3.12)": "success",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": {
+            "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+            "run_id": 47754479990,
+            "conclusion": "success",
+            "green_on_every_matrix_interpreter": true,
+            "exact_committed_observation": true
+          },
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47768197942
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": true,
+          "owner_question_id": "ci-run-displacement-policy",
+          "mechanical_refusal_under_current_storage_rule": "the latest run 47768197942 of 09504a5c420927b59f2000d2eb93161a2885635e is in the conversion but a canonical observation already exists",
+          "projected_write_mode_if_refusal_is_resolved": null,
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded success or a failed test/failure progress marker was read",
@@ -82,6 +115,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47772365625,
+            "head_sha": "b823061c0995a65e5860593df0f47c6a1d4e9068",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17/closure-operator-agenda-decisionpacket-consolidation",
+            "created_at": "2026-12-07T07:30:35Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47772365625
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -115,6 +174,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47772389881,
+            "head_sha": "19052b1aaf351467dbc36d7133398a5d530bf760",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17/rfb-receipt-live-evidence-operator-boundary-deepening",
+            "created_at": "2026-12-07T07:30:44Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47772389881
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -148,6 +233,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47772756079,
+            "head_sha": "7026222be07df14c4c2c2214796690e6edd64a3b",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17/professional-legal-strict-h4-operatorpacket-completion",
+            "created_at": "2026-12-07T07:33:20Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47772756079
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -181,6 +292,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47773681228,
+            "head_sha": "da1e422615ab8f6c5e7f8fdfdf6851314d2aca30",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17/generated-staleness-broadprose-unreadgap-closure",
+            "created_at": "2026-12-07T07:40:06Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47773681228
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -214,6 +351,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47774200532,
+            "head_sha": "ee5ad6029c195b00841db51e9b30ba8f8b7b3397",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17/adversarial-wave16-verifier-integration-audit",
+            "created_at": "2026-12-07T07:43:52Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47774200532
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -247,6 +410,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47774715290,
+            "head_sha": "b7f6c79b4e37315640c36b79d67511d68c2e0423",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17/leakprobe-freeze-evidence-renewal-controls",
+            "created_at": "2026-12-07T07:47:33Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47774715290
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -280,6 +469,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47784041335,
+            "head_sha": "044a3bdc9c753d64544e8a9a2488402a9a3d8eac",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17/statute-fresh-currenttree-measurement",
+            "created_at": "2026-12-07T08:50:07Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47784041335
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -313,6 +528,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47786888699,
+            "head_sha": "9890fb031f07f6f32338388c09207be756421f6d",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave17-integrated",
+            "created_at": "2026-12-07T09:08:06Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47786888699
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -346,6 +587,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47794311386,
+            "head_sha": "f3f516f4fae46f27c58b8e001d75f4ed30144d12",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave17-integrated",
+            "created_at": "2026-12-07T09:51:58Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47794311386
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -379,6 +646,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 47798101625,
+            "head_sha": "f3262dd7d06087a5678e30de25e1827ba643b545",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave17-integrated",
+            "created_at": "2026-12-07T10:14:21Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            47798101625
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -412,6 +705,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48002921515,
+            "head_sha": "9766066f84628340ca166e34bd2fb433528c31f4",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave18/HEAVY_ALLOWED-currenttree-nameddefect-fullmatrix",
+            "created_at": "2026-12-08T06:31:22Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48002921515
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -445,6 +764,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48003034027,
+            "head_sha": "3c8382c8bcaf727a2ae5f82203905ef1ebad8365",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave18/rfb-leakprobe-freshness-renewal-boundary",
+            "created_at": "2026-12-08T06:32:14Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48003034027
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -478,6 +823,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48003573518,
+            "head_sha": "0bf19557478e3eb8a7eac3ca93247d75632c2ade",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave18/cancelledrun-displacement-exactevidence-policy",
+            "created_at": "2026-12-08T06:36:07Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48003573518
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -511,6 +882,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48004477179,
+            "head_sha": "9c7894bcc3e24d695b8e6cd9fd30b4b2c1ec6eac",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave18/professional-legal-strict-h4-operator-evidence-endgame",
+            "created_at": "2026-12-08T06:42:46Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48004477179
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -544,6 +941,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48006515439,
+            "head_sha": "58f799f0af87c18b384f54e1d93d7e3fa47287a1",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave18/statute-freshness-adoption-regeneration-endgame",
+            "created_at": "2026-12-08T06:57:30Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48006515439
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -577,6 +1000,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48007450330,
+            "head_sha": "659868a146f83dd1759a5f92d6cdda4c4d25d739",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave18/recursive-ci-residual-conversion-cancellation-endgame",
+            "created_at": "2026-12-08T07:04:14Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48007450330
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -610,6 +1059,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48015976002,
+            "head_sha": "c74554d60d4df33f8adfea694a6a18be92756769",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave18-integrated",
+            "created_at": "2026-12-08T08:03:17Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48015976002
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -643,6 +1118,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48019151562,
+            "head_sha": "b2dd9d173181e9900c98f48b54b14379d1a1fc51",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave18-integrated",
+            "created_at": "2026-12-08T08:23:42Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48019151562
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -676,6 +1177,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48026109057,
+            "head_sha": "1152e49812b95cd1b975dc381764b83f4c8f17e4",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave18-integrated",
+            "created_at": "2026-12-08T09:07:07Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48026109057
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -709,6 +1236,38 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "requires_exact_green_evidence_of_latest_in_same_conversion",
+          "row_is_latest_listed_run": false,
+          "latest_listed_run": {
+            "run_id": 48060262334,
+            "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+            "conclusion": "success",
+            "head_branch": "contabench-wave19/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
+            "created_at": "2026-12-08T12:30:06Z",
+            "job_conclusions": {
+              "validate (3.12)": "success",
+              "validate (3.15)": "success"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48039728855
+          ],
+          "required_exact_evidence_to_complete_latest": {
+            "run_id": 48060262334,
+            "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+            "conclusion": "success",
+            "required_role": "ancestor_green_evidence_in_same_conversion",
+            "ledger_projection_not_evidence": true
+          },
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": "run rows of 5ad5fa00af7d79d63f162390068572f82b9f7c35 do not include latest listed run 48060262334, and that run is not already exact canonical evidence: include it in the same conversion",
+          "projected_write_mode_if_refusal_is_resolved": "supplementary_same_commit",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded success or a failed test/failure progress marker was read",
@@ -742,6 +1301,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48060896030,
+            "head_sha": "40440f911fe26a7f45fb3648df416ca06960b183",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/validationlog-immutable-attemptpaths-repair",
+            "created_at": "2026-12-08T12:33:41Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48060896030
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -775,6 +1360,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48061312655,
+            "head_sha": "24afd4756def0ebaa4b0461925c3ca78d204b6b8",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/HEAVY_ALLOWED-statute-currenttree-fresh-measurement",
+            "created_at": "2026-12-08T12:36:06Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48061312655
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -808,6 +1419,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48067762369,
+            "head_sha": "3fb434809b284b95be9f49facf9b429435997f32",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+            "created_at": "2026-12-08T13:13:11Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48067762369
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -841,6 +1478,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48067814899,
+            "head_sha": "e749b8afb71cb688bea936065f51a222fcb259a7",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave19/successorrun-48039728855-ledger-recording",
+            "created_at": "2026-12-08T13:13:28Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48067814899
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.15) concluded failure or a failed test/failure progress marker was read",
@@ -874,6 +1537,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48067867921,
+            "head_sha": "1756929c02544308eb48984427b1e61ba8fa5e9f",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/hostedvalidation-throughput-timeout-green-endgame",
+            "created_at": "2026-12-08T13:13:46Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48067867921
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -907,6 +1596,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48067948843,
+            "head_sha": "1dace1f490460072a34f42e06c1688da1d13e10e",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave19/recursive-ci-17temporaryrows-conversion-endgame",
+            "created_at": "2026-12-08T13:14:13Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48067948843
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -940,6 +1655,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48067992869,
+            "head_sha": "d94314b4fe75aae3da63510a455f71f4295504c6",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame",
+            "created_at": "2026-12-08T13:14:29Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48067992869
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -973,6 +1714,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48068579966,
+            "head_sha": "9033c4e448722b9296f43fa0a8d5daca10d29049",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+            "created_at": "2026-12-08T13:17:42Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48068579966
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1006,6 +1773,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48068598098,
+            "head_sha": "e47b12b8e0bf8ba41279e1d05d107609b373bf02",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/rejectedrun-lanemetadata-mispair-control",
+            "created_at": "2026-12-08T13:17:49Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48068598098
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1039,6 +1832,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48070070787,
+            "head_sha": "6a795114b277fd88fc220a3911d0f271c59bbe98",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/receipt-portability-sterile-environment-hardening",
+            "created_at": "2026-12-08T13:25:55Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48070070787
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1072,6 +1891,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48073394752,
+            "head_sha": "a69dcb034a031a8dc5d32bfe52c6cf50db73e9b9",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/rfb-gbleak-strict-h4-professional-operator-endgame",
+            "created_at": "2026-12-08T13:44:12Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48073394752
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1105,6 +1950,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48075445570,
+            "head_sha": "421405b8facb2676c80ecf2cdc606d243aafc4bf",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave19/successorrun-48039728855-ledger-recording",
+            "created_at": "2026-12-08T13:55:25Z",
+            "job_conclusions": {
+              "validate (3.12)": "success",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48075445570
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded success or a failed test/failure progress marker was read",
@@ -1138,6 +2009,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48075836438,
+            "head_sha": "242d1dab8462d1793cc673dc62e7a0d052c52125",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19/rejectedrun-lanemetadata-mispair-control",
+            "created_at": "2026-12-08T13:57:35Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48075836438
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1171,6 +2068,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48076868261,
+            "head_sha": "498f8c976aa099a77dd7f0ec076d5fbc8e64fdbe",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave19/hostedvalidation-throughput-timeout-green-endgame",
+            "created_at": "2026-12-08T14:03:03Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48076868261
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -1204,6 +2127,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48088280740,
+            "head_sha": "ee237d18fc750aa0bee08e01acfef1e51a730094",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:00:49Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48088280740
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1237,6 +2186,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48091237572,
+            "head_sha": "2452a084fc7de9507f48a5accbe1707dcd39fb84",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:15:10Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48091237572
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1270,6 +2245,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48092043043,
+            "head_sha": "fbf0a5e8f9110cc535636aa56d39d55e76a2e577",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:19:04Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48092043043
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1303,6 +2304,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48093080803,
+            "head_sha": "c47b05de4b3e70b5af6138bce037598c52c96f3c",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:24:05Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48093080803
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1336,6 +2363,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48093702241,
+            "head_sha": "2fbb4c5f7f2e9a2f3c489f77a12cf4bc7769585f",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:27:04Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48093702241
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1369,6 +2422,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48094263279,
+            "head_sha": "9c7b4df0bacaf3c39feb0b8a22a61d0b6f571a04",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:29:55Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48094263279
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1402,6 +2481,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48095337051,
+            "head_sha": "55b496b1f6b9f21812058158799411508888879f",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:35:03Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48095337051
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1435,6 +2540,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48096148211,
+            "head_sha": "364bf666ae8072594c1a3fa4e5c9dd620c4ebe21",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T15:39:01Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48096148211
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1468,6 +2599,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48111084213,
+            "head_sha": "d37dceee096e0c1ac1a8d0dc905a24d153812b6a",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T16:51:15Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48111084213
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1501,6 +2658,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48132347640,
+            "head_sha": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T18:37:05Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48132347640
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1534,6 +2717,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48146286596,
+            "head_sha": "118c4c4e82fbcc4c0bfa4da0d38a85f01c3cb86e",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T19:47:54Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48146286596
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -1567,6 +2776,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48149000013,
+            "head_sha": "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T20:01:55Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48149000013
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1600,6 +2835,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48168782883,
+            "head_sha": "91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T21:45:29Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48168782883
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
@@ -1633,6 +2894,91 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48170814487,
+            "head_sha": "ec19f092daad77404c046808b6bacb921fe9e880",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave19-integrated",
+            "created_at": "2026-12-08T21:56:31Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48170814487
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48207513820,
+        "head_sha": "3bbda888f3b869f44da9ea5d2bdebb9f7920e570",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D295; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/ci-mergedruns-assertion-inversion-repair",
+        "created_at": "2026-12-09T01:45:29Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 2,
+            "validate (3.15)": 2
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48207513820,
+            "head_sha": "3bbda888f3b869f44da9ea5d2bdebb9f7920e570",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/ci-mergedruns-assertion-inversion-repair",
+            "created_at": "2026-12-09T01:45:29Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48207513820
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1666,6 +3012,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48207572902,
+            "head_sha": "34a0846dc43ad0a880c924ddb79fcca09610add9",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/greenrun-48188295222-ledger-cascade",
+            "created_at": "2026-12-09T01:45:55Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48207572902
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1699,6 +3071,32 @@
           "projection_not_evidence": true
         },
         "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48213460022,
+            "head_sha": "4d4036a94fef02bc6e9a566152afc5d06c86d5b6",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/greenrun-48188295222-ledger-cascade",
+            "created_at": "2026-12-09T02:29:12Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48213460022
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
         "permanent_cancellation_kind": {
           "holds_now": false,
           "why_not_or_not_applicable": "the run concluded failure, not cancelled",
@@ -1709,17 +3107,103 @@
       }
     ]
   },
+  "conversion_storage_preflight": {
+    "state": "blocked_owner_displacement_decision_null",
+    "n_temporary_rows": 52,
+    "counts_by_state": {
+      "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
+      "ordinary_storage_shape_under_current_rule": 50,
+      "requires_exact_green_evidence_of_latest_in_same_conversion": 1
+    },
+    "n_rows_ordinary_storage_shape": 50,
+    "n_owner_displacement_blocking_rows": 1,
+    "owner_displacement_blocking_rows": [
+      {
+        "run_id": 47768197942,
+        "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "conclusion": "cancelled",
+        "matrix_shape": "one_job_cancelled_one_job_success",
+        "latest_listed_run": {
+          "run_id": 47768197942,
+          "head_sha": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "conclusion": "cancelled",
+          "head_branch": "contabench-wave17/nameddefect-currenttree-fullmatrix-execution",
+          "created_at": "2026-12-07T06:59:36Z",
+          "job_conclusions": {
+            "validate (3.12)": "success",
+            "validate (3.15)": "cancelled"
+          },
+          "ledger_projection_not_evidence": true
+        },
+        "canonical_observation_in_committed_receipt": {
+          "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "run_id": 47754479990,
+          "conclusion": "success",
+          "green_on_every_matrix_interpreter": true,
+          "exact_committed_observation": true
+        },
+        "required_exact_evidence_to_complete_latest": null,
+        "mechanical_refusal_under_current_storage_rule": "the latest run 47768197942 of 09504a5c420927b59f2000d2eb93161a2885635e is in the conversion but a canonical observation already exists",
+        "owner_question_id": "ci-run-displacement-policy"
+      }
+    ],
+    "n_rows_requiring_latest_exact_evidence_in_same_conversion": 1,
+    "rows_requiring_latest_exact_evidence_in_same_conversion": [
+      {
+        "run_id": 48039728855,
+        "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+        "conclusion": "cancelled",
+        "matrix_shape": "one_job_cancelled_one_job_success",
+        "latest_listed_run": {
+          "run_id": 48060262334,
+          "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+          "conclusion": "success",
+          "head_branch": "contabench-wave19/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
+          "created_at": "2026-12-08T12:30:06Z",
+          "job_conclusions": {
+            "validate (3.12)": "success",
+            "validate (3.15)": "success"
+          },
+          "ledger_projection_not_evidence": true
+        },
+        "canonical_observation_in_committed_receipt": null,
+        "required_exact_evidence_to_complete_latest": {
+          "run_id": 48060262334,
+          "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+          "conclusion": "success",
+          "required_role": "ancestor_green_evidence_in_same_conversion",
+          "ledger_projection_not_evidence": true
+        },
+        "mechanical_refusal_under_current_storage_rule": "run rows of 5ad5fa00af7d79d63f162390068572f82b9f7c35 do not include latest listed run 48060262334, and that run is not already exact canonical evidence: include it in the same conversion"
+      }
+    ],
+    "conversion_executed_by_this_reader": false,
+    "network_or_write_performed_by_this_reader": false,
+    "ordinary_storage_shape_is_not_permission_or_execution_readiness": true,
+    "operator_packet": {
+      "question_id": "ci-run-displacement-policy",
+      "owner": "operator",
+      "packet_file": "data/integration/ci_run_displacement_operator_packet.json",
+      "packet_input": "data/integration/ci_run_displacement_operator_packet.json#sha256:2e47746f3a974875c8239c5cd648e4685bc5aabb757ccbdc672da852cc59b948",
+      "decision": null,
+      "decision_is_null": true,
+      "recording_surface": "a dated DECISIONS.md entry plus the code/test change it names",
+      "exact_blocking_condition": "the current conversion writer refuses to write the latest listed run of a commit when that commit already has a canonical observation; every row in owner_displacement_blocking_rows is exactly that case and carries its own run, commit, matrix, latest-run and canonical-observation facts",
+      "lawful_next_step": "the operator answers ci-run-displacement-policy on the recording surface the packet names; only after that dated decision and the code/test change it names may a conversion plan be rebuilt. The later success row this inventory marks as required must be exact ancestor-green evidence in the same conversion, and strict ancestry, the faithful local validate receipt, the exact hosted green run, HEAD equality, a clean worktree and network-before-write ordering remain preconditions. This artifact performs and authorizes none of that.",
+      "agent_must_not_choose_the_operator_answer": true
+    }
+  },
   "recording_boundary_rows": {
     "n_claimed_outside_ledger_rows": 0,
     "claimed_outside_ledger_rows": [],
     "n_unjustified_ledger_rows": 0,
     "unjustified_ledger_rows": [],
-    "n_rows_in_offline_conversion_scope": 51,
+    "n_rows_in_offline_conversion_scope": 52,
     "boundary_rule": "a typed claim outside the ledger and an unjustified ledger row are recording debt in the offline conversion scope, but neither is exact evidence; an unfinished run is not claimable and is not typed as a conclusion"
   },
   "overall_readiness": {
     "state": "blocked_no_green_strict_descendant_in_committed_receipt",
-    "n_rows_blocked": 51,
+    "n_rows_blocked": 52,
     "n_rows_with_green_strict_descendant": 0,
     "conversion_executed_by_this_reader": false,
     "ledger_boundary": "the committed ledger was fetched at 2026-12-09T03:03:34Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
@@ -1747,8 +3231,15 @@
     },
     {
       "id": "latest_run_completeness",
-      "state": "execution_time_preflight",
-      "requirement": "for every red or cancelled commit, the latest listed run must be in the same conversion or already exact canonical evidence"
+      "state": "unsatisfied_in_committed_ledger_projection",
+      "requirement": "for every red or cancelled commit, the latest listed run must be in the same conversion or already exact canonical evidence",
+      "machine_reading": "rows_requiring_latest_exact_evidence_in_same_conversion in conversion_storage_preflight are the committed-input rows that do not meet this shape"
+    },
+    {
+      "id": "same_commit_canonical_storage_policy",
+      "state": "blocked_owner_displacement_decision_null",
+      "requirement": "a conversion batch may not write the latest listed run of a commit over, beside or instead of an existing canonical observation until the operator's displacement policy and the implementing code/test change lawfully say how",
+      "machine_reading": "owner_displacement_blocking_rows in conversion_storage_preflight are exact; the reader copies the packet decision and never answers it"
     },
     {
       "id": "network_before_write",
