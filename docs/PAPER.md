@@ -95,6 +95,18 @@ more than a point. `make test` runs the same compilation when `pdflatex` is on t
 skips that one test when it is not; hosted CI installs no LaTeX, so there the compilation is
 not run and the static gate is what holds. No PDF is committed.
 
+## Measurement files that may not be printed from (D303)
+
+`data/paper/measurement_evidence_standing.json` is hand-written and carries no number. Each row
+names a committed measurement file by path and SHA-256 as `unreproduced` or `withdrawn`, with the
+dated entry that says why. While the tree holds those bytes, `scripts/measurement_standing.py`
+holds the file and every file that quotes its SHA-256: `make paper-check` refuses a value, table,
+scope row, operator record, reproduction clause or supported claim read from a held file, and a
+negative-result row that reads one is printed as `withheld`, with no count, list or verdict. A
+missing or malformed record fails the gate, and a row leaves only by `lapsed_by` naming the entry
+that says the bytes left the tree (`tests/test_measurement_standing.py`). A file with no row is
+not thereby reproduced.
+
 ## Roadmap tables (D133)
 
 `data/paper/paper_roadmap.json` is hand-written and carries no number. `scripts/paper_roadmap.py`

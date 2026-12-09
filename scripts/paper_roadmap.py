@@ -30,6 +30,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+import measurement_standing as standing
+
 ROADMAP = "data/paper/paper_roadmap.json"
 CLOSURE = "data/manifests/closure_matrix.json"
 MAKEFILE = "Makefile"
@@ -151,6 +153,7 @@ def inputs(root: Path) -> list[str]:
         files |= {probe["artifact"]} if probe.get("artifact") else set()
     for rel in open_status_records(root):
         files.add(rel)
+    files.add(standing.STANDING)
     return sorted(f for f in files if (root / f).is_file())
 
 
@@ -495,6 +498,52 @@ def _evidence(P: Any, root: Path, claims: list[dict[str, Any]]) -> str:
     return "".join(out)
 
 
+def row_held(P: Any, root: Path, row: dict[str, Any]) -> standing.Held | None:
+    """The standing that holds a negative-result row: its own file's, else its provenance's.
+
+    An unreadable standing record is a `PaperError`: nothing is printed on a guess.
+    """
+    provenance = row.get("provenance")
+    files = [row.get("artifact")]
+    if isinstance(provenance, dict):
+        files.append(provenance.get("artifact"))
+    try:
+        for rel in files:
+            if isinstance(rel, str):
+                found = standing.held(root, rel)
+                if found is not None:
+                    return found
+    except standing.StandingError as exc:
+        raise P.PaperError(str(exc)) from exc
+    return None
+
+
+def _withheld(P: Any, row: dict[str, Any], held: standing.Held) -> tuple[str, str, str, str]:
+    """The four cells of a negative-result row whose file is held.
+
+    Generated, never the row's own wording: the kind is `withheld`, the standing is in the text, and no count, list,
+    verdict or run commit of the held file is printed. The digest names which bytes are held.
+    """
+    reads = (
+        f"The file this row reads quotes the digest of {P.tex_code(held.via)}, which is"
+        if held.via
+        else "The file this row reads is"
+    )
+    text = (
+        f"{P.tex_text('Withheld.')} {reads} "
+        f"{P.tex_text('recorded as ' + held.standing + ' measurement evidence by row')} "
+        f"{_code(P, held.record)} {P.tex_text('of')} {P.tex_code(standing.STANDING)}"
+        f"{P.tex_text(': no count, list or verdict of that file is printed here, and no statement of this document rests on it. The row is kept so that the measurement is not hidden. Its wording returns only when the record says, by a dated entry, that those bytes left the tree.')}"
+    )
+    said = (
+        f"{_code(P, row['artifact'] + ' ' + row['pointer'])}: "
+        f"{P.tex_text('not printed; the held bytes are')} "
+        f"{_code(P, held.sha256[:SHA_PREFIX])}"
+    )
+    recorded = f"{row['decision']}" + (f", issue {row['issue']}" if row.get("issue") else "")
+    return "withheld", text, said, f"{recorded}; held by {held.decision}"
+
+
 def _negatives(P: Any, root: Path, spec: dict[str, Any]) -> str:
     out = [
         P._longtable(
@@ -508,6 +557,11 @@ def _negatives(P: Any, root: Path, spec: dict[str, Any]) -> str:
         )
     ]
     for row in spec["negative_results"]:
+        held = row_held(P, root, row)
+        if held is not None:
+            kind, text, said, recorded = _withheld(P, row, held)
+            out.append(f"{P.tex_escape(kind)} & {text} & {said} & {P.tex_escape(recorded)} \\\\\n")
+            continue
         _, said = _probe(P, root, row)
         where = row["state"].get("absent") or f"{row['artifact']} {row['pointer']}"
         recorded = f"{row['decision']}" + (f", issue {row['issue']}" if row.get("issue") else "")
@@ -755,6 +809,31 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
         return found
     claims = {c["id"]: c for c in P.load_artifact(root / P.CLAIMS)["claims"]}
     log, issues, gates = _decisions(P, root), _issues(root), _gates(P, root)
+    # Measurement files that are unreproduced or withdrawn. An unreadable record stops here:
+    # which file is held cannot be guessed, so nothing below is reported as printable.
+    try:
+        standing.load(root)
+    except standing.StandingError as exc:
+        return [str(exc)]
+    found += standing.problems(root, tracked, log, issues, P.text_problems)
+
+    def unheld(where: str, artifact: Any, use: str) -> None:
+        held = standing.held(root, artifact) if isinstance(artifact, str) else None
+        if held is not None:
+            source = f", which quotes the bytes of {held.via}" if held.via else ""
+            found.append(
+                f"{where}: {artifact}{source} is {held.standing} measurement evidence "
+                f"({standing.STANDING} {held.record}, {held.decision}); {use}"
+            )
+
+    for cid, claim in claims.items():
+        if claim["status"] == "supported":
+            for ev in claim.get("evidence", []):
+                unheld(
+                    f"{P.CLAIMS} {cid}",
+                    ev.get("artifact"),
+                    "a supported claim does not rest on it",
+                )
     # Without the log no record can be shown decided; a row's entry cannot be looked up either.
     decisions = log or set()
     seen: set[str] = set()
@@ -803,6 +882,7 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
             found.extend(bad)
             continue
         listed.add((row["artifact"], str(row.get("pointer"))))
+        unheld(where, row["artifact"], "an operator record is not printed from it")
         if "open_value" not in row:
             found.append(f"{where}: no open_value; a record is open by a value the file holds")
             continue
@@ -925,6 +1005,8 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
                 found.append(
                     f"{where}: the file no longer makes it fail ({result[1]}); drop the clause"
                 )
+            if isinstance(probe, dict):
+                unheld(where, probe.get("artifact"), "a failing clause is not read from it")
     if not steps:
         found.append(f"{MAKEFILE}: the steps of validate cannot be read")
     for step in sorted(steps - rows):
@@ -944,6 +1026,7 @@ def problems(P: Any, root: Path, tracked: set[str] | None) -> list[str]:
         if bad:
             found.extend(bad)
             continue
+        unheld(where, row["artifact"], "a scope row prints no value of it")
         try:
             value = _resolve(P, root, row["artifact"], str(row.get("pointer")))
         except (KeyError, IndexError, ValueError, TypeError):
