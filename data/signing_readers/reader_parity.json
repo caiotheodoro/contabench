@@ -840,10 +840,22 @@
             "data/withdrawn/statute_mutants_report_1257559/statute_mutants_report.json"
           ]
         },
+        "data/integration/merge_validation_structural_barrier/wave9-integrated.json": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md"
+          ]
+        },
         "data/manifests/decision_scope.json": {
           "level": 1,
           "through": [
             "engine_fingerprint"
+          ]
+        },
+        "data/manifests/evidence_completion_matrix.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/review_operator_packet.json"
           ]
         },
         "data/manifests/evidence_provenance.json": {
@@ -865,11 +877,37 @@
             "src/contabench/frozen.py"
           ]
         },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/operator_execution_runbook.json",
+            "data/manifests/review_operator_packet.json"
+          ]
+        },
+        "data/manifests/operator_evidence_execution_matrix.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/review_operator_packet.json"
+          ]
+        },
+        "data/manifests/operator_evidence_reversal_atlas.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/review_operator_packet.json"
+          ]
+        },
         "data/manifests/operator_execution_runbook.json": {
           "level": 3,
           "through": [
             "data/manifests/statute_mutants_freshness.json",
             "data/manifests/statute_report_adoption.json"
+          ]
+        },
+        "data/manifests/owner_operator_prerequisites.json": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md",
+            "data/manifests/reproducibility_boundary.json"
           ]
         },
         "data/manifests/pilot_pending_amendments.json": {
@@ -894,6 +932,12 @@
           "level": 2,
           "through": [
             "data/manifests/gold_hashes.json"
+          ]
+        },
+        "data/manifests/review_operator_packet.json": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md"
           ]
         },
         "data/manifests/statute_freshness_endgame.json": {
@@ -957,6 +1001,12 @@
           "through": [
             "data/manifests/statute_mutants_freshness.json",
             "data/manifests/statute_report_adoption.json"
+          ]
+        },
+        "docs/REVIEW_OPERATOR_PACKET.md": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md"
           ]
         },
         "paper/generated/tab-provenance.tex": {
@@ -990,10 +1040,22 @@
             "data/withdrawn/statute_mutants_report_1257559/statute_mutants_report.json"
           ]
         },
+        "data/integration/merge_validation_structural_barrier/wave9-integrated.json": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md"
+          ]
+        },
         "data/manifests/decision_scope.json": {
           "level": 1,
           "through": [
             "engine_fingerprint"
+          ]
+        },
+        "data/manifests/evidence_completion_matrix.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/review_operator_packet.json"
           ]
         },
         "data/manifests/evidence_provenance.json": {
@@ -1015,11 +1077,37 @@
             "src/contabench/frozen.py"
           ]
         },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/operator_execution_runbook.json",
+            "data/manifests/review_operator_packet.json"
+          ]
+        },
+        "data/manifests/operator_evidence_execution_matrix.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/review_operator_packet.json"
+          ]
+        },
+        "data/manifests/operator_evidence_reversal_atlas.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/review_operator_packet.json"
+          ]
+        },
         "data/manifests/operator_execution_runbook.json": {
           "level": 3,
           "through": [
             "data/manifests/statute_mutants_freshness.json",
             "data/manifests/statute_report_adoption.json"
+          ]
+        },
+        "data/manifests/owner_operator_prerequisites.json": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md",
+            "data/manifests/reproducibility_boundary.json"
           ]
         },
         "data/manifests/pilot_pending_amendments.json": {
@@ -1044,6 +1132,12 @@
           "level": 2,
           "through": [
             "data/manifests/gold_hashes.json"
+          ]
+        },
+        "data/manifests/review_operator_packet.json": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md"
           ]
         },
         "data/manifests/statute_freshness_endgame.json": {
@@ -1107,6 +1201,12 @@
           "through": [
             "data/manifests/statute_mutants_freshness.json",
             "data/manifests/statute_report_adoption.json"
+          ]
+        },
+        "docs/REVIEW_OPERATOR_PACKET.md": {
+          "level": 3,
+          "through": [
+            "DECISIONS.md"
           ]
         },
         "paper/generated/tab-provenance.tex": {
@@ -1149,7 +1249,8 @@
           "level": 3,
           "through": [
             "data/manifests/evidence_completion_matrix.json",
-            "data/manifests/operator_evidence_execution_matrix.json"
+            "data/manifests/operator_evidence_execution_matrix.json",
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/operator_evidence_execution_matrix.json": {
@@ -1171,9 +1272,9 @@
           ]
         },
         "data/manifests/owner_operator_prerequisites.json": {
-          "level": 4,
+          "level": 3,
           "through": [
-            "data/manifests/operator_evidence_endgame.json"
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/strict_json_migration_rehearsal.json": {
@@ -1241,7 +1342,8 @@
           "level": 3,
           "through": [
             "data/manifests/evidence_completion_matrix.json",
-            "data/manifests/operator_evidence_execution_matrix.json"
+            "data/manifests/operator_evidence_execution_matrix.json",
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/operator_evidence_execution_matrix.json": {
@@ -1263,9 +1365,9 @@
           ]
         },
         "data/manifests/owner_operator_prerequisites.json": {
-          "level": 4,
+          "level": 3,
           "through": [
-            "data/manifests/operator_evidence_endgame.json"
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/strict_json_migration_rehearsal.json": {
