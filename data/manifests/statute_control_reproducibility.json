@@ -1,0 +1,775 @@
+{
+  "schema": "contabench.statute_control_reproducibility.v1",
+  "what": "whether the control list of data/manifests/statute_mutants_report.json can be derived again from files of the tree, whether the run gave it twice, and whether a registered reproduction stands against it",
+  "written_by": "scripts/statute_control_evidence.py; no mutant planted, no test run",
+  "report": {
+    "file": "data/manifests/statute_mutants_report.json",
+    "sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
+    "run_on": {
+      "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+      "tracked_files_changed": []
+    },
+    "measurement_journal_run_id": "run-20261209T012424Z-2377113",
+    "control_failures_not_counted_as_kills": 472
+  },
+  "states": [
+    "reproduced_within_the_run_with_retained_evidence",
+    "control_evidence_not_retained",
+    "contradicted_by_a_registered_reproduction"
+  ],
+  "control_state": "contradicted_by_a_registered_reproduction",
+  "adoptable": false,
+  "adoption_refusals": [
+    "the control list cannot be derived again from the tree (1 requirements unmet); a list that cannot be derived again is not adopted",
+    "registered reproduction wave20-verifier-control-only-rerun names this run and did not reproduce its control list"
+  ],
+  "required": [
+    "the report names its run and carries a control_evidence block of the schema this tree reads",
+    "the journal of the run is a file of the tree, with the hash the report records",
+    "the journal's control row is the report's control list, and its lifecycle entries name the same run and content key",
+    "the standard output and standard error of both control processes are files of the tree, with the hashes the journal recorded",
+    "the control list is what those retained bytes give when read as the script reads them",
+    "the command of each control process deselects every test the script never runs, and its environment is recorded",
+    "each control process has its start and end, three clocks, the CPU time of its children, a heartbeat of the runner and an observation of the machine before and after",
+    "the interpreter, platform, processor count, pytest version and lock-file hash of the run are recorded, and every start of the runner is listed",
+    "the control was run a second time in the same run and gave the same list"
+  ],
+  "evidence_problems": [
+    "the report carries no control_evidence block: its control list is node ids only, and neither the journal nor any output of the control is in the tree"
+  ],
+  "registered_reproductions": [
+    {
+      "id": "wave20-verifier-control-only-rerun",
+      "document": "data/integration/statute_control_wave20_verifier_report.md",
+      "kind": "control only, no mutant planted, one run on one machine",
+      "document_sha256": "29c41e20df16cf4b928e8defd24cbd3d0a3719f8d0e601066436db1d267fc66c",
+      "read": true,
+      "names_run": "run-20261209T012424Z-2377113",
+      "names_run_commit": "1257559",
+      "concerns_the_committed_report": true,
+      "control_failures_it_observed": 38,
+      "control_failures_of_the_report_it_did_not_observe": 434,
+      "control_failures_it_says_the_report_lists": 472,
+      "its_counts_add_up": true,
+      "its_count_of_the_report_is_the_report_s": true,
+      "reproduced_the_control_list": false,
+      "node_ids_in_the_tree": false,
+      "limits": [
+        "the node ids of that run are not in the tree; only its counts are, in the document",
+        "the document says of itself that it is evidence against the list and not a replacement measurement",
+        "no output, journal or environment record of that run is in the tree, so it cannot be derived again either"
+      ]
+    }
+  ],
+  "comparison": {
+    "read": true,
+    "what": "each report the branch carried, read against the one before it: the two control lists as sets, and whether the test files the list grew in differ between the two run commits. No test is run",
+    "reports_carried": 10,
+    "transitions": [
+      {
+        "earlier_run": "6673e48702924eb8fa06bb9c8a64d730025358b5",
+        "earlier_report_sha256": "360f3a04e0c7cda7298c4a17362743bbc1f5ae73e2c65fcfd3113ecaa57f8948",
+        "earlier_run_id": null,
+        "later_run": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+        "later_report_sha256": "4c90cab2aa58bf01d694a3fcb21cb3e810745f26ee9c012fac615c823d317a76",
+        "later_run_id": null,
+        "control_failures": {
+          "earlier": 8,
+          "later": 8,
+          "in_both": 8,
+          "only_in_the_later": 0,
+          "only_in_the_earlier": 0
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": false,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": false,
+        "files_holding_control_failures_only_in_the_later": 0,
+        "of_those_the_same_in_both_run_commits": 0,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 0,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": []
+      },
+      {
+        "earlier_run": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+        "earlier_report_sha256": "4c90cab2aa58bf01d694a3fcb21cb3e810745f26ee9c012fac615c823d317a76",
+        "earlier_run_id": null,
+        "later_run": "a800945c47dfe2f9e906861e32adc82e4f214d86",
+        "later_report_sha256": "c96ca666026879a3f4d72998d5afd52b7a1c76435d63e2a40d08de4243421b9e",
+        "later_run_id": null,
+        "control_failures": {
+          "earlier": 8,
+          "later": 9,
+          "in_both": 8,
+          "only_in_the_later": 1,
+          "only_in_the_earlier": 0
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": true,
+          "tests_not_run": false,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": false,
+        "files_holding_control_failures_only_in_the_later": 1,
+        "of_those_the_same_in_both_run_commits": 0,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 0,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": [
+          {
+            "file": "tests/test_strict_json_migration.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          }
+        ]
+      },
+      {
+        "earlier_run": "a800945c47dfe2f9e906861e32adc82e4f214d86",
+        "earlier_report_sha256": "c96ca666026879a3f4d72998d5afd52b7a1c76435d63e2a40d08de4243421b9e",
+        "earlier_run_id": null,
+        "later_run": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+        "later_report_sha256": "9dc85c7e8cc9c545a944d439aa3b768351248d8220db1be5816a812d951a4f4f",
+        "later_run_id": null,
+        "control_failures": {
+          "earlier": 9,
+          "later": 9,
+          "in_both": 8,
+          "only_in_the_later": 1,
+          "only_in_the_earlier": 1
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": false,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": false,
+        "files_holding_control_failures_only_in_the_later": 1,
+        "of_those_the_same_in_both_run_commits": 0,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 0,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": [
+          {
+            "file": "tests/test_strict_json_policy_consequences.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          }
+        ]
+      },
+      {
+        "earlier_run": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+        "earlier_report_sha256": "9dc85c7e8cc9c545a944d439aa3b768351248d8220db1be5816a812d951a4f4f",
+        "earlier_run_id": null,
+        "later_run": "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+        "later_report_sha256": "5bfbf490823c5bb5352401aa89ec2cf3ea369c6483ab0504ee4191c64ce059ba",
+        "later_run_id": null,
+        "control_failures": {
+          "earlier": 9,
+          "later": 13,
+          "in_both": 9,
+          "only_in_the_later": 4,
+          "only_in_the_earlier": 0
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": false,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": true,
+        "files_holding_control_failures_only_in_the_later": 3,
+        "of_those_the_same_in_both_run_commits": 0,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 0,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": [
+          {
+            "file": "tests/test_decision_scope.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          },
+          {
+            "file": "tests/test_gb_renewal_design.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          },
+          {
+            "file": "tests/test_strict_json_decision_evidence.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          }
+        ]
+      },
+      {
+        "earlier_run": "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+        "earlier_report_sha256": "5bfbf490823c5bb5352401aa89ec2cf3ea369c6483ab0504ee4191c64ce059ba",
+        "earlier_run_id": null,
+        "later_run": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "later_report_sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5",
+        "later_run_id": null,
+        "control_failures": {
+          "earlier": 13,
+          "later": 11,
+          "in_both": 11,
+          "only_in_the_later": 0,
+          "only_in_the_earlier": 2
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": true,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": true,
+        "files_holding_control_failures_only_in_the_later": 0,
+        "of_those_the_same_in_both_run_commits": 0,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 0,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": []
+      },
+      {
+        "earlier_run": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "earlier_report_sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5",
+        "earlier_run_id": null,
+        "later_run": "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
+        "later_report_sha256": "1201859dfe9aedf9e14cdc4f8105f91f8f127634b71ebc8100027721f8559d7f",
+        "later_run_id": null,
+        "control_failures": {
+          "earlier": 11,
+          "later": 11,
+          "in_both": 10,
+          "only_in_the_later": 1,
+          "only_in_the_earlier": 1
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": true,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": true,
+        "files_holding_control_failures_only_in_the_later": 1,
+        "of_those_the_same_in_both_run_commits": 0,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 0,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": [
+          {
+            "file": "tests/test_signing_reader_parity.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          }
+        ]
+      },
+      {
+        "earlier_run": "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
+        "earlier_report_sha256": "1201859dfe9aedf9e14cdc4f8105f91f8f127634b71ebc8100027721f8559d7f",
+        "earlier_run_id": null,
+        "later_run": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+        "later_report_sha256": "77f9a605959522667e10e495fbb1b7f10971a9970c0ce86f42cabc3ddb42be26",
+        "later_run_id": null,
+        "control_failures": {
+          "earlier": 11,
+          "later": 13,
+          "in_both": 11,
+          "only_in_the_later": 2,
+          "only_in_the_earlier": 0
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": false,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": true,
+        "files_holding_control_failures_only_in_the_later": 1,
+        "of_those_the_same_in_both_run_commits": 0,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 0,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": [
+          {
+            "file": "tests/test_final_validation_chain.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          }
+        ]
+      },
+      {
+        "earlier_run": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+        "earlier_report_sha256": "77f9a605959522667e10e495fbb1b7f10971a9970c0ce86f42cabc3ddb42be26",
+        "earlier_run_id": null,
+        "later_run": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "later_report_sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
+        "later_run_id": "run-20261207T070156Z-897614",
+        "control_failures": {
+          "earlier": 13,
+          "later": 25,
+          "in_both": 13,
+          "only_in_the_later": 12,
+          "only_in_the_earlier": 0
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": true,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": true,
+        "files_holding_control_failures_only_in_the_later": 5,
+        "of_those_the_same_in_both_run_commits": 2,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 3,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": [
+          {
+            "file": "tests/test_generated_staleness.py",
+            "control_failures_only_in_the_later": 4,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_reproducibility_boundary.py",
+            "control_failures_only_in_the_later": 3,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          },
+          {
+            "file": "tests/test_closure_matrix.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_freeze_tools.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_evidence_matrix.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          }
+        ]
+      },
+      {
+        "earlier_run": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "earlier_report_sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
+        "earlier_run_id": "run-20261207T070156Z-897614",
+        "later_run": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "later_report_sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
+        "later_run_id": "run-20261209T012424Z-2377113",
+        "control_failures": {
+          "earlier": 25,
+          "later": 472,
+          "in_both": 25,
+          "only_in_the_later": 447,
+          "only_in_the_earlier": 0
+        },
+        "same_settings": {
+          "python": true,
+          "pytest_processes_at_a_time": true,
+          "tests_not_run": true,
+          "mutants_sha256": true
+        },
+        "read": true,
+        "source_tree_is_the_same_in_both_run_commits": true,
+        "files_holding_control_failures_only_in_the_later": 45,
+        "of_those_the_same_in_both_run_commits": 37,
+        "control_failures_only_in_the_later_in_files_the_same_in_both_run_commits": 368,
+        "tests_a_row_of_the_earlier_counted_as_a_kill_and_the_later_lists_as_control": [
+          {
+            "mutant": "M09",
+            "test": "tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts"
+          },
+          {
+            "mutant": "M17",
+            "test": "tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts"
+          }
+        ],
+        "script_of_the_later_run_kept_control_output": false,
+        "later_report_carries_control_evidence": false,
+        "per_file": [
+          {
+            "file": "tests/test_regeneration_only_manifest.py",
+            "control_failures_only_in_the_later": 70,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_frozen_authorization_context.py",
+            "control_failures_only_in_the_later": 65,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_paper_roadmap.py",
+            "control_failures_only_in_the_later": 61,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_paper.py",
+            "control_failures_only_in_the_later": 41,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_evidence_provenance.py",
+            "control_failures_only_in_the_later": 33,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_paper_choice.py",
+            "control_failures_only_in_the_later": 20,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_replay.py",
+            "control_failures_only_in_the_later": 14,
+            "control_failures_in_the_earlier": 2,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_segmented_validate.py",
+            "control_failures_only_in_the_later": 13,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_leak_probe_protocol.py",
+            "control_failures_only_in_the_later": 12,
+            "control_failures_in_the_earlier": 1,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_planalto_source_hashes.py",
+            "control_failures_only_in_the_later": 11,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_reproducibility_boundary.py",
+            "control_failures_only_in_the_later": 11,
+            "control_failures_in_the_earlier": 3,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_strict_json_migration.py",
+            "control_failures_only_in_the_later": 10,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_raw_row_provenance.py",
+            "control_failures_only_in_the_later": 6,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_validation_receipt_portability.py",
+            "control_failures_only_in_the_later": 6,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          },
+          {
+            "file": "tests/test_ci_recursive_conversion_readiness.py",
+            "control_failures_only_in_the_later": 5,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          },
+          {
+            "file": "tests/test_decision_scope.py",
+            "control_failures_only_in_the_later": 5,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_pytest_exact_coverage.py",
+            "control_failures_only_in_the_later": 5,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          },
+          {
+            "file": "tests/test_signing_reader_repair_package.py",
+            "control_failures_only_in_the_later": 5,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_source_archive.py",
+            "control_failures_only_in_the_later": 5,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_strict_json_unwalked_pair_execution_readiness.py",
+            "control_failures_only_in_the_later": 5,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_integration_gate.py",
+            "control_failures_only_in_the_later": 4,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_pilot_withdrawal.py",
+            "control_failures_only_in_the_later": 3,
+            "control_failures_in_the_earlier": 1,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_review_hardening.py",
+            "control_failures_only_in_the_later": 3,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_review_negative_controls.py",
+            "control_failures_only_in_the_later": 3,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_statute_mutants.py",
+            "control_failures_only_in_the_later": 3,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_integration_lane_run_provenance.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": false,
+            "file_is_in_the_earlier_run_commit": false
+          },
+          {
+            "file": "tests/test_number_only_floor.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_planalto_archive.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_provenance.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 1,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_recollection_plan.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 1,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_review_reviewer_kind.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_strict_json_residuals.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_wave2_rehearsal.py",
+            "control_failures_only_in_the_later": 2,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_closure_matrix.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 2,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_confirmatory_decision.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_freeze_tools.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 2,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_item_subsets.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_leak_probe_rehearsal.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 1,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_outside_rescore.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_review_hostile.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_rfb_alignment.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_selective_figures.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_signing_reader_parity.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 1,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_strict_json_followers.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          },
+          {
+            "file": "tests/test_t1_real.py",
+            "control_failures_only_in_the_later": 1,
+            "control_failures_in_the_earlier": 0,
+            "file_is_the_same_in_both_run_commits": true,
+            "file_is_in_the_earlier_run_commit": true
+          }
+        ]
+      }
+    ]
+  },
+  "cause": {
+    "established": false,
+    "statement": "why the control list of one run is longer than that of the run before and than the registered rerun is not known. The run kept node ids only; nothing in the tree says why any of those tests failed",
+    "not_tested_and_not_asserted": [
+      "the runner or its pytest process was paused, stopped or starved during the control",
+      "another process of the same account pruned or wrote pytest's shared temporary directory",
+      "the copy was read or written by another process while the control ran",
+      "the failures are of the tree and the shorter lists are the ones that are off"
+    ],
+    "what_would_decide_it": "a measurement that retains what REQUIRED lists: the failure text of every control failure, the clocks and heartbeat of the control, the machine before and after, and a second control of the same run"
+  },
+  "limits": [
+    "nothing here runs a test; a control list is compared with retained bytes, not with the tree's behaviour",
+    "two equal control runs of one measurement say the list is stable on that machine in that run; they do not say another machine gives it",
+    "a registered reproduction is a document; its counts are read from it and are only as good as it is",
+    "the comparison describes two lists and the files between two commits; it derives no cause",
+    "scripts, data files and documents that tests read are not compared between run commits beyond what is listed",
+    "whether a report is good enough to quote is the owner's (issue-21-mutant-report-policy); this record only says what cannot be adopted"
+  ]
+}

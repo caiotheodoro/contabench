@@ -1966,3 +1966,330 @@ def test_endgame_gap_classification_logic_on_small_inputs() -> None:
     engine = next(f for f in radius["files"] if f["test_file"] == "tests/test_engine.py")
     assert engine["n_killed_rows_resting_on_its_behaviour_tests"] == 1
     assert engine["has_moved_since_the_run"] is True
+
+
+# --- control evidence: a control list must be derivable again and given twice (wave 21) --------
+CONTROL_RECORD = ROOT / "data/manifests/statute_control_reproducibility.json"
+
+
+def _control_evidence():
+    spec = importlib.util.spec_from_file_location(
+        "statute_control_evidence", ROOT / "scripts/statute_control_evidence.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _fake_control_sink(script, sink: dict, failed: list[str], tree: str = "/scratch/copy") -> None:
+    """What `_pytest` puts in an evidence sink, for a control that failed `failed`."""
+    stdout = "".join(f"FAILED {test} - AssertionError: bytes differ\n" for test in failed)
+    sink.update(
+        {
+            "argv": [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                *[arg for test in script.TESTS_NOT_RUN for arg in ("--deselect", test)],
+            ],
+            "env": {"PYTHONPATH": f"{tree}/src", "PATH": "/usr/bin:/bin", "HOME": tree},
+            "cwd": tree,
+            "timeout_seconds": 60,
+            "machine_before": script.machine_observation(),
+            "started_at": "2026-01-01T00:00:00Z",
+            "ended_at": "2026-01-01T00:10:00Z",
+            "returncode": 1 if failed else 0,
+            "stdout": stdout,
+            "stderr": "",
+            "elapsed_seconds": {"wall": 600.0, "monotonic": 600.0, "boottime": 600.0},
+            "children_cpu_seconds": 590.0,
+            "heartbeat": {"interval_seconds": 1.0, "ticks": 599, "longest_gap_seconds": 1.01},
+            "machine_after": script.machine_observation(),
+            "failed": sorted(set(failed)),
+        }
+    )
+
+
+def _run_fake_measurement(monkeypatch, tmp_path: Path, controls: list[list[str]]):
+    """`main()` of the mutant script with every pytest process replaced; returns (script, rc)."""
+    script = _script()
+    given = iter(controls)
+
+    def fake_run(mutant, targets, skip=(), without=(), timeout_seconds=0, evidence=None):
+        if mutant is not None:
+            return ["tests/test_rules_and_invariants.py::test_states_the_rule"]
+        failed = sorted(next(given))
+        assert evidence is not None, "a control was run without an evidence sink"
+        _fake_control_sink(script, evidence, failed)
+        return failed
+
+    tree = tmp_path / "tree"
+    (tree / "data/manifests").mkdir(parents=True)
+    (tree / "uv.lock").write_text("version = 1\n", encoding="utf-8")
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    monkeypatch.setattr(script, "_run", fake_run)
+    monkeypatch.setattr(script, "ROOT", tree)
+    monkeypatch.setattr(script, "REPORT", tree / "data/manifests/statute_mutants_report.json")
+    monkeypatch.setattr(script, "FRESHNESS", tree / "data/manifests/statute_mutants_freshness.json")
+    monkeypatch.setattr(
+        script, "ORIGIN", tree / "data/manifests/statute_mutants_report_origin.json"
+    )
+    monkeypatch.setattr(script, "_tree_key", lambda: "c" * 64)
+    monkeypatch.setattr(
+        script, "_git_state", lambda: {"commit": "d" * 40, "tracked_files_changed": []}
+    )
+    monkeypatch.setattr(
+        script, "suite_file_sha256", lambda root=None: {"tests/test_a.py": "e" * 64}
+    )
+    monkeypatch.setattr(script, "freshness", lambda root=None: {"state": "current"})
+    monkeypatch.setattr(script.tempfile, "tempdir", str(scratch))
+    monkeypatch.setenv(script.MIRROR_ENV, str(tmp_path / "mirrors"))
+    monkeypatch.setattr(sys, "argv", ["statute_mutants.py", "--fresh"])
+    return script, tree, script.main()
+
+
+def test_a_measurement_keeps_its_control_and_runs_it_twice(monkeypatch, tmp_path: Path) -> None:
+    control = ["tests/test_meta.py::test_bytes", "tests/test_meta.py::test_more_bytes"]
+    script, tree, rc = _run_fake_measurement(monkeypatch, tmp_path, [control, list(control)])
+    assert rc == 0
+    evidence = _control_evidence()
+    report = json.loads(script.REPORT.read_text(encoding="utf-8"))
+    block = report[script.CONTROL_EVIDENCE_KEY]
+    assert block["replication"] == {
+        "what": block["replication"]["what"],
+        "equal": True,
+        "only_in_control": [],
+        "only_in_replicate": [],
+    }
+    bundle = tree / block["bundle_dir"]
+    assert sorted(p.name for p in bundle.iterdir()) == sorted(
+        [
+            "evidence.json",
+            "journal.jsonl",
+            *[
+                f"{report['measurement_journal_run_id']}.{phase}.{stream}.txt"
+                for phase in script.CONTROL_PHASES
+                for stream in ("stdout", "stderr")
+            ],
+        ]
+    )
+    # The list in the report is what the retained bytes give, and every requirement is met.
+    assert evidence.evidence_problems(report, tree) == []
+
+    def broken(change) -> list[str]:
+        copy = tmp_path / f"copy-{len(list(tmp_path.glob('copy-*')))}"
+        shutil.copytree(tree, copy)
+        altered = json.loads(json.dumps(report))
+        change(altered, copy / block["bundle_dir"])
+        return evidence.evidence_problems(altered, copy)
+
+    # Negative controls: each loss of evidence is named, none is read around.
+    assert broken(lambda r, b: r.pop(script.CONTROL_EVIDENCE_KEY)) == [
+        "the report carries no control_evidence block: its control list is node ids only, "
+        "and neither the journal nor any output of the control is in the tree"
+    ]
+    assert "the journal of the run is not in the tree" in broken(
+        lambda r, b: (b / "journal.jsonl").unlink()
+    )
+    assert "the journal's control row is not the report's control list" in broken(
+        lambda r, b: r["control_failures_not_counted_as_kills"].append("tests/test_x.py::test_y")
+    )
+    stdout_name = block["phases"]["control"]["stdout_file"]
+    assert "control: stdout file is not the bytes the run recorded" in broken(
+        lambda r, b: (b / stdout_name).write_text("FAILED tests/test_x.py::test_y - no\n", "utf-8")
+    )
+    assert "control: stdout file is not in the tree" in broken(
+        lambda r, b: (b / stdout_name).unlink()
+    )
+    assert "control: no output of the pytest process was retained" in broken(
+        lambda r, b: r[script.CONTROL_EVIDENCE_KEY]["phases"].update(control={"retained": False})
+    )
+    assert "the control was not run a second time" in broken(
+        lambda r, b: r[script.CONTROL_EVIDENCE_KEY].pop("replication")
+    )
+    assert "the environment of the run is not recorded in full" in broken(
+        lambda r, b: r[script.CONTROL_EVIDENCE_KEY]["environment"].pop("pytest")
+    )
+    assert "the replication the report states is not what the journal rows give" in broken(
+        lambda r, b: r[script.CONTROL_EVIDENCE_KEY]["replication"].update(equal=False)
+    )
+    assert "control: the command does not deselect every test the script never runs" in broken(
+        lambda r, b: r[script.CONTROL_EVIDENCE_KEY]["phases"]["control"].update(
+            argv=[sys.executable, "-m", "pytest", "-q"]
+        )
+    )
+
+
+def test_a_control_that_is_not_given_twice_writes_no_report_and_keeps_its_evidence(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:
+    first = ["tests/test_meta.py::test_bytes", "tests/test_meta.py::test_only_once"]
+    second = ["tests/test_meta.py::test_bytes"]
+    script, tree, rc = _run_fake_measurement(monkeypatch, tmp_path, [first, second])
+    assert rc == 1
+    assert not script.REPORT.exists(), "a report was written from a control that did not repeat"
+    assert "no report written" in capsys.readouterr().err
+    bundles = list((tree / script.CONTROL_EVIDENCE_DIR).iterdir())
+    assert len(bundles) == 1
+    kept = json.loads((bundles[0] / "evidence.json").read_text(encoding="utf-8"))
+    assert kept["replication"]["equal"] is False
+    assert kept["replication"]["only_in_control"] == ["tests/test_meta.py::test_only_once"]
+    assert kept["replication"]["only_in_replicate"] == []
+    # The journal outside the tree ends in a state that is neither completion nor a verdict.
+    journal = next((tmp_path / "scratch").glob("statute_mutants_*.jsonl"))
+    meta = script._journal_read(journal)[script.RUN_META_KEY]
+    assert meta["measurement_state"] == script.CONTROL_NOT_REPRODUCED_STATE
+    # Handed to the reader as if it were a report, the same evidence is refused.
+    evidence = _control_evidence()
+    as_report = {
+        "measurement_journal_run_id": kept["run_id"],
+        "python": kept["environment"]["python"],
+        "control_failures_not_counted_as_kills": sorted(first),
+        script.CONTROL_EVIDENCE_KEY: kept,
+    }
+    assert any(
+        "did not give the same list twice" in why
+        for why in evidence.evidence_problems(as_report, tree)
+    )
+
+
+def test_a_resumed_control_row_without_retained_output_is_said_not_to_be_retained() -> None:
+    script = _script()
+    block = script.control_evidence_block(
+        "run-x",
+        "c" * 64,
+        ["tests/test_meta.py::test_bytes"],
+        ["tests/test_meta.py::test_bytes"],
+        {"control": None, "control_replicate": None},
+        [{"process_id": 1, "started_at": "2026-01-01T00:00:00Z"}],
+        b"",
+    )
+    assert [block["phases"][p]["retained"] for p in script.CONTROL_PHASES] == [False, False]
+    assert block["replication"]["equal"] is True, "equal lists; still not retained evidence"
+
+
+def test_pytest_evidence_sink_holds_what_the_list_is_read_from(tmp_path: Path) -> None:
+    script = _script()
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests/test_a.py").write_text(
+        "def test_fails() -> None:\n    assert 1 == 2\n\n\ndef test_passes() -> None:\n    pass\n",
+        encoding="utf-8",
+    )
+    sink: dict = {}
+    failed = script._pytest(tmp_path, (), evidence=sink)
+    assert failed == ["tests/test_a.py::test_fails"] == sink["failed"]
+    assert script.failed_nodes(sink["stdout"], sink["stderr"], sink["returncode"]) == failed
+    assert "assert 1 == 2" in sink["stdout"], "the failure text is what a later reader needs"
+    assert sink["returncode"] == 1
+    assert set(sink["env"]) == {"PYTHONPATH", "PATH", "HOME"}
+    assert set(sink["elapsed_seconds"]) == {"wall", "monotonic", "boottime"}
+    assert sink["heartbeat"]["longest_gap_seconds"] >= 0
+    for key in ("machine_before", "machine_after"):
+        assert {"observed_at", "load_average_1_5_15", "other_pytest_processes"} <= set(sink[key])
+    kept = script.retain_pytest_output(tmp_path / "mirror" / "run-x.control", sink)
+    assert "stdout" not in kept and "stderr" not in kept
+    stored = (tmp_path / "mirror" / kept["stdout_file"]).read_bytes()
+    assert hashlib.sha256(stored).hexdigest() == kept["stdout_sha256"]
+    environment = script.measurement_environment()
+    assert "node" not in environment and "user" not in environment
+    assert environment["temp_dir_is_passed_to_pytest"] is False
+
+
+def test_committed_control_record_is_what_the_tree_gives_and_states_no_cause() -> None:
+    evidence = _control_evidence()
+    record = json.loads(CONTROL_RECORD.read_text(encoding="utf-8"))
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert record["schema"] == evidence.SCHEMA
+    assert record["report"]["sha256"] == hashlib.sha256(REPORT.read_bytes()).hexdigest(), (
+        "run `make statute-control-evidence`"
+    )
+    # The part that needs no history is held on every copy of the tree.
+    partial = evidence.record_without_history(report, ROOT)
+    assert record["evidence_problems"] == partial["evidence_problems"]
+    assert record["adoption_refusals"] == partial["adoption_refusals"]
+    assert record["adoptable"] is (not partial["adoption_refusals"])
+    assert record["registered_reproductions"] == evidence.claims(report, ROOT)
+    assert record["control_state"] in evidence.STATES
+    assert (record["control_state"] == evidence.STATE_REPRODUCED) is record["adoptable"]
+    assert record["required"] == evidence.REQUIRED
+    assert record["limits"] == evidence.LIMITS
+    # No cause is asserted, here or by a later edit of the constant.
+    assert record["cause"] == evidence.CAUSE
+    assert record["cause"]["established"] is False
+    assert record["cause"]["not_tested_and_not_asserted"]
+    for claim in record["registered_reproductions"]:
+        assert claim["read"], "a registered document no longer matches its patterns"
+        assert claim["its_counts_add_up"]
+        if claim["concerns_the_committed_report"]:
+            # The document counted the list the tree carries; its numbers are read, not typed.
+            assert claim["control_failures_it_says_the_report_lists"] == len(
+                report["control_failures_not_counted_as_kills"]
+            )
+    if not (ROOT / ".git").exists():
+        missing_history("no git history in this copy")
+    built = evidence.record(ROOT)
+    if not built["comparison"]["read"]:
+        missing_history("a run commit of a carried report is not in this clone")
+    assert CONTROL_RECORD.read_text(encoding="utf-8") == evidence.render(built), (
+        "run `make statute-control-evidence`"
+    )
+    for transition in built["comparison"]["transitions"]:
+        counts = transition["control_failures"]
+        assert counts["later"] == counts["in_both"] + counts["only_in_the_later"]
+        assert counts["earlier"] == counts["in_both"] + counts["only_in_the_earlier"]
+        assert counts["only_in_the_later"] == sum(
+            row["control_failures_only_in_the_later"] for row in transition["per_file"]
+        )
+
+
+def test_a_registered_reproduction_is_read_strictly_and_stands_only_against_its_run(
+    tmp_path: Path,
+) -> None:
+    evidence = _control_evidence()
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    spec = evidence.CLAIMS[0]
+    target = tmp_path / spec["document"]
+    target.parent.mkdir(parents=True)
+    text = (ROOT / spec["document"]).read_text(encoding="utf-8")
+    target.write_text(text, encoding="utf-8")
+    read = evidence.claims(report, tmp_path)[0]
+    assert read == evidence.claims(report, ROOT)[0]
+    # Another run: the document does not stand against it, and is not read as agreement either.
+    other = {**report, "measurement_journal_run_id": "run-20990101T000000Z-1"}
+    assert evidence.claims(other, tmp_path)[0]["concerns_the_committed_report"] is False
+    # A sentence said twice is not read at all, and an unread document refuses adoption.
+    target.write_text(text + "\n" + text, encoding="utf-8")
+    twice = evidence.claims(report, tmp_path)[0]
+    assert twice["read"] is False
+    assert any(
+        "could not be read" in why
+        for why in evidence.record_without_history(other, tmp_path)["adoption_refusals"]
+    )
+    target.unlink()
+    assert evidence.claims(report, tmp_path)[0]["why_not"] == "the document is not in the tree"
+
+
+def test_adoption_check_refuses_any_required_class_while_the_control_is_not_adoptable(
+    monkeypatch, capsys
+) -> None:
+    ad = _adoption()
+    if not (ROOT / ".git").exists():
+        missing_history("no git history in this copy")
+    assert ad.control_refusals(ROOT) == _control_evidence().adoption_refusals(ROOT)
+    monkeypatch.setattr(ad, "at_least", lambda cls, required: True)
+    monkeypatch.setattr(ad, "control_refusals", lambda root: [])
+    without = ad.check(ROOT, ad.CLASSES[0])
+    if without == 3:
+        missing_history("a run commit of a committed report is not in this clone")
+    capsys.readouterr()
+    monkeypatch.setattr(ad, "control_refusals", lambda root: ["planted: the control was not kept"])
+    assert max(without, 2) == ad.check(ROOT, ad.CLASSES[0])
+    assert without < 2, "the class alone would have passed"
+    err = capsys.readouterr().err
+    assert "control of the report: planted: the control was not kept" in err
+    assert "refused whatever the class" in err
+    # Without a required class the check adopts nothing; it still names the refusal.
+    assert ad.check(ROOT) == without
+    assert "planted: the control was not kept" in capsys.readouterr().err

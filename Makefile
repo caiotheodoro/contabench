@@ -426,6 +426,13 @@ statute-report-adoption-check: ## The two adoption records are what this tree gi
 statute-report-adoption-status: ## One line: the class of the committed report on this tree, beside its state by hash. Writes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/statute_report_adoption.py --status
 
+.PHONY: statute-control-evidence statute-control-evidence-check
+statute-control-evidence: ## Write data/manifests/statute_control_reproducibility.json: whether the control list of the committed statute-mutant report can be derived again from files of the tree (journal, output of both control processes, command, environment, clocks), whether the run gave it twice, and whether a registered reproduction stands against it; also how the control list moved between the reports the branch carried. No mutant planted, no test run, no cause stated (seconds; not part of validate).
+	PYTHONPATH=src $(PYTHON) scripts/statute_control_evidence.py
+
+statute-control-evidence-check: ## The control-evidence record is what this tree gives (exit 1 otherwise, 3 when the clone lacks the history). REQUIRE_REPRODUCED=1 also exits 2 unless the control is adoptable: evidence retained, the same list twice in the run, no registered reproduction against it. Writes nothing; not part of validate.
+	PYTHONPATH=src $(PYTHON) scripts/statute_control_evidence.py --check $(if $(REQUIRE_REPRODUCED),--require-reproduced,)
+
 .PHONY: statute-mutant-rerun-readiness statute-mutant-rerun-readiness-check statute-mutant-rerun-preflight
 statute-mutant-rerun-readiness: ## Write the exact-rerun readiness and owner-policy package for the statute-mutant report: byte identity versus kills_supported, completion versus outcome versus acceptance, integration quotation before a fresh full run, why no partial mode refreshes it, controlled commands and preflights. No mutant planted, no test run, no owner policy decided (seconds; not part of validate).
 	PYTHONPATH=src $(PYTHON) scripts/statute_mutant_rerun_readiness.py --write

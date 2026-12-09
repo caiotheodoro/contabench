@@ -851,7 +851,34 @@ def check(root: Path = ROOT, require: str | None = None) -> int:
             file=sys.stderr,
         )
         rc = max(rc, 2)
+    # A class read from files says what moved since the run. It says nothing of whether the
+    # run's control list can be derived again; a report whose list cannot is not adopted at
+    # any class (scripts/statute_control_evidence.py).
+    refusals = control_refusals(root)
+    for refusal in refusals:
+        print(f"control of the report: {refusal}", file=sys.stderr)
+    if require and refusals:
+        print(
+            f"required: {require}; refused whatever the class, the control is not adoptable",
+            file=sys.stderr,
+        )
+        rc = max(rc, 2)
     return rc
+
+
+def control_refusals(root: Path = ROOT) -> list[str]:
+    """Why the control list of the committed report cannot be adopted; empty when it can."""
+    spec = importlib.util.spec_from_file_location(
+        "statute_control_evidence_for_adoption", root / "scripts/statute_control_evidence.py"
+    )
+    if spec is None or spec.loader is None:
+        return ["scripts/statute_control_evidence.py could not be loaded"]
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+        return module.adoption_refusals(root)
+    except (OSError, ValueError, KeyError) as exc:
+        return [f"the control evidence could not be read: {exc}"]
 
 
 def status_line(doc: dict) -> str:
