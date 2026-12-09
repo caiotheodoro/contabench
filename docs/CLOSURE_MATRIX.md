@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D289 and the gates that carry what each left open
+### Entries D103 to D290 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -410,4 +410,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D287 | none: the recording entry preserves interrupted and completed-red validation states, records one completed hosted failure as temporary typed debt, adopts only ancestor receipt artifacts under their noncryptographic local boundary, repairs downstream raw-receipt readers, executes no conversion or measurement, creates no validation, human, legal, model or probe evidence, closes no gate and decides nothing | 0 of 0 |
 | D288 | none: the recording entry preserves superseded cancellation and completed-red validation states, records hosted non-success runs as temporary typed debt, corrects permanent-cancellation rows only because exact immutable-log failure progress markers disprove their condition, adopts only an ancestor receipt artifact under its noncryptographic local boundary, repairs generated followers, executes no conversion or measurement, creates no validation, human, legal, model or probe evidence, closes no gate and decides nothing | 0 of 0 |
 | D289 | none: the recording entry observes exactly six cancelled runs that already had a green observed strict descendant and keeps them not green, records two further hosted non-success runs as temporary typed debt, moves pinned inventories deliberately, repairs generated followers through their owning builders, adopts no receipt, executes no conversion to green or measurement, creates no validation, human, legal, model or probe evidence, closes no gate and decides nothing | 0 of 0 |
+| D290 | none: the lane repair discloses the D289 directory-derived portability-pin weakening, restores independent exact inventory pins and adds regression coverage while changing no receipt bytes or red/cancelled state, creates no validation, human, legal, model or probe evidence, closes no gate and decides nothing | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->
