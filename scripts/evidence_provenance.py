@@ -84,6 +84,7 @@ FROZEN_GUARD_REL = "data/manifests/frozen_guard_controls.json"
 REPRO_BOUNDARY_REL = "data/manifests/reproducibility_boundary.json"
 OPERATOR_EVIDENCE_EXECUTION_REL = "data/manifests/operator_evidence_execution_matrix.json"
 OPERATOR_EVIDENCE_ENDGAME_REL = "data/manifests/operator_evidence_endgame.json"
+OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL = "data/manifests/operator_evidence_reversal_atlas.json"
 VALIDATION_RECEIPT_PORTABILITY_REL = "data/manifests/validation_receipt_portability.json"
 OWNER_OPERATOR_PREREQUISITES_REL = "data/manifests/owner_operator_prerequisites.json"
 
@@ -1148,6 +1149,90 @@ def operator_evidence_endgame(root: Path) -> dict[str, Any]:
     }
 
 
+def operator_evidence_reversal_atlas(root: Path) -> dict[str, Any]:
+    """Label the exact-question/reversal atlas without promoting its inventory to evidence."""
+    artifact = _json(root, OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL)
+    overall = artifact.get("overall", {})
+    counts = overall.get("counts", {})
+    facts = {
+        "sha256": _sha(root / OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL),
+        "the_artifact_says_it_is_not_production_evidence": artifact.get("production_evidence")
+        is False,
+        "the_artifact_says_it_decides_nothing": artifact.get("decides_nothing") is True,
+        "the_artifact_says_it_authorizes_nothing": artifact.get("authorizes_nothing") is True,
+        "the_artifact_says_it_executes_no_packet": artifact.get("executes_no_packet") is True,
+        "the_artifact_says_no_professional_was_contacted": artifact.get("no_professional_contacted")
+        is True,
+        "the_artifact_says_no_legal_source_was_fetched": artifact.get("no_legal_source_fetched")
+        is True,
+        "the_artifact_says_nothing_was_signed": artifact.get("nothing_signed") is True,
+        "the_artifact_says_no_key_was_enrolled": artifact.get("no_key_enrolled") is True,
+        "complete": overall.get("complete"),
+        "open_state_atlas": overall.get("open_state_atlas"),
+        "counts": counts,
+        "answer_states": counts.get("by_answer_state"),
+        "input_count": len(artifact.get("inputs", {})),
+        "artifact_problems": artifact.get("problems"),
+    }
+    problems = []
+    for key in (
+        "the_artifact_says_it_is_not_production_evidence",
+        "the_artifact_says_it_decides_nothing",
+        "the_artifact_says_it_authorizes_nothing",
+        "the_artifact_says_it_executes_no_packet",
+        "the_artifact_says_no_professional_was_contacted",
+        "the_artifact_says_no_legal_source_was_fetched",
+        "the_artifact_says_nothing_was_signed",
+        "the_artifact_says_no_key_was_enrolled",
+    ):
+        if facts[key] is not True:
+            problems.append(f"{OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL}: {key} no longer holds")
+    if facts["complete"] is not False or facts["open_state_atlas"] is not True:
+        problems.append(
+            f"{OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL}: the open-state atlas label is stale"
+        )
+    expected_answer_states = {
+        "unanswered_in_committed_ledger": 58,
+        "undecided": 37,
+        "unsigned": 5,
+    }
+    if facts["answer_states"] != expected_answer_states:
+        problems.append(
+            f"{OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL}: an answer/open state moved; this label must be revisited rather than promoted"
+        )
+    if artifact.get("problems"):
+        problems.append(
+            f"{OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL}: the atlas itself reports problems"
+        )
+    return {
+        "class": "offline_check",
+        "labelled_files": [OPERATOR_EVIDENCE_REVERSAL_ATLAS_REL],
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": "the operator decisions and outside professional/legal/strict/H4 evidence records named by the owning packets",
+            "command": (
+                "perform only the actor-specific operator, professional or evidence steps named "
+                "in the owning packet and decision entry; this atlas can never become that evidence"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "the owning artifacts record real decisions, professional review, legal source/answer, "
+                "strict-parsing and H4 signature evidence; even then this atlas remains a reader"
+            ),
+        },
+        "facts": facts,
+        "not_evidence_of": [
+            "a professional review, sent kit, blind answer, adjudication or gold-error bound",
+            "a fetched legal source, professional legal answer or legal correctness of an L2/L3/L4 policy",
+            "a strict-parsing pair selection, rehearsal matrix, execution failure or strict-parsing signature",
+            "H4 model evidence, operator-key enrollment, operator attestation or an H4 signature",
+            "an operator/owner decision, paper choice, validation, CI conversion, RFB agreement, Guard G-b renewal, statute-mutant measurement or a named-defect matrix",
+            "permission to apply a reversible prototype, walk a parser policy, send a review kit or sign anything",
+        ],
+        "problems": problems,
+    }
+
+
 def validation_receipt_portability(root: Path) -> dict[str, Any]:
     """Label the validation-receipt portability manifest as provenance bookkeeping only."""
     artifact = _json(root, VALIDATION_RECEIPT_PORTABILITY_REL)
@@ -1160,8 +1245,10 @@ def validation_receipt_portability(root: Path) -> dict[str, Any]:
         "legacy_limited_receipt_count": artifact.get("legacy_limited_receipt_count"),
         "classes": sorted({row.get("evidence_class") for row in rows}),
         "consumer_controls_present": isinstance(artifact.get("consumer_controls"), dict),
-        "scratch_sterile_rule_present": "does not mean sterile" in artifact.get("consumer_controls", {}).get("scratch_sterile_rule", ""),
-        "fresh_clone_rule_present": "fresh clone" in artifact.get("consumer_controls", {}).get("fresh_clone_rule", ""),
+        "scratch_sterile_rule_present": "does not mean sterile"
+        in artifact.get("consumer_controls", {}).get("scratch_sterile_rule", ""),
+        "fresh_clone_rule_present": "fresh clone"
+        in artifact.get("consumer_controls", {}).get("fresh_clone_rule", ""),
         "artifact_problems": artifact.get("problems"),
     }
     problems = []
@@ -1174,7 +1261,9 @@ def validation_receipt_portability(root: Path) -> dict[str, Any]:
         if facts[key] is not True:
             problems.append(f"{VALIDATION_RECEIPT_PORTABILITY_REL}: {key} no longer holds")
     if artifact.get("problems"):
-        problems.append(f"{VALIDATION_RECEIPT_PORTABILITY_REL}: the portability manifest itself reports problems")
+        problems.append(
+            f"{VALIDATION_RECEIPT_PORTABILITY_REL}: the portability manifest itself reports problems"
+        )
     forbidden_classes = {
         "hosted_evidence",
         "cryptographic_evidence",
@@ -1182,7 +1271,9 @@ def validation_receipt_portability(root: Path) -> dict[str, Any]:
         "clean_room_evidence",
     }
     if forbidden_classes & set(facts["classes"]):
-        problems.append(f"{VALIDATION_RECEIPT_PORTABILITY_REL}: a receipt class overstates the evidence")
+        problems.append(
+            f"{VALIDATION_RECEIPT_PORTABILITY_REL}: a receipt class overstates the evidence"
+        )
     return {
         "class": "offline_check",
         "labelled_files": [VALIDATION_RECEIPT_PORTABILITY_REL],
@@ -1785,6 +1876,7 @@ RECORDS = {
     "evidence_completion_matrix": evidence_completion_matrix,
     "operator_evidence_execution_matrix": operator_evidence_execution_matrix,
     "operator_evidence_endgame": operator_evidence_endgame,
+    "operator_evidence_reversal_atlas": operator_evidence_reversal_atlas,
     "validation_receipt_portability": validation_receipt_portability,
     "owner_operator_prerequisites": owner_operator_prerequisites,
     "named_defect_wave10_resumed_journal": named_defect_resumed_journal,

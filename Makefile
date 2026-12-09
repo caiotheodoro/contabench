@@ -1047,6 +1047,16 @@ operator-evidence-endgame-check: ## The operator evidence endgame reader is what
 operator-evidence-endgame-status: ## Print the endgame absence/open blockers; exits 2 while evidence and decisions remain open. Performs nothing and authorizes nothing.
 	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_endgame.py status
 
+.PHONY: operator-evidence-reversal-atlas operator-evidence-reversal-atlas-check operator-evidence-reversal-atlas-status
+operator-evidence-reversal-atlas: ## Exact committed operator/professional questions, artifact dependency edges, machine-stated consequences and rehearsal/hard-stop reversal surfaces across professional review, legal, strict parsing and H4; writes data/manifests/operator_evidence_reversal_atlas.json and the generated block of docs/OPERATOR_EVIDENCE_REVERSAL_ATLAS.md (DECISIONS.md D298). Reads committed files; executes, contacts, fetches, signs, enrolls and decides nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_reversal_atlas.py build --write
+
+operator-evidence-reversal-atlas-check: ## The reversal atlas is what this tree gives: exact questions, dependency edges, consequence joins and reversal surfaces current, with no open state recolored as evidence (also a test). Writes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_reversal_atlas.py build
+
+operator-evidence-reversal-atlas-status: ## Print the reversal atlas open inventory; exits 2 while questions remain undecided, unanswered or unsigned. Performs nothing and authorizes nothing.
+	PYTHONPATH=src $(PYTHON) scripts/operator_evidence_reversal_atlas.py status
+
 .PHONY: owner-operator-prerequisites owner-operator-prerequisites-check owner-operator-prerequisites-status
 owner-operator-prerequisites: ## Consolidated machine-verifiable owner/operator evidence packets and executable prerequisites across RFB/Guard G-b, professional, legal, strict, H4, loss, paper-choice, operator rows and before-tag gates; writes data/manifests/owner_operator_prerequisites.json and docs/OWNER_OPERATOR_PREREQUISITES.md (DECISIONS.md D283). Reads committed files; executes, contacts, fetches, signs, enrolls, authorizes and decides nothing.
 	PYTHONPATH=src $(PYTHON) scripts/owner_operator_prerequisites.py build --write
