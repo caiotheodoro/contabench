@@ -2434,11 +2434,11 @@ Relation to the package phases below: these rows are the canonical row-level own
 
 | Input | Role | SHA-256 | Bytes |
 |---|---|---|---|
-| data/manifests/operator_decision_register.json | owner/operator decision inventory | `f409d5a365c48b1fdcd5a8d678c2b950836d1d6d385755e70bd358cbeaf275ef` | 93090 |
+| data/manifests/operator_decision_register.json | owner/operator decision inventory | `9a48e457c53f0f4cbfd29cb806fc02787550d116bbb270a4635977232d73786e` | 93090 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524` | 312689 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `e8351acf8abe4b98a4f20ffb7d13ab90cb1ada35ba75db2064ded4d6123dad3b` | 429120 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `7f09d2dc5ea4a10c555378fabf86d9cd18d624f50c570a93c400893a4ae68ddc` | 429476 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
-| data/manifests/review_operator_packet.json | professional-review operator packet | `9ae5a029818e432e5893c3445f63ba4593628787bbf037b70929a5ac16042908` | 60093 |
+| data/manifests/review_operator_packet.json | professional-review operator packet | `d622e17f6b86c9da73654b67ec5bcd88c064946d622532c7979173ea17a2b127` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
 | data/manifests/review_blind_minimum.json | minimum-blind scripted controls and unregistered candidate rules | `88f186ef30630bd7708ff9c1de33bf4ea940428f23d901c018b0ef616b17eb55` | 166232 |
 | data/legal_archive/execution_packet.json | legal-source acquisition execution packet | `e561de877855551954f4240f824ec874998d0b2d39cc690912ff79b6ba9b8bae` | 35171 |
@@ -2457,8 +2457,8 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
-| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `389f708c64849881082e0fa5a631e05697ac4e060fcd4a725393e202f87f8c27` | 34071 |
-| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `c8ec3cfa9a6d55b005d211c4968fe9c95227cc9ac33e6fbb2c84f90f5e5a7f2d` | 361394 |
+| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `abe474052ad6965110644b87323bea4facd4475e21af00fda159e9936a23841f` | 34071 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `f8863fa642e29de8cdf84616429a108b121f765d3b467168b9324daabf47734d` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `3bc5bbd3ead52052ba806cd05db3c689d213d25aa3f4cc7ee8588ea2b6ec2f17` | 32672 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `74a7b47660105be6557a8a0e384c8cf9c4c7eeac4988af658dc5f00d12a30c2e` | 524359 |
 | data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `62e7eaa8bf8149256efa344a06a96016e52c2af148e6d07492818d134ae7d00d` | 422002 |
