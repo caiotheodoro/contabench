@@ -1,0 +1,97 @@
+{
+  "preconditions": [
+    {
+      "id": "journal_outside_working_tree",
+      "required": true,
+      "held": true,
+      "refusal": null
+    },
+    {
+      "id": "launched_from_the_clone",
+      "required": true,
+      "held": true,
+      "refusal": null
+    },
+    {
+      "id": "journal_new_or_resume",
+      "required": true,
+      "held": true,
+      "refusal": null
+    },
+    {
+      "id": "journal_not_held_by_another_launcher",
+      "required": true,
+      "held": true,
+      "refusal": null
+    },
+    {
+      "id": "clean_tree",
+      "required": true,
+      "held": true,
+      "refusal": null
+    },
+    {
+      "id": "exact_green_validation_receipt",
+      "required": true,
+      "held": false,
+      "refusal": "exact validation receipt of this commit is not green evidence: no receipt of this commit"
+    },
+    {
+      "id": "heavy_authorization_names_head",
+      "required": true,
+      "held": false,
+      "refusal": "heavyweight authorization is absent: set CONTABENCH_NAMED_DEFECTS_HEAVY_COMMIT to the exact target commit only in an explicitly authorized heavy lane"
+    },
+    {
+      "id": "gate_check_artifact_current_and_held",
+      "required": true,
+      "held": true,
+      "refusal": null
+    }
+  ],
+  "missing_preconditions": [
+    "exact_green_validation_receipt",
+    "heavy_authorization_names_head"
+  ],
+  "validation_receipt": {
+    "commit": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
+    "readable": true,
+    "required_command": "make validate",
+    "receipt_file": "/home/ubuntu/repos/contabench/.git/contabench/validate_receipts/098958e44e92b9128049f1f3eeef8af6a71f61c4.json",
+    "receipt_present": false,
+    "receipt_sha256": null,
+    "receipt_rc": null,
+    "validate_progress_state": null
+  },
+  "heavy_authorization_value_present": false,
+  "resume_identity": {
+    "script_sha256": "714ab2b443d6c356e7f203e0a7dcb7d413999dbb389deb19c49aac951d7d5a49",
+    "clone_head": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
+    "python": "3.12.16"
+  },
+  "launcher_sha256": "9417b9c9f0b396c8cdaa68607c1e1b38fb74e76f2fcb4ba3a560913def0ca4b7",
+  "journal_facts": {
+    "exists": false,
+    "resume_requested": false,
+    "last_line_cut_short": false,
+    "earlier_run": null,
+    "rows_resume_would_take": []
+  },
+  "head": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
+  "controls": {
+    "clean_tree": true,
+    "validation_receipt": true,
+    "heavy_authorization": true,
+    "current_gate_check": true
+  },
+  "heavy_authorization_env": "CONTABENCH_NAMED_DEFECTS_HEAVY_COMMIT",
+  "validation_receipt_refusal": "no receipt of this commit",
+  "gate_check_refusal": null,
+  "status_lines": [],
+  "problems": [
+    "exact validation receipt of this commit is not green evidence: no receipt of this commit",
+    "heavyweight authorization is absent: set CONTABENCH_NAMED_DEFECTS_HEAVY_COMMIT to the exact target commit only in an explicitly authorized heavy lane"
+  ],
+  "matrix_started": false,
+  "journal": "/home/ubuntu/repos/w21-nd-out/098958e.journal.jsonl"
+}

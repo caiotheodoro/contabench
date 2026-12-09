@@ -751,6 +751,34 @@ def test_a_termination_signal_is_journalled_and_leaves_no_end_line(tmp_path):  #
     assert lr.journal_is_locked(journal) is False and lr.journal_integrity_problems(journal) == []
 
 
+def test_the_wave21_preflight_record_is_a_refusal_of_the_wave20_head_and_started_nothing() -> None:
+    """The committed output of the controlled preflight on the clean wave-20 integrated head.
+
+    It is a refusal record: no journal was written and no copy started. It says which controls
+    were missing on the machine that ran it, and nothing about a matrix outcome or about whether
+    `make validate` passes on that commit (a missing local receipt is not a red receipt).
+    """
+    record = json.loads(
+        (ROOT / "data/integration/named_defects_wave21_preflight_refusal.json").read_text("utf-8")
+    )
+    assert record["head"] == "098958e44e92b9128049f1f3eeef8af6a71f61c4"
+    assert record["matrix_started"] is False and record["status_lines"] == []
+    assert set(record["controls"].values()) == {True}
+    assert record["missing_preconditions"] == [
+        "exact_green_validation_receipt",
+        "heavy_authorization_names_head",
+    ]
+    assert record["problems"] == [
+        p["refusal"] for p in record["preconditions"] if p["required"] and not p["held"]
+    ]
+    receipt = record["validation_receipt"]
+    assert receipt["commit"] == record["head"] and receipt["readable"] is True
+    assert receipt["receipt_present"] is False and receipt["receipt_sha256"] is None
+    assert receipt["receipt_rc"] is None and receipt["validate_progress_state"] is None
+    assert record["journal_facts"]["exists"] is False
+    assert record["resume_identity"]["clone_head"] == record["head"]
+
+
 # --- Section 2: the run on `756faac` ended at the unmodified copy (D164) ------------------------
 
 BASELINE_JOURNAL = MANIFESTS / "named_defects_756faac_baseline_exit1.journal.jsonl"
