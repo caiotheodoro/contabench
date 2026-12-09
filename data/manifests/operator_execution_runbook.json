@@ -16,7 +16,7 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "f409d5a365c48b1fdcd5a8d678c2b950836d1d6d385755e70bd358cbeaf275ef",
+      "sha256": "2a27708fb840ea9299e5c3d3fc3cd02ed0c20d4540a01296d704d107c588659c",
       "bytes": 93090
     },
     {
@@ -28,8 +28,8 @@
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "e8351acf8abe4b98a4f20ffb7d13ab90cb1ada35ba75db2064ded4d6123dad3b",
-      "bytes": 429120
+      "sha256": "d05125c6193e71d5d465c11108260a3edbdbfab77eb7d42928c99d4a57151568",
+      "bytes": 430924
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -40,7 +40,7 @@
     {
       "path": "data/manifests/review_operator_packet.json",
       "role": "professional-review operator packet",
-      "sha256": "9ae5a029818e432e5893c3445f63ba4593628787bbf037b70929a5ac16042908",
+      "sha256": "a244f46367007fed40573f4374501baa1225d17b19504d86f1f410c1f9279a70",
       "bytes": 60093
     },
     {
@@ -154,13 +154,13 @@
     {
       "path": "data/manifests/evidence_completion_matrix.json",
       "role": "cross-domain conservative evidence-completion matrix",
-      "sha256": "389f708c64849881082e0fa5a631e05697ac4e060fcd4a725393e202f87f8c27",
+      "sha256": "3a4f1ea74ca800d32befcf1478b45e3644d678f78cc9a0902ff7c98315878b8b",
       "bytes": 34071
     },
     {
       "path": "data/manifests/operator_evidence_execution_matrix.json",
       "role": "actor-level operator/professional evidence execution matrix",
-      "sha256": "c8ec3cfa9a6d55b005d211c4968fe9c95227cc9ac33e6fbb2c84f90f5e5a7f2d",
+      "sha256": "51379215647dc087fecdfed8359984ff1731ccd77db41b261fb7342a6def299d",
       "bytes": 361394
     },
     {
@@ -220,14 +220,20 @@
     {
       "path": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
       "role": "push-gate installation and merge-chain policy packet",
-      "sha256": "2506b2a53ade99065abb30d4662e0706a0aa6384e3fba50371e23e2fb1b7e466",
-      "bytes": 101122
+      "sha256": "53f05d96928110a634f683fbc41da448e4f347afd958ecb9532570056fbd068e",
+      "bytes": 101491
     },
     {
       "path": "scripts/operator_execution_runbook.py",
       "role": "this generator",
       "sha256": "a5d71c97d464fd610cf8dabdad20f8cb95523563a2ff0f24beacb2287b145cb4",
       "bytes": 126007
+    },
+    {
+      "path": "data/integration/validate_receipts/1257559e6af5d17e06a54602ce47bcb8892dacba.json",
+      "role": "commit-scoped local validation receipt inventory",
+      "sha256": "d5118c21304843b60a78509c9b03f1fd27e4c80e5e3c12b6c3e8d93b5bf79658",
+      "bytes": 5056
     },
     {
       "path": "data/integration/validate_receipts/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
@@ -693,6 +699,12 @@
       "validation_receipts": {
         "committed_receipts": [
           {
+            "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+            "path": "data/integration/validate_receipts/1257559e6af5d17e06a54602ce47bcb8892dacba.json",
+            "rc": 0,
+            "green": true
+          },
+          {
             "commit": "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
             "path": "data/integration/validate_receipts/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
             "rc": 2,
@@ -736,6 +748,7 @@
           }
         ],
         "green_receipt_commits": [
+          "1257559e6af5d17e06a54602ce47bcb8892dacba",
           "2320a6dffd7be64e7a3c562e557034a5428a214c",
           "98fff1a9e2720afa936178eb85386b2e40c16b3e"
         ],
