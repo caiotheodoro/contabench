@@ -980,6 +980,20 @@ push-gate-install: ## Install the pre-push hook of this clone: a push to a ref n
 push-gate-status: ## Is the hook installed in this clone, and which refs are gated?
 	$(INTEGRATION_GATE) hook-status
 
+.PHONY: author-email-history author-email-identity author-email-hooks-install author-email-hooks-status
+AUTHOR_EMAIL_CONTROL = $(PYTHON) scripts/author_email_control.py
+author-email-history: ## Every commit reachable from HEAD carries the author and committer e-mail of AGENTS.md rule 10, or is a row of the closed ledger data/integration/author_email_exceptions.json. Exit 2 names the commits; exit 3 is a clone whose history cannot be read, never a pass (also a test; seconds). Writes nothing and rewrites no commit.
+	$(AUTHOR_EMAIL_CONTROL) check
+
+author-email-identity: ## Before committing or merging: would the next commit of this clone carry the e-mail of AGENTS.md rule 10 as author and committer? Exit 2 prints the repo-local remedy. Changes no setting.
+	$(AUTHOR_EMAIL_CONTROL) identity
+
+author-email-hooks-install: ## Install pre-commit and pre-merge-commit hooks that run author-email-identity, so a commit or merge with another e-mail is refused before it exists. Local only; --no-verify, cherry-pick, rebase and am go past them. Leaves another hook as it is.
+	$(AUTHOR_EMAIL_CONTROL) install-hooks
+
+author-email-hooks-status: ## Are both author e-mail hooks installed in this clone? Exit 2 when one is not.
+	$(AUTHOR_EMAIL_CONTROL) hook-status
+
 integration-gate-controls: ## Planted cases on a scripted repository (a lane that does not collect, a merge chain with a defect inside it, git bisect run, receipts and the hook through git push); writes data/integration/controls.json (seconds).
 	$(INTEGRATION_GATE) controls --write
 
