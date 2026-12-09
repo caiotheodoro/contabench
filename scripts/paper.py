@@ -46,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import measurement_standing  # noqa: E402
 import paper_choice  # noqa: E402
 import paper_roadmap  # noqa: E402
 
@@ -739,8 +740,13 @@ def render_provenance(root: Path, spec: dict[str, Any]) -> str:
         letters[rel] = alphabet[n] if n < 26 else alphabet[n // 26 - 1] + alphabet[n % 26]
         if rel not in kinds:
             raise PaperError(f"{rel}: the specification states no kind under /artifact_kinds")
+        try:
+            held = measurement_standing.held(root, rel)
+        except measurement_standing.StandingError as exc:
+            raise PaperError(str(exc)) from exc
+        kind = kinds[rel] if held is None else f"{kinds[rel]}; held as {held.standing}, not printed"
         out.append(
-            f"{letters[rel]} & {tex_code(rel)} & {tex_escape(kinds[rel])} & "
+            f"{letters[rel]} & {tex_code(rel)} & {tex_escape(kind)} & "
             f"{tex_code(sha256_file(root / rel)[:12])} \\\\\n"
         )
     out.append(_LONGTABLE_END)
@@ -864,6 +870,17 @@ def spec_problems(
         if not artifact.endswith(".json") or not (root / artifact).is_file():
             problems.append(f"{key}: {artifact} is not a JSON file in the tree")
             continue
+        try:
+            held = measurement_standing.held(root, artifact)
+        except measurement_standing.StandingError as exc:
+            return [str(exc)]
+        if held is not None:
+            source = f", which quotes the bytes of {held.via}" if held.via else ""
+            problems.append(
+                f"{key}: {artifact}{source} is {held.standing} measurement evidence "
+                f"({measurement_standing.STANDING} {held.record}, {held.decision}); no value "
+                "or table is printed from it"
+            )
         if tracked is not None and artifact not in tracked:
             problems.append(f"{key}: {artifact} is not tracked by git")
         if (root / artifact).is_symlink() or root.resolve() not in (
@@ -1176,7 +1193,10 @@ def generated_problems(root: Path, claims: dict[str, Any]) -> list[str]:
 
 def check(root: Path = ROOT, tracked: set[str] | None = None) -> list[str]:
     """The whole gate. Empty when the scaffold may be compiled."""
-    for rel in (SPEC, CLAIMS, REGISTRY, WITHDRAWAL, FREEZE, OUTLINE, paper_roadmap.ROADMAP):
+    for rel in (
+        SPEC, CLAIMS, REGISTRY, WITHDRAWAL, FREEZE, OUTLINE, paper_roadmap.ROADMAP,
+        measurement_standing.STANDING,
+    ):  # fmt: skip
         if not (root / rel).is_file():
             return [f"{rel} is missing"]
     spec = load_artifact(root / SPEC)
