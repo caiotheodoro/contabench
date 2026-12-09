@@ -2,25 +2,25 @@
   "schema": "contabench.ci_recursive_conversion_readiness.v3",
   "what": "Exact offline inventory and fail-closed readiness state of the committed temporary recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission to fetch, or a conversion. The same-commit storage preflight reads the displacement packet but decides it never. Input references use the one-line path#sha256 form so the CI receipt digest-holder reader can audit which recording inputs the artifact prints.",
   "input_files": {
-    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:0efe05bacefb87987f9142ca12c211215c021836ebf752337e3c5ea9efd722ab",
-    "receipt": "data/manifests/ci_receipt.json#sha256:3b5b0faa13c82d4ffddfcb05f42938495f38a22f0b41b6f5b101e467859959c4",
-    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:4d0b5d5a48032718376913f12479ea1ef2476309d54efbcf8e41f7b952596e48",
-    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:cdfc5df67d2ef3bf4d3e1d23d6dfd9e1b0c9f57442934df15d9b56d189f17fbe",
-    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:867b9778aea672bc168cc511c5c8a479cc0d49ad9af1764009edd10b0760e140"
+    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:7ef895e8521b333c07bdb856a873774d8d5fbc0ed59486fb873a13085f17532b",
+    "receipt": "data/manifests/ci_receipt.json#sha256:c5750fa19f1e2464b29273d49df41218c16ce4bc889b3cb0462def07c385ab46",
+    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:4cdcc408cda67e4e62b39b77114e75ef598d377601750622404ee57ea831d5d9",
+    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:4affaf95daa79e770ae80512d0df7741ed4ed294f1203c9c4c67aa74a4e0c58f",
+    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:3c118122fc4cbfe3376041d36f84593fceda8f8f6253b2457ac341a553b5fdb5"
   },
   "ledger_input_state": {
-    "fetched_at": "2026-12-09T03:03:34Z",
-    "n_runs": 345
+    "fetched_at": "2026-12-09T07:07:47Z",
+    "n_runs": 353
   },
   "inventory": {
-    "n_temporary_rows": 52,
+    "n_temporary_rows": 66,
     "counts_by_conclusion": {
-      "cancelled": 13,
-      "failure": 39
+      "cancelled": 15,
+      "failure": 51
     },
     "counts_by_matrix_shape": {
-      "all_jobs_cancelled": 8,
-      "all_jobs_failure": 32,
+      "all_jobs_cancelled": 10,
+      "all_jobs_failure": 44,
       "one_job_cancelled_one_job_failure": 9,
       "one_job_cancelled_one_job_success": 3
     },
@@ -2929,6 +2929,242 @@
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
       },
       {
+        "run_id": 48205228876,
+        "head_sha": "b7772b4f606fb01b826d5c1d42c5cfaf4327ba9e",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/hostedlocal-skipcount-10v11-machinepin",
+        "created_at": "2026-12-09T01:29:14Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 7,
+            "validate (3.15)": 7
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48205228876,
+            "head_sha": "b7772b4f606fb01b826d5c1d42c5cfaf4327ba9e",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/hostedlocal-skipcount-10v11-machinepin",
+            "created_at": "2026-12-09T01:29:14Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48205228876
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48206091902,
+        "head_sha": "306f6550a1729f98dabcc2f03b16715ee3f3c3d9",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/displacement-policy-ownerpacket-endgame",
+        "created_at": "2026-12-09T01:35:17Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 4,
+            "validate (3.15)": 4
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48206091902,
+            "head_sha": "306f6550a1729f98dabcc2f03b16715ee3f3c3d9",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/displacement-policy-ownerpacket-endgame",
+            "created_at": "2026-12-09T01:35:17Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48206091902
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48207281959,
+        "head_sha": "c9549ebf5ecac4caff978b588c5ad84365e92a16",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
+        "created_at": "2026-12-09T01:43:48Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 2,
+            "validate (3.15)": 2
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48207281959,
+            "head_sha": "c9549ebf5ecac4caff978b588c5ad84365e92a16",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
+            "created_at": "2026-12-09T01:43:48Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48207281959
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48207466387,
+        "head_sha": "19580f33c774dac9f2b098d8190820cad8e2e750",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame",
+        "created_at": "2026-12-09T01:45:10Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 7,
+            "validate (3.15)": 7
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48207466387,
+            "head_sha": "19580f33c774dac9f2b098d8190820cad8e2e750",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame",
+            "created_at": "2026-12-09T01:45:10Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48207466387
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
         "run_id": 48207513820,
         "head_sha": "3bbda888f3b869f44da9ea5d2bdebb9f7920e570",
         "conclusion": "failure",
@@ -3047,6 +3283,124 @@
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
       },
       {
+        "run_id": 48207739402,
+        "head_sha": "34f042a4e37cedf3cae2eee63b39b98a0f6eef37",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
+        "created_at": "2026-12-09T01:47:10Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48207739402,
+            "head_sha": "34f042a4e37cedf3cae2eee63b39b98a0f6eef37",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
+            "created_at": "2026-12-09T01:47:10Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48207739402
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48208438673,
+        "head_sha": "4f9a89c6b8387452397846eae3b54d7180e82bbd",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
+        "created_at": "2026-12-09T01:52:21Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48208438673,
+            "head_sha": "4f9a89c6b8387452397846eae3b54d7180e82bbd",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
+            "created_at": "2026-12-09T01:52:21Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48208438673
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
         "run_id": 48213460022,
         "head_sha": "4d4036a94fef02bc6e9a566152afc5d06c86d5b6",
         "conclusion": "failure",
@@ -3104,18 +3458,490 @@
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48216104647,
+        "head_sha": "d67532d8413498a549da54253691bdbf073cf560",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/hostedlocal-skipcount-10v11-machinepin",
+        "created_at": "2026-12-09T02:49:18Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 2,
+            "validate (3.15)": 2
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48216104647,
+            "head_sha": "d67532d8413498a549da54253691bdbf073cf560",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/hostedlocal-skipcount-10v11-machinepin",
+            "created_at": "2026-12-09T02:49:18Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48216104647
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48217417057,
+        "head_sha": "de9906848ad193a350c35dd2209bda93138055e0",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/validationreceipt-portability-strictpin-repair",
+        "created_at": "2026-12-09T02:59:41Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 2,
+            "validate (3.15)": 2
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48217417057,
+            "head_sha": "de9906848ad193a350c35dd2209bda93138055e0",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/validationreceipt-portability-strictpin-repair",
+            "created_at": "2026-12-09T02:59:41Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48217417057
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48220746593,
+        "head_sha": "3f43d75b4b97c7dc24a28969a8aebf7ba46a18cc",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame",
+        "created_at": "2026-12-09T03:25:19Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48220746593,
+            "head_sha": "3f43d75b4b97c7dc24a28969a8aebf7ba46a18cc",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame",
+            "created_at": "2026-12-09T03:25:19Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48220746593
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48233465111,
+        "head_sha": "2095b47ee02aeea7b5574b8700436acfec207c0c",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20-integrated",
+        "created_at": "2026-12-09T05:06:24Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 13,
+            "validate (3.15)": 13
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48233465111,
+            "head_sha": "2095b47ee02aeea7b5574b8700436acfec207c0c",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20-integrated",
+            "created_at": "2026-12-09T05:06:24Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48233465111
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48234276226,
+        "head_sha": "edf23b03d01c5a020eeb75f69bbee16f1fdc038e",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20/HEAVY_ALLOWED-statute-currenttree-fresh-measurement",
+        "created_at": "2026-12-09T05:12:49Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 99,
+            "validate (3.15)": 99
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48234276226,
+            "head_sha": "edf23b03d01c5a020eeb75f69bbee16f1fdc038e",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20/HEAVY_ALLOWED-statute-currenttree-fresh-measurement",
+            "created_at": "2026-12-09T05:12:49Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48234276226
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48237546041,
+        "head_sha": "8058f1cb2639bd2954d460a6f622aad14cde8ee5",
+        "conclusion": "cancelled",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20-integrated",
+        "created_at": "2026-12-09T05:38:28Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_cancelled",
+          "job_conclusions": {
+            "validate (3.12)": "cancelled",
+            "validate (3.15)": "cancelled"
+          },
+          "failed_test_projection": "no_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 2,
+            "validate (3.15)": 2
+          },
+          "timeout_state": "unknown_not_inferred: the committed projection records cancellation but no timeout annotation or exact log for this row; cancellation is not proof of timeout",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48237546041,
+            "head_sha": "8058f1cb2639bd2954d460a6f622aad14cde8ee5",
+            "conclusion": "cancelled",
+            "head_branch": "contabench-wave20-integrated",
+            "created_at": "2026-12-09T05:38:28Z",
+            "job_conclusions": {
+              "validate (3.12)": "cancelled",
+              "validate (3.15)": "cancelled"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48237546041
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "job validate (3.12) concluded cancelled or a failed test/failure progress marker was read",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48237630373,
+        "head_sha": "f48229b5415752f489780da893795dfe3305565a",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20-integrated",
+        "created_at": "2026-12-09T05:39:10Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 117,
+            "validate (3.15)": 117
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48237630373,
+            "head_sha": "f48229b5415752f489780da893795dfe3305565a",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20-integrated",
+            "created_at": "2026-12-09T05:39:10Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48237630373
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48241849442,
+        "head_sha": "8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D300; ISSUES.md issue 16",
+        "head_branch": "contabench-wave20-integrated",
+        "created_at": "2026-12-09T06:12:02Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 14,
+            "validate (3.15)": 14
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48241849442,
+            "head_sha": "8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave20-integrated",
+            "created_at": "2026-12-09T06:12:02Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48241849442
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
       }
     ]
   },
   "conversion_storage_preflight": {
     "state": "blocked_owner_displacement_decision_null",
-    "n_temporary_rows": 52,
+    "n_temporary_rows": 66,
     "counts_by_state": {
       "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
-      "ordinary_storage_shape_under_current_rule": 50,
+      "ordinary_storage_shape_under_current_rule": 64,
       "requires_exact_green_evidence_of_latest_in_same_conversion": 1
     },
-    "n_rows_ordinary_storage_shape": 50,
+    "n_rows_ordinary_storage_shape": 64,
     "n_owner_displacement_blocking_rows": 1,
     "owner_displacement_blocking_rows": [
       {
@@ -3184,7 +4010,7 @@
       "question_id": "ci-run-displacement-policy",
       "owner": "operator",
       "packet_file": "data/integration/ci_run_displacement_operator_packet.json",
-      "packet_input": "data/integration/ci_run_displacement_operator_packet.json#sha256:867b9778aea672bc168cc511c5c8a479cc0d49ad9af1764009edd10b0760e140",
+      "packet_input": "data/integration/ci_run_displacement_operator_packet.json#sha256:3c118122fc4cbfe3376041d36f84593fceda8f8f6253b2457ac341a553b5fdb5",
       "decision": null,
       "decision_is_null": true,
       "recording_surface": "a dated DECISIONS.md entry plus the code/test change it names",
@@ -3196,72 +4022,17 @@
   "recording_boundary_rows": {
     "n_claimed_outside_ledger_rows": 0,
     "claimed_outside_ledger_rows": [],
-    "n_unjustified_ledger_rows": 6,
-    "unjustified_ledger_rows": [
-      {
-        "run_id": 48205228876,
-        "head_sha": "b7772b4f606fb01b826d5c1d42c5cfaf4327ba9e",
-        "conclusion": "failure",
-        "state": "unjustified_waiting_for_a_green_observed_descendant",
-        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
-        "fetch_command": null,
-        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
-      },
-      {
-        "run_id": 48206091902,
-        "head_sha": "306f6550a1729f98dabcc2f03b16715ee3f3c3d9",
-        "conclusion": "failure",
-        "state": "unjustified_waiting_for_a_green_observed_descendant",
-        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
-        "fetch_command": null,
-        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
-      },
-      {
-        "run_id": 48207281959,
-        "head_sha": "c9549ebf5ecac4caff978b588c5ad84365e92a16",
-        "conclusion": "failure",
-        "state": "unjustified_waiting_for_a_green_observed_descendant",
-        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
-        "fetch_command": null,
-        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
-      },
-      {
-        "run_id": 48207466387,
-        "head_sha": "19580f33c774dac9f2b098d8190820cad8e2e750",
-        "conclusion": "failure",
-        "state": "unjustified_waiting_for_a_green_observed_descendant",
-        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
-        "fetch_command": null,
-        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
-      },
-      {
-        "run_id": 48207739402,
-        "head_sha": "34f042a4e37cedf3cae2eee63b39b98a0f6eef37",
-        "conclusion": "cancelled",
-        "state": "unjustified_waiting_for_a_green_observed_descendant",
-        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
-        "fetch_command": null,
-        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
-      },
-      {
-        "run_id": 48208438673,
-        "head_sha": "4f9a89c6b8387452397846eae3b54d7180e82bbd",
-        "conclusion": "failure",
-        "state": "unjustified_waiting_for_a_green_observed_descendant",
-        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
-        "fetch_command": null,
-        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
-      }
-    ],
-    "n_rows_in_offline_conversion_scope": 58,
+    "n_unjustified_ledger_rows": 0,
+    "unjustified_ledger_rows": [],
+    "n_rows_in_offline_conversion_scope": 66,
     "boundary_rule": "a typed claim outside the ledger and an unjustified ledger row are recording debt in the offline conversion scope, but neither is exact evidence; an unfinished run is not claimable and is not typed as a conclusion"
   },
   "overall_readiness": {
     "state": "blocked_no_green_strict_descendant_in_committed_receipt",
-    "n_rows_blocked": 52,
+    "n_rows_blocked": 66,
     "n_rows_with_green_strict_descendant": 0,
     "conversion_executed_by_this_reader": false,
-    "ledger_boundary": "the committed ledger was fetched at 2026-12-09T03:03:34Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
+    "ledger_boundary": "the committed ledger was fetched at 2026-12-09T07:07:47Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
   },
   "execution_preconditions": [
     {

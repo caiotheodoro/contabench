@@ -840,6 +840,12 @@
             "engine_fingerprint"
           ]
         },
+        "data/manifests/evidence_provenance.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/owner_operator_prerequisites.json"
+          ]
+        },
         "data/manifests/gold_hashes.json": {
           "level": 1,
           "through": [
@@ -853,11 +859,29 @@
             "src/contabench/frozen.py"
           ]
         },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/operator_execution_runbook.json"
+          ]
+        },
+        "data/manifests/operator_evidence_reversal_atlas.json": {
+          "level": 5,
+          "through": [
+            "data/manifests/operator_evidence_endgame.json"
+          ]
+        },
         "data/manifests/operator_execution_runbook.json": {
           "level": 3,
           "through": [
             "data/manifests/statute_mutants_freshness.json",
             "data/manifests/statute_report_adoption.json"
+          ]
+        },
+        "data/manifests/owner_operator_prerequisites.json": {
+          "level": 3,
+          "through": [
+            "data/manifests/reproducibility_boundary.json"
           ]
         },
         "data/manifests/pilot_pending_amendments.json": {
@@ -964,6 +988,12 @@
             "engine_fingerprint"
           ]
         },
+        "data/manifests/evidence_provenance.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/owner_operator_prerequisites.json"
+          ]
+        },
         "data/manifests/gold_hashes.json": {
           "level": 1,
           "through": [
@@ -977,11 +1007,29 @@
             "src/contabench/frozen.py"
           ]
         },
+        "data/manifests/operator_evidence_endgame.json": {
+          "level": 4,
+          "through": [
+            "data/manifests/operator_execution_runbook.json"
+          ]
+        },
+        "data/manifests/operator_evidence_reversal_atlas.json": {
+          "level": 5,
+          "through": [
+            "data/manifests/operator_evidence_endgame.json"
+          ]
+        },
         "data/manifests/operator_execution_runbook.json": {
           "level": 3,
           "through": [
             "data/manifests/statute_mutants_freshness.json",
             "data/manifests/statute_report_adoption.json"
+          ]
+        },
+        "data/manifests/owner_operator_prerequisites.json": {
+          "level": 3,
+          "through": [
+            "data/manifests/reproducibility_boundary.json"
           ]
         },
         "data/manifests/pilot_pending_amendments.json": {
@@ -1097,7 +1145,8 @@
           "level": 3,
           "through": [
             "data/manifests/evidence_completion_matrix.json",
-            "data/manifests/operator_evidence_execution_matrix.json"
+            "data/manifests/operator_evidence_execution_matrix.json",
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/operator_evidence_execution_matrix.json": {
@@ -1119,9 +1168,9 @@
           ]
         },
         "data/manifests/owner_operator_prerequisites.json": {
-          "level": 4,
+          "level": 3,
           "through": [
-            "data/manifests/operator_evidence_endgame.json"
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/strict_json_migration_rehearsal.json": {
@@ -1189,7 +1238,8 @@
           "level": 3,
           "through": [
             "data/manifests/evidence_completion_matrix.json",
-            "data/manifests/operator_evidence_execution_matrix.json"
+            "data/manifests/operator_evidence_execution_matrix.json",
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/operator_evidence_execution_matrix.json": {
@@ -1211,9 +1261,9 @@
           ]
         },
         "data/manifests/owner_operator_prerequisites.json": {
-          "level": 4,
+          "level": 3,
           "through": [
-            "data/manifests/operator_evidence_endgame.json"
+            "data/manifests/operator_execution_runbook.json"
           ]
         },
         "data/manifests/strict_json_migration_rehearsal.json": {

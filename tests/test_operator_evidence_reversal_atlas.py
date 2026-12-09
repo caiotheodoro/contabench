@@ -204,7 +204,7 @@ def test_dependency_edges_are_machine_checkable_and_every_local_artifact_exists(
     doc = manifest()
     edges = doc["artifact_dependency_edges"]
     counts = doc["overall"]["counts"]
-    assert len(edges) == counts["artifact_dependency_edges"] == 523
+    assert len(edges) == counts["artifact_dependency_edges"] == 527
     assert counts["dependency_artifacts"] == counts["local_dependency_artifacts"] == 85
     assert all(edge["dependent"] and edge["artifact"] and edge["kind"] for edge in edges)
     assert all((ROOT / edge["artifact"]).exists() for edge in edges)

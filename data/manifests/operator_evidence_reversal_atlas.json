@@ -1047,7 +1047,31 @@
     {
       "artifact": "data/integration/ci_run_displacement_operator_packet.json",
       "dependent": "operator:ci-run-displacement-policy",
+      "detail": "/rollback_semantics",
+      "kind": "artifact_consequence"
+    },
+    {
+      "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+      "dependent": "operator:ci-run-displacement-policy",
+      "detail": "/validation_cascade",
+      "kind": "artifact_consequence"
+    },
+    {
+      "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+      "dependent": "operator:ci-run-displacement-policy",
       "detail": "/committed_rows",
+      "kind": "endgame_artifact_consequence"
+    },
+    {
+      "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+      "dependent": "operator:ci-run-displacement-policy",
+      "detail": "/rollback_semantics",
+      "kind": "endgame_artifact_consequence"
+    },
+    {
+      "artifact": "data/integration/ci_run_displacement_operator_packet.json",
+      "dependent": "operator:ci-run-displacement-policy",
+      "detail": "/validation_cascade",
       "kind": "endgame_artifact_consequence"
     },
     {
@@ -3200,14 +3224,14 @@
       "sha256": "baba46b7f57ba201253d9c80cca309426fcb6ba64d553a097b7700ae95fd550c"
     },
     "operator_decision_register": {
-      "bytes": 93090,
+      "bytes": 93504,
       "path": "data/manifests/operator_decision_register.json",
-      "sha256": "2a27708fb840ea9299e5c3d3fc3cd02ed0c20d4540a01296d704d107c588659c"
+      "sha256": "b37e94c4719645a8acadd74f0e49ab1bda7b29341dc2ab00a888c66879e2ae2e"
     },
     "operator_evidence_endgame": {
-      "bytes": 523346,
+      "bytes": 523812,
       "path": "data/manifests/operator_evidence_endgame.json",
-      "sha256": "d2119f6cf6745da006063d5880efe0b2f82bb5e5ff3d61af18c2cfb226b7fcee"
+      "sha256": "ac5bd033b6e5f686db34bf3fc3b4ef4d55e239d7be76f7f6f2ffac9ed5b30e0e"
     },
     "review_blind_minimum": {
       "bytes": 166232,
@@ -3217,7 +3241,7 @@
     "review_operator_packet": {
       "bytes": 60093,
       "path": "data/manifests/review_operator_packet.json",
-      "sha256": "a70f3af4dd41eb52d80b1c4c9b1a5cd9133fb3575b78bf8bbf1e61c8bde4c53c"
+      "sha256": "13681c80b294229fbdb65005778634fb7f21c9e29531b4d6ecc8857f0168b172"
     },
     "strict_decision_evidence": {
       "bytes": 100063,
@@ -3256,7 +3280,7 @@
   "overall": {
     "complete": false,
     "counts": {
-      "artifact_dependency_edges": 523,
+      "artifact_dependency_edges": 527,
       "by_answer_state": {
         "unanswered_in_committed_ledger": 58,
         "undecided": 37,
@@ -8083,6 +8107,18 @@
           "what": "the candidate rules and exact cancellation kinds"
         },
         {
+          "kind": "artifact_consequence",
+          "path": "data/integration/ci_run_displacement_operator_packet.json",
+          "pointer": "/validation_cascade",
+          "what": "the validation cascade each adoption or rollback must survive"
+        },
+        {
+          "kind": "artifact_consequence",
+          "path": "data/integration/ci_run_displacement_operator_packet.json",
+          "pointer": "/rollback_semantics",
+          "what": "the rollback invariants and per-policy rollback semantics"
+        },
+        {
           "artifact": "docs/CI_HEAD_NEXT_STEP.md",
           "kind": "packet"
         }
@@ -8104,6 +8140,16 @@
             "path": "scripts/ci_run_displacement.py",
             "quote": "RULES: dict[str, dict[str, Any]]",
             "what": "the candidate rules and exact cancellation kinds"
+          },
+          {
+            "path": "data/integration/ci_run_displacement_operator_packet.json",
+            "pointer": "/validation_cascade",
+            "what": "the validation cascade each adoption or rollback must survive"
+          },
+          {
+            "path": "data/integration/ci_run_displacement_operator_packet.json",
+            "pointer": "/rollback_semantics",
+            "what": "the rollback invariants and per-policy rollback semantics"
           }
         ],
         "endgame_row_present": true,
@@ -8162,7 +8208,8 @@
           "D161",
           "D163",
           "D270",
-          "D273"
+          "D273",
+          "D297"
         ],
         "packet": "docs/CI_HEAD_NEXT_STEP.md",
         "recorded_by": "decision_entry"

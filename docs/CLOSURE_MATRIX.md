@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D299 and the gates that carry what each left open
+### Entries D103 to D300 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -420,4 +420,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D297 | none: the endgame packet prices every committed displacement row, candidate-rule consequence, validation cascade, rollback semantic and machine check while keeping decision null; it changes no rule or fetch semantics, converts no evidence, creates no validation or human/legal/model/probe evidence, closes no gate and decides nothing | 0 of 0 |
 | D298 | none: the exact-question, dependency, consequence and reversal atlas only binds and labels committed operator/professional evidence surfaces, generated H4 choice prompts and rehearsal/hard-stop reversal rows; it contacts or fetches no one or nothing, executes no packet, creates no professional, legal, strict, H4, validation, probe, frozen-split, statute, named-defect, RFB or paper evidence, signs or chooses nothing, and closes no gate | 0 of 0 |
 | D299 | none: the lane records an exact fail-closed named-defect matrix preflight refusal and a later byte-preserved receipt recovery, starts no matrix, creates no baseline, neutral, defect or closure evidence, and leaves the fresh gate-check rerun and current-tree matrix measurement open | 0 of 0 |
+| D300 | none: the recording entry discloses fourteen completed not-green hosted runs of the wave-20 integration history as temporary typed debt without exact evidence, records the completed failed local validation and the red statute-adoption pin without editing the pin or the report, repairs followers through owning builders, expires no temporary row, executes no conversion or measurement, creates no validation of the recording commit, closes no gate and decides nothing | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->

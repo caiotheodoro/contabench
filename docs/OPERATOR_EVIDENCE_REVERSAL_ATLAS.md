@@ -22,7 +22,7 @@ This atlas is not evidence, permission, an execution order or a decision. It doe
 | Legal questions unanswered in the committed ledger | 58 |
 | H4 rows unsigned | 5 |
 | Reversal/hard-stop surface rows | 24 |
-| Artifact dependency edges | 523 |
+| Artifact dependency edges | 527 |
 
 ## Reversal and hard-stop surfaces
 
@@ -87,7 +87,7 @@ This atlas is not evidence, permission, an execution order or a decision. It doe
 | `ci-ci-head-check-rule` | operator | Whether recording_only_since_green is accepted by make ci-head-check, and whether that check is a condition of the tag | `undecided` | 1 | 1 |
 | `ci-reattempt-rule` | operator | Whether a green attempt after a red attempt of the same commit counts as green for a tag | `undecided` | 1 | 1 |
 | `ci-recording-and-derived-state` | operator | Whether recording_and_derived_since_green becomes an accepted state of make ci-head-check | `undecided` | 5 | 1 |
-| `ci-run-displacement-policy` | operator | Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read? | `undecided` | 5 | 3 |
+| `ci-run-displacement-policy` | operator | Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read? | `undecided` | 5 | 5 |
 | `mutants-report-policy` | owner | What keeps the mutation report from falling behind the suite | `undecided` | 1 | 1 |
 | `legal-l2` | operator | Which policy the engine takes for finding L2 | `undecided` | 5 | 2 |
 | `legal-l3` | operator | Which policy the engine takes for finding L3 | `undecided` | 4 | 2 |
