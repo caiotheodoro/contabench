@@ -86,6 +86,13 @@ committed and therefore portable as files, but they have no schema-bound environ
 no compressed complete-log companion. The manifest says so; it does not retroactively upgrade
 them.
 
+The inventory gate is pinned independently of that scan: `tests/test_validation_receipt_portability.py`
+carries the exact accepted receipt commits, portable-package commits and committed file names. The
+builder scans the directory because inventory construction is its function, but the test must not
+treat the scan as its own expectation. D289 temporarily did so after adopting the third portable
+red receipt; D290 discloses that weakening and restores exact pins. A future adoption must move the
+pins deliberately in the same commit and say so in its decision entry.
+
 The manifest cannot recover the wave-18 integrator receipt described by the wave-18 verifier:
 that file is not present in this fresh checkout or in the wave-18 integrated tree. This lane
 therefore hardens future adoption/consumption and honestly marks the existing inventory limited;

@@ -26,6 +26,51 @@ _spec.loader.exec_module(vp)
 
 MANIFEST = json.loads((ROOT / vp.OUT_REL).read_text(encoding="utf-8"))
 
+# The committed inventory is part of the gate, not an input to it. D289 derived
+# these sets from the directory after adopting the third portable red receipt; the wave-20
+# repair restores exact pins at the inventory the integrated tree actually created. A future
+# receipt adoption must edit these constants in the same commit and say so in its decision entry.
+EXPECTED_RED_PORTABLE_RECEIPTS = frozenset(
+    {
+        "b9b113752ec3f391cca4606ac1b3cee5878f7154",
+        "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
+        "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+    }
+)
+EXPECTED_GREEN_PORTABLE_RECEIPTS = frozenset(
+    {"1257559e6af5d17e06a54602ce47bcb8892dacba"}
+)
+EXPECTED_PORTABLE_RECEIPTS = EXPECTED_RED_PORTABLE_RECEIPTS | EXPECTED_GREEN_PORTABLE_RECEIPTS
+EXPECTED_LEGACY_RECEIPTS = frozenset(
+    {
+        "2320a6dffd7be64e7a3c562e557034a5428a214c",
+        "293159ff7b1adf522d77c892d0d94e5b5759b7d6",
+        "5d918c3496899aa0d475a1f4fc57a1747353a204",
+        "98fff1a9e2720afa936178eb85386b2e40c16b3e",
+    }
+)
+EXPECTED_RECEIPTS = EXPECTED_PORTABLE_RECEIPTS | EXPECTED_LEGACY_RECEIPTS
+EXPECTED_RECEIPT_DIR_FILES = frozenset(
+    {
+        "1257559e6af5d17e06a54602ce47bcb8892dacba.attempt-1.log.gz",
+        "1257559e6af5d17e06a54602ce47bcb8892dacba.json",
+        "1257559e6af5d17e06a54602ce47bcb8892dacba.portable.json",
+        "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.attempt-1.log.gz",
+        "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
+        "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.portable.json",
+        "2320a6dffd7be64e7a3c562e557034a5428a214c.json",
+        "293159ff7b1adf522d77c892d0d94e5b5759b7d6.json",
+        "5d918c3496899aa0d475a1f4fc57a1747353a204.json",
+        "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.attempt-1.log.gz",
+        "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.json",
+        "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a.portable.json",
+        "98fff1a9e2720afa936178eb85386b2e40c16b3e.json",
+        "b9b113752ec3f391cca4606ac1b3cee5878f7154.attempt-2.log.gz",
+        "b9b113752ec3f391cca4606ac1b3cee5878f7154.json",
+        "b9b113752ec3f391cca4606ac1b3cee5878f7154.portable.json",
+    }
+)
+
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -124,38 +169,46 @@ def test_committed_manifest_is_byte_current() -> None:
     assert (ROOT / vp.OUT_REL).read_text(encoding="utf-8") == vp.render_json(vp.build(ROOT))
 
 
-def test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_distinct() -> None:
+def test_committed_receipt_inventory_is_exactly_the_pinned_set() -> None:
     assert MANIFEST["schema"] == vp.SCHEMA
-    receipts_dir = ROOT / "data" / "integration" / "validate_receipts"
-    on_disk = {p.name.split(".")[0] for p in receipts_dir.glob("*.json")}
-    portable = {p.name.split(".")[0] for p in receipts_dir.glob("*.portable.json")}
-    assert MANIFEST["receipt_count"] == len(MANIFEST["receipts"]) == len(on_disk)
-    assert MANIFEST["portable_receipt_count"] == len(portable)
-    assert MANIFEST["legacy_limited_receipt_count"] == len(on_disk - portable) == 4
+    assert MANIFEST["receipt_count"] == len(MANIFEST["receipts"]) == len(EXPECTED_RECEIPTS)
+    assert MANIFEST["portable_receipt_count"] == len(EXPECTED_PORTABLE_RECEIPTS)
+    assert MANIFEST["legacy_limited_receipt_count"] == len(EXPECTED_LEGACY_RECEIPTS) == 4
     rows = {row["commit"]: row for row in MANIFEST["receipts"]}
-    assert set(rows) == on_disk
-    red_portable = {
-        "b9b113752ec3f391cca4606ac1b3cee5878f7154",
-        "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
-        "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
-    }
-    green_portable = {"1257559e6af5d17e06a54602ce47bcb8892dacba"}
-    assert portable == red_portable | green_portable
-    assert {sha for sha, row in rows.items() if row["portable_package"] is not None} == portable
-    for sha in red_portable:
-        assert rows[sha]["rc"] == 2
-    assert rows["1257559e6af5d17e06a54602ce47bcb8892dacba"]["rc"] == 0
-    for sha in portable:
+    assert set(rows) == EXPECTED_RECEIPTS
+    portable = {sha for sha, row in rows.items() if row["portable_package"] is not None}
+    assert portable == EXPECTED_PORTABLE_RECEIPTS
+    assert set(rows) - portable == EXPECTED_LEGACY_RECEIPTS
+
+
+def test_committed_receipt_directory_is_exactly_the_pinned_file_set() -> None:
+    receipts_dir = ROOT / "data" / "integration" / "validate_receipts"
+    assert {path.name for path in receipts_dir.iterdir() if path.is_file()} == (
+        EXPECTED_RECEIPT_DIR_FILES
+    )
+
+
+def test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_distinct() -> None:
+    rows = {row["commit"]: row for row in MANIFEST["receipts"]}
+    for sha in EXPECTED_RED_PORTABLE_RECEIPTS:
         row = rows[sha]
+        assert row["rc"] == 2
         assert row["receipt_format_revision"] == 2
         assert row["environment_capture_present"] is True
         assert row["compressed_complete_log_present"] is True
         assert row["artifact_integrity"] == "valid"
         assert row["evidence_class"] == "portable_committed_local_receipt_noncryptographic"
         assert any("noncryptographic" in item for item in row["limitations"])
-    for sha, row in rows.items():
-        if sha in portable:
-            continue
+    green = rows["1257559e6af5d17e06a54602ce47bcb8892dacba"]
+    assert green["rc"] == 0
+    assert green["receipt_format_revision"] == 2
+    assert green["environment_capture_present"] is True
+    assert green["compressed_complete_log_present"] is True
+    assert green["artifact_integrity"] == "valid"
+    assert green["evidence_class"] == "portable_committed_local_receipt_noncryptographic"
+    assert any("noncryptographic" in item for item in green["limitations"])
+    for sha in EXPECTED_LEGACY_RECEIPTS:
+        row = rows[sha]
         assert row["evidence_class"] == "legacy_committed_receipt_limited"
         assert row["environment_capture_present"] is False
         assert row["compressed_complete_log_present"] is False
