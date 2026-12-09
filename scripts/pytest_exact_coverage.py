@@ -91,12 +91,17 @@ def read_junit(path: Path, root: Path = ROOT) -> dict[str, Any]:
         raise CoverageError("JUnit report carries no testcase rows")
     rows = []
     for case in cases:
+        skipped_element = case.find("skipped")
         rows.append(
             {
                 "nodeid": junit_nodeid(case, root),
                 "failed": case.find("failure") is not None,
                 "error": case.find("error") is not None,
-                "skipped": case.find("skipped") is not None,
+                "skipped": skipped_element is not None,
+                "skip_reason": (
+                    skipped_element.get("message", "") if skipped_element is not None else ""
+                ),
+                "skip_type": skipped_element.get("type", "") if skipped_element is not None else "",
             }
         )
     return {
@@ -104,6 +109,7 @@ def read_junit(path: Path, root: Path = ROOT) -> dict[str, Any]:
         "failures": [row["nodeid"] for row in rows if row["failed"]],
         "errors": [row["nodeid"] for row in rows if row["error"]],
         "skipped": [row["nodeid"] for row in rows if row["skipped"]],
+        "skipped_rows": [row for row in rows if row["skipped"]],
     }
 
 

@@ -28,6 +28,9 @@ test: ## Run full pytest suite and audit that its JUnit report covers every coll
 	if [ "$$pytest_rc" -eq 0 ] && [ "$(PYTEST_EXACT_AUDIT)" = "1" ]; then \
 		$(PYTHON) scripts/pytest_exact_coverage.py audit --pytest "$(PYTEST)" --junit "$$xml_file" || audit_rc=$$?; \
 	fi; \
+	if [ "$$pytest_rc" -eq 0 ]; then \
+		PYTHONPATH=src $(PYTHON) scripts/pytest_skip_composition.py audit --junit "$$xml_file" || audit_rc=$$?; \
+	fi; \
 	rm -f "$$xml_file"; \
 	if [ "$$pytest_rc" -ne 0 ]; then exit "$$pytest_rc"; fi; \
 	exit "$$audit_rc"
