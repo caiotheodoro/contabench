@@ -61595,8 +61595,8 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 214,
-      "n_not_success": 98
+      "n": 215,
+      "n_not_success": 99
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
@@ -61614,16 +61614,16 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "7ef895e8521b333c07bdb856a873774d8d5fbc0ed59486fb873a13085f17532b",
-    "fetched_at": "2026-12-09T07:07:47Z",
-    "n_runs": 353,
+    "sha256": "5a17d8a6ddbe50f29f5b95c5fe8f0b01d808ccf90790b4eb887460c560a663a7",
+    "fetched_at": "2026-12-09T08:53:56Z",
+    "n_runs": 354,
     "n_runs_by_conclusion": {
       "cancelled": 53,
-      "failure": 159,
+      "failure": 160,
       "success": 141
     },
     "n_runs_observed": 139,
-    "n_runs_ledger_only": 214,
+    "n_runs_ledger_only": 215,
     "n_runs_without_a_conclusion": 0,
     "runs_not_success": [
       {
@@ -75052,6 +75052,38 @@
             ]
           }
         ]
+      },
+      {
+        "run_id": 48252709883,
+        "head_branch": "contabench-wave20-integrated",
+        "head_sha": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
+        "created_at": "2026-12-09T07:31:22Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_statute_mutants_report.py::test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_refuted"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_statute_mutants_report.py::test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_refuted"
+            ]
+          }
+        ]
       }
     ],
     "checks": {
@@ -75066,7 +75098,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "4affaf95daa79e770ae80512d0df7741ed4ed294f1203c9c4c67aa74a4e0c58f",
+    "sha256": "fe0090222e0c41cd2194ea89559e3e406215d0d1858a23cd320d3ef21bfaeb06",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -77309,6 +77341,18 @@
         "state": "ledger_row_only",
         "recorded": {
           "head_sha": "8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D301",
+        "head_sha": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
+        "run_id": 48252709883,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
           "conclusion": "failure"
         },
         "contradicted": false
