@@ -149,10 +149,30 @@ def test_the_failed_runs_of_wave_6_are_observations_answered_by_a_green_descenda
         ), f"{sha[:7]} has no green observed descendant"
     # D288 read failure progress markers in the cancelled logs, so the permanent kind no
     # longer holds; D289 observed both runs exactly. They are observations that are not green.
+    # D290: an observation is a stricter state than a justification, so D289's inversion of
+    # the membership assertion is a semantics correction, not a gate reversal — but the
+    # correction is only complete if nothing the permanent kind carried is dropped. The
+    # kind existed because each run was superseded and answered by later green work, and
+    # the displacement evidence is the failure signal read in the cancelled logs; both are
+    # held here exactly, so the stricter state cannot silently go soft.
     for sha in CANCELLED_IN_WAVE6_HISTORY:
-        assert sha in observed
+        assert sha in observed, f"{sha[:7]} is a ledger row only, not an exact observation"
         assert observed[sha]["green_on_every_matrix_interpreter"] is False
         assert observed[sha]["run"]["conclusion"] == "cancelled"
+        # The displacement evidence is preserved, not paraphrased: at least one cancelled
+        # job of each run carries the pytest failure progress markers whose reading retired
+        # the permanent kind (D288), and no job of either is called green.
+        assert observed[sha]["jobs"], f"{sha[:7]} observation carries no job"
+        assert any(
+            mr.job_failure_signal_read(job.get("failure") or {}) for job in observed[sha]["jobs"]
+        ), f"{sha[:7]} observation lost the failure progress markers that displaced its kind"
+        assert not any(job["green"] for job in observed[sha]["jobs"])
+        # What the justification excused, the observation must still answer: each cancelled
+        # commit is answered by a green observation of a strict descendant, exactly as the
+        # failed runs of the same range are.
+        assert any(
+            _git("merge-base", "--is-ancestor", sha, other).returncode == 0 for other in green
+        ), f"{sha[:7]} has no green observed descendant"
     assert receipt["all_observations_green"] is False
 
 
