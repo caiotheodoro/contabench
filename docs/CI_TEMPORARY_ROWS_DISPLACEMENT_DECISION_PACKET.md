@@ -8,24 +8,24 @@ The temporary recursive-CI rows of the committed inventory read against every ca
 
 ## What is in scope
 
-The committed ledger was fetched at `2026-12-09T07:07:47Z` and lists 353 runs. A hosted run created after that is outside this packet.
+The committed ledger was fetched at `2026-12-09T08:53:56Z` and lists 354 runs. A hosted run created after that is outside this packet.
 
 | Fact | Rows |
 |---|---:|
-| Temporary rows | 66 |
-| Distinct commits | 66 |
+| Temporary rows | 67 |
+| Distinct commits | 67 |
 | Conclusion `cancelled` | 15 |
-| Conclusion `failure` | 51 |
+| Conclusion `failure` | 52 |
 | Matrix shape `all_jobs_cancelled` | 10 |
-| Matrix shape `all_jobs_failure` | 44 |
+| Matrix shape `all_jobs_failure` | 45 |
 | Matrix shape `one_job_cancelled_one_job_failure` | 9 |
 | Matrix shape `one_job_cancelled_one_job_success` | 3 |
 | Storage state `blocked_existing_canonical_observation_latest_row_in_conversion` | 1 |
-| Storage state `ordinary_storage_shape_under_current_rule` | 64 |
+| Storage state `ordinary_storage_shape_under_current_rule` | 65 |
 | Storage state `requires_exact_green_evidence_of_latest_in_same_conversion` | 1 |
-| Readiness state `blocked_no_green_strict_descendant_in_committed_receipt` | 66 |
+| Readiness state `blocked_no_green_strict_descendant_in_committed_receipt` | 67 |
 | Permanent cancellation kind holds now | 0 |
-| Strict ancestors of HEAD | 66 |
+| Strict ancestors of HEAD | 67 |
 | Outside the history of HEAD | 0 |
 
 ## What the decision can and cannot move
@@ -33,10 +33,10 @@ The committed ledger was fetched at `2026-12-09T07:07:47Z` and lists 353 runs. A
 | Fact | Rows |
 |---|---:|
 | Storage reading depends on the rule | 1 |
-| Same state under every rule and under deferral | 65 |
+| Same state under every rule and under deferral | 66 |
 | Refused by the conversion writer until the decision and its code change | 1 |
 | Convertible by the decision alone, under any rule | 0 |
-| Blocked by no green strict descendant, whatever is chosen | 66 |
+| Blocked by no green strict descendant, whatever is chosen | 67 |
 | Also needing exact evidence of a later run in the same conversion | 1 |
 
 The refusal of `scripts/ci_receipt.py::_conversion_write_modes` is a storage rule on the latest listed run and the canonical observation; it reads none of the receipt's displacement functions. Choosing a rule therefore changes how the receipt check reads the rule-sensitive rows and nothing about what the writer will store, until the code/test change the dated decision names. No rule gives any row a green strict descendant.
@@ -47,13 +47,13 @@ Conditional readings, not results. `Displacing` counts temporary rows the rule r
 
 | Rule | In force | Rows read | Displacing | Still temporary after the choice alone | Writer refusal removed by the choice alone | Latest-run check would pass on committed rows |
 |---|---|---:|---:|---:|---|---|
-| `latest_listed_run_that_concluded_something` | true | 1 | 1 | 66 | false | false |
-| `latest_listed_run` | false | 1 | 1 | 66 | false | false |
-| `latest_run_that_was_not_cancelled_whole` | false | 1 | 1 | 66 | false | false |
-| `latest_concluded_run_unless_inconclusive_cancellation` | false | 1 | 0 | 66 | false | true |
-| `latest_run_on_the_observed_branch` | false | 1 | 0 | 66 | false | true |
+| `latest_listed_run_that_concluded_something` | true | 1 | 1 | 67 | false | false |
+| `latest_listed_run` | false | 1 | 1 | 67 | false | false |
+| `latest_run_that_was_not_cancelled_whole` | false | 1 | 1 | 67 | false | false |
+| `latest_concluded_run_unless_inconclusive_cancellation` | false | 1 | 0 | 67 | false | true |
+| `latest_run_on_the_observed_branch` | false | 1 | 0 | 67 | false | true |
 
-Deferral (`leave_the_head_unrecorded`): 66 rows stay temporary and the writer still refuses 1.
+Deferral (`leave_the_head_unrecorded`): 67 rows stay temporary and the writer still refuses 1.
 
 ### Rows a rule reads
 
@@ -72,7 +72,7 @@ Deferral (`leave_the_head_unrecorded`): 66 rows stay temporary and the writer st
 
 | Precondition | State | Temporary rows unmet in committed inputs | Moved by the displacement decision |
 |---|---|---:|---|
-| `strict_descendant` | `unsatisfied_in_committed_receipt` | 66 | false |
+| `strict_descendant` | `unsatisfied_in_committed_receipt` | 67 | false |
 | `faithful_local_validation_receipt` | `external_precondition_not_satisfied_by_this_reader` | null | false |
 | `exact_hosted_green_run` | `external_precondition_not_satisfied_by_this_reader` | null | false |
 | `recording_position` | `execution_time_precondition` | null | false |
@@ -90,9 +90,9 @@ What one exactly green strict descendant of HEAD would answer by ancestry. The c
 
 | Fact | Rows |
 |---|---:|
-| Answerable by ancestry | 66 |
+| Answerable by ancestry | 67 |
 | Not answerable by ancestry | 0 |
-| Exact fetch required | 66 |
+| Exact fetch required | 67 |
 | Permanent cancellation kind available | 0 |
 | Already exact | 0 |
 | Ancestor green runs needing an exact fetch in the same conversion | 1 |
@@ -121,6 +121,7 @@ Uninspected external preconditions: faithful local validation receipt of the exa
 | DECISIONS.md D292; ISSUES.md issue 16 | 1 |
 | DECISIONS.md D295; ISSUES.md issue 16 | 1 |
 | DECISIONS.md D300; ISSUES.md issue 16 | 14 |
+| DECISIONS.md D302; ISSUES.md issue 16 | 1 |
 
 ## Every temporary row
 
@@ -192,6 +193,7 @@ Uninspected external preconditions: faithful local validation receipt of the exa
 | 48237546041 | `8058f1cb2639bd2954d460a6f622aad14cde8ee5` | cancelled | `all_jobs_cancelled` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
 | 48237630373 | `f48229b5415752f489780da893795dfe3305565a` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
 | 48241849442 | `8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
+| 48252709883 | `098958e44e92b9128049f1f3eeef8af6a71f61c4` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
 
 ## Not established
 

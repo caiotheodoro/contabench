@@ -8,6 +8,11 @@ history stays as it is, and the record below says which of its commits cannot be
 
 ## What an integrator runs, in order
 
+0. **Before the first commit or merge in a clone:** `make author-email-identity` reads the
+   author and committer e-mail git would write and exits 2 when either is not the one of
+   `AGENTS.md` rule 10; `make author-email-hooks-install` makes `git commit` and `git merge`
+   refuse it. `make author-email-history` (also a test) reads the history afterwards
+   (`docs/AUTHOR_EMAIL_CONTROL.md`).
 1. **Before a lane is merged:** `make integration-lanes REFS="lane-a lane-b ..."` reads each lane
    tip in a scratch clone: does its `make test` collect, and does `make lint` pass. A lane tip
    that does not collect is repaired on the lane or in the merge, not after it.
