@@ -22,7 +22,7 @@
   "freshness": {
    "path": "data/manifests/statute_mutants_freshness.json",
    "state": "behind",
-   "n_differ_and_make_the_report_stale": 27,
+   "n_differ_and_make_the_report_stale": 30,
    "n_differ_and_are_never_run_on_a_mutant": 1
   },
   "adoption": {
@@ -34,7 +34,7 @@
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 28
+    "differing_files": 31
    }
   }
  },
@@ -144,6 +144,13 @@
     "why": "its tests are not the ones the run had"
    },
    {
+    "path": "tests/test_ci_temporary_rows_decision_packet.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
+   },
+   {
     "path": "tests/test_ci_wave15_run_classification.py",
     "how": "changed",
     "role": "test_module",
@@ -197,6 +204,13 @@
    },
    {
     "path": "tests/test_integration_lane_run_provenance.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
+   },
+   {
+    "path": "tests/test_measurement_standing.py",
     "how": "added",
     "role": "test_module",
     "effect": "survivors",
@@ -286,6 +300,13 @@
     "role": "test_module",
     "effect": "none",
     "why": "no test of the file is run on a mutant (D105)"
+   },
+   {
+    "path": "tests/test_statute_remeasure_protocol.py",
+    "how": "added",
+    "role": "test_module",
+    "effect": "survivors",
+    "why": "its tests were run on no mutant"
    },
    {
     "path": "tests/test_validation_receipt_portability.py",
@@ -421,7 +442,7 @@
    },
    {
     "key": "differing_suite_files",
-    "statement": "The adoption record lists 28 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
+    "statement": "The adoption record lists 31 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],

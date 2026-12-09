@@ -119,6 +119,7 @@ import argparse
 import ast
 import datetime
 import hashlib
+import importlib.metadata
 import importlib.util
 import json
 import os
@@ -128,8 +129,14 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+try:  # not on every platform; the record then says the CPU time was not read
+    import resource
+except ImportError:  # pragma: no cover
+    resource = None
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "data/manifests/statute_mutants_report.json"
@@ -296,6 +303,17 @@ MIRROR_ENV = "CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR"
 # controlled execution blocks require this variable to name the exact HEAD commit.  That is an
 # operational authorization control only: it is not owner acceptance of any measurement outcome.
 HEAVY_ENV = "CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT"
+# What a run keeps of its control, so that the control list can be derived again from retained
+# bytes and the run repeated: `scripts/statute_control_evidence.py` holds a report to it.
+CONTROL_EVIDENCE_SCHEMA = "contabench.statute_control_evidence.v1"
+CONTROL_EVIDENCE_KEY = "control_evidence"
+CONTROL_EVIDENCE_DIR = "data/manifests/statute_mutant_control_evidence"
+CONTROL_KEY = "control"
+CONTROL_REPLICATE_KEY = "control_replicate"
+CONTROL_PHASES = (CONTROL_KEY, CONTROL_REPLICATE_KEY)
+EVIDENCE_PREFIX = "_evidence:"
+ROWS_COMPLETE_STATE = "rows_complete_report_pending"
+CONTROL_NOT_REPRODUCED_STATE = "completed_control_not_reproduced"
 
 
 class PytestTimeout(TimeoutError):
@@ -470,34 +488,204 @@ def _copy_tree(dest: Path) -> None:
             shutil.copyfile(ROOT / own_test, dest / own_test)
 
 
+def failed_nodes(stdout: str, stderr: str, returncode: int) -> list[str]:
+    """Node ids a pytest process reported as failed or in error, read from its own output."""
+    failed = []
+    for line in stdout.splitlines():
+        if line.startswith(("FAILED ", "ERROR ")):
+            failed.append(line.split(" ", 1)[1].split(" - ", 1)[0].strip())
+    if returncode not in (0, 1):
+        failed.append(f"pytest exited {returncode}: {stdout[-300:]}{stderr[-300:]}")
+    return sorted(set(failed))
+
+
+def _clocks() -> dict[str, float | None]:
+    """Three clocks read together: wall time, monotonic time, and time including suspension."""
+    boot = getattr(time, "CLOCK_BOOTTIME", None)
+    return {
+        "wall": time.time(),
+        "monotonic": time.monotonic(),
+        "boottime": time.clock_gettime(boot) if boot is not None else None,
+    }
+
+
+def _other_pytest_processes() -> int | None:
+    """Pytest processes of other trees visible on this machine; None where /proc is absent."""
+    proc = Path("/proc")
+    if not proc.is_dir():
+        return None
+    count = 0
+    for entry in proc.iterdir():
+        if not entry.name.isdigit() or int(entry.name) == os.getpid():
+            continue
+        try:
+            words = (entry / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if b"pytest" in words or any(w.endswith(b"/pytest") for w in words[:2]):
+            count += 1
+    return count
+
+
+def machine_observation() -> dict[str, object]:
+    """What can be read of the machine at one instant. A record, not a judgement of quietness."""
+    try:
+        load = [round(value, 2) for value in os.getloadavg()]
+    except OSError:
+        load = None
+    shared_tmp = Path(tempfile.gettempdir())
+    return {
+        "observed_at": _utc_now(),
+        "load_average_1_5_15": load,
+        "other_pytest_processes": _other_pytest_processes(),
+        "pytest_base_temp_roots_in_the_shared_temp_dir": sorted(
+            path.name for path in shared_tmp.glob("pytest-of-*")
+        ),
+    }
+
+
+def measurement_environment() -> dict[str, object]:
+    """The interpreter and machine a measurement ran on. No host name and no user name."""
+    try:
+        pytest_version = importlib.metadata.version("pytest")
+    except importlib.metadata.PackageNotFoundError:
+        pytest_version = None
+    lock = ROOT / "uv.lock"
+    return {
+        "python": platform.python_version(),
+        "python_implementation": platform.python_implementation(),
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "cpu_count": os.cpu_count(),
+        "pytest": pytest_version,
+        "uv_lock_sha256": _sha256(lock) if lock.is_file() else None,
+        "temp_dir": tempfile.gettempdir(),
+        "temp_dir_is_passed_to_pytest": False,
+        "temp_dir_note": (
+            "the pytest processes are given PYTHONPATH, PATH and HOME only, so pytest's base "
+            "temporary directory is the machine's shared one; other pytest processes of the "
+            "same account use and prune the same directory"
+        ),
+    }
+
+
+class Heartbeat:
+    """The longest gap between two ticks of a thread of this process.
+
+    A gap far above the interval says this process did not run for that long (stopped, frozen
+    or starved). It says nothing about a child that was stopped while this process ran.
+    """
+
+    def __init__(self, interval_seconds: float = 1.0):
+        self.interval_seconds = interval_seconds
+        self.longest_gap_seconds = 0.0
+        self.ticks = 0
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._beat, daemon=True)
+
+    def _beat(self) -> None:
+        last = time.monotonic()
+        while not self._stop.wait(self.interval_seconds):
+            now = time.monotonic()
+            self.longest_gap_seconds = max(self.longest_gap_seconds, now - last)
+            self.ticks += 1
+            last = now
+
+    def __enter__(self) -> Heartbeat:
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._stop.set()
+        self._thread.join(timeout=5)
+
+    def record(self) -> dict[str, object]:
+        return {
+            "interval_seconds": self.interval_seconds,
+            "ticks": self.ticks,
+            "longest_gap_seconds": round(self.longest_gap_seconds, 3),
+        }
+
+
 def _pytest(
     tree: Path,
     targets: tuple[str, ...],
     skip: tuple[str, ...] = (),
     timeout_seconds: int = PYTEST_TIMEOUT_S,
+    evidence: dict | None = None,
 ) -> list[str]:
-    """Node ids that fail or error in `tree`. Tests in `skip` are deselected."""
+    """Node ids that fail or error in `tree`. Tests in `skip` are deselected.
+
+    With `evidence`, everything the process was given and everything it wrote is put there, so
+    that the list returned can be derived again from retained bytes and the run repeated.
+    """
     present = tuple(t for t in targets if (tree / t).exists()) if targets else ()
     deselect = [arg for test in (*TESTS_NOT_RUN, *skip) for arg in ("--deselect", test)]
-    try:
-        proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", *deselect, *present],
-            cwd=tree,
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-            env={"PYTHONPATH": str(tree / "src"), "PATH": "/usr/bin:/bin", "HOME": str(tree)},
+    argv = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", *deselect, *present]
+    env = {"PYTHONPATH": str(tree / "src"), "PATH": "/usr/bin:/bin", "HOME": str(tree)}
+    if evidence is not None:
+        evidence.update(
+            {
+                "argv": argv,
+                "env": env,
+                "cwd": str(tree),
+                "timeout_seconds": timeout_seconds,
+                "machine_before": machine_observation(),
+                "started_at": _utc_now(),
+            }
         )
+        clocks_before = _clocks()
+        children_before = resource.getrusage(resource.RUSAGE_CHILDREN) if resource else None
+    try:
+        with Heartbeat() as heartbeat:
+            proc = subprocess.run(
+                argv,
+                cwd=tree,
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+                env=env,
+            )
     except subprocess.TimeoutExpired:
         # Not a verdict: a hang and a loaded machine look the same from here.
         raise PytestTimeout(tree, timeout_seconds) from None
-    failed = []
-    for line in proc.stdout.splitlines():
-        if line.startswith(("FAILED ", "ERROR ")):
-            failed.append(line.split(" ", 1)[1].split(" - ", 1)[0].strip())
-    if proc.returncode not in (0, 1):
-        failed.append(f"pytest exited {proc.returncode}: {proc.stdout[-300:]}{proc.stderr[-300:]}")
-    return sorted(set(failed))
+    failed = failed_nodes(proc.stdout, proc.stderr, proc.returncode)
+    if evidence is not None:
+        clocks_after = _clocks()
+        elapsed = {
+            name: (
+                None
+                if clocks_before[name] is None or clocks_after[name] is None
+                else round(clocks_after[name] - clocks_before[name], 3)
+            )
+            for name in clocks_before
+        }
+        child_cpu = None
+        if children_before is not None:
+            after = resource.getrusage(resource.RUSAGE_CHILDREN)
+            child_cpu = round(
+                (after.ru_utime + after.ru_stime)
+                - (children_before.ru_utime + children_before.ru_stime),
+                3,
+            )
+        evidence.update(
+            {
+                "ended_at": _utc_now(),
+                "returncode": proc.returncode,
+                "stdout": proc.stdout,
+                "stderr": proc.stderr,
+                "elapsed_seconds": elapsed,
+                "children_cpu_seconds": child_cpu,
+                "children_cpu_seconds_note": (
+                    "children of this process that ended in the interval; with more than one "
+                    "pytest process at a time it is not of this process alone"
+                ),
+                "heartbeat": heartbeat.record(),
+                "machine_after": machine_observation(),
+                "failed": failed,
+            }
+        )
+    return failed
 
 
 def _prepare(
@@ -519,17 +707,104 @@ def _prepare(
         (tree / rel).unlink(missing_ok=True)
 
 
+def retain_pytest_output(stem: Path, sink: dict) -> dict:
+    """Write the output a control wrote beside the journal mirror; return the record without it."""
+    kept = {key: value for key, value in sink.items() if key not in ("stdout", "stderr")}
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    for stream in ("stdout", "stderr"):
+        data = sink[stream].encode("utf-8")
+        path = stem.with_name(f"{stem.name}.{stream}.txt")
+        tmp = path.with_name(f"{path.name}.tmp-{os.getpid()}")
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
+        kept[f"{stream}_file"] = path.name
+        kept[f"{stream}_sha256"] = hashlib.sha256(data).hexdigest()
+    return kept
+
+
+def control_evidence_block(
+    run_id: str,
+    tree_key: str,
+    control: list[str],
+    replicate: list[str],
+    phase_evidence: dict[str, object],
+    process_starts: list[dict],
+    journal_bytes: bytes,
+) -> dict:
+    """What the report says of its control. Nothing here judges the control; it is kept."""
+    bundle = f"{CONTROL_EVIDENCE_DIR}/{run_id}"
+    phases = {}
+    for phase in CONTROL_PHASES:
+        kept = phase_evidence.get(phase)
+        if isinstance(kept, dict):
+            phases[phase] = {"retained": True, **kept}
+        else:
+            phases[phase] = {
+                "retained": False,
+                "why": (
+                    "the journal row was written by a run that kept no output of this pytest "
+                    "process; the list cannot be derived again from retained bytes"
+                ),
+            }
+    return {
+        "schema": CONTROL_EVIDENCE_SCHEMA,
+        "run_id": run_id,
+        "tree_key": tree_key,
+        "bundle_dir": bundle,
+        "journal": {
+            "file": f"{bundle}/journal.jsonl",
+            "sha256": hashlib.sha256(journal_bytes).hexdigest(),
+            "state_when_copied": ROWS_COMPLETE_STATE,
+        },
+        "environment": measurement_environment(),
+        "process_starts": process_starts,
+        "resumed": len(process_starts) > 1,
+        "phases": phases,
+        "replication": {
+            "what": (
+                "the control was run a second time after the last mutant, on a new copy of the "
+                "same tree; the two lists are compared as sets"
+            ),
+            "equal": sorted(set(control)) == sorted(set(replicate)),
+            "only_in_control": sorted(set(control) - set(replicate)),
+            "only_in_replicate": sorted(set(replicate) - set(control)),
+        },
+    }
+
+
+def export_control_evidence(
+    block: dict, journal_bytes: bytes, mirror_dir: Path, root: Path | None = None
+) -> Path:
+    """Copy the journal and the retained control output into the tree, to be committed."""
+    bundle = (ROOT if root is None else root) / block["bundle_dir"]
+    bundle.mkdir(parents=True, exist_ok=True)
+    (bundle / "journal.jsonl").write_bytes(journal_bytes)
+    for phase in CONTROL_PHASES:
+        kept = block["phases"][phase]
+        if not kept["retained"]:
+            continue
+        for stream in ("stdout", "stderr"):
+            shutil.copyfile(mirror_dir / kept[f"{stream}_file"], bundle / kept[f"{stream}_file"])
+    (bundle / "evidence.json").write_text(
+        json.dumps(block, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return bundle
+
+
 def _run(
     mutant: tuple[str, str, str, str, str, str] | None,
     targets: tuple[str, ...],
     skip: tuple[str, ...] = (),
     without: tuple[str, ...] = (),
     timeout_seconds: int = PYTEST_TIMEOUT_S,
+    evidence: dict | None = None,
 ) -> list[str]:
     with tempfile.TemporaryDirectory(prefix="statute-mutant-") as tmp:
         tree = Path(tmp)
         _prepare(tree, mutant, without)
-        return _pytest(tree, targets, skip, timeout_seconds)
+        if evidence is None:
+            return _pytest(tree, targets, skip, timeout_seconds)
+        return _pytest(tree, targets, skip, timeout_seconds, evidence)
 
 
 def _sha256(path: Path) -> str:
@@ -1490,6 +1765,11 @@ def main() -> int:
             "python": platform.python_version(),
         }
     )
+    process_starts = [
+        dict(row) for row in meta_state.get("process_starts", []) if isinstance(row, dict)
+    ]
+    process_starts.append({"process_id": os.getpid(), "started_at": _utc_now()})
+    meta_state["process_starts"] = process_starts
     if "measurement_started_at" not in meta_state:
         meta_state["measurement_started_at"] = None if rows_done else _utc_now()
         if rows_done:
@@ -1529,15 +1809,29 @@ def main() -> int:
 
     try:
         write_meta("in_progress", process_started_at=_utc_now())
+        phase_evidence: dict[str, object] = {
+            phase: done.get(EVIDENCE_PREFIX + phase) for phase in CONTROL_PHASES
+        }
+
+        def control_phase(phase: str) -> list[str]:
+            """One control run, its output kept before its row is written; a journal row is reused."""
+            if phase in rows_done:
+                return list(rows_done[phase])
+            sink: dict = {}
+            failed = pytest_attempt(
+                phase,
+                lambda: _run(
+                    None, (), timeout_seconds=args.pytest_timeout_seconds, evidence=sink
+                ),
+            )
+            kept = retain_pytest_output(key_dir / f"{run_id}.{phase}", sink)
+            phase_evidence[phase] = kept
+            add_journal(EVIDENCE_PREFIX + phase, kept)
+            add_journal(phase, failed)
+            return failed
+
         try:
-            if "control" in rows_done:
-                byte_gates = list(rows_done["control"])
-            else:
-                byte_gates = pytest_attempt(
-                    "control",
-                    lambda: _run(None, (), timeout_seconds=args.pytest_timeout_seconds),
-                )
-                add_journal("control", byte_gates)
+            byte_gates = control_phase(CONTROL_KEY)
             print(f"control: {len(byte_gates)} tests fail without a behaviour change", flush=True)
 
             def one(mutant: tuple[str, str, str, str, str, str]) -> dict:
@@ -1582,6 +1876,13 @@ def main() -> int:
 
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
                 rows = list(pool.map(one, MUTANTS))
+            # The same tree, copied again and run again with nothing planted. A control list
+            # that the same run cannot give twice is not a list to subtract from any row.
+            replicate = control_phase(CONTROL_REPLICATE_KEY)
+            print(
+                f"control, second run: {len(replicate)} tests fail without a behaviour change",
+                flush=True,
+            )
         except PytestTimeout as exc:
             interruption = {
                 "schema": "contabench.statute_mutant_interruption.v1",
@@ -1607,6 +1908,25 @@ def main() -> int:
             print("a tracked file changed during the run; no report written", file=sys.stderr)
             return 1
 
+        write_meta(ROWS_COMPLETE_STATE)
+        journal_bytes = journal.read_bytes()
+        evidence_block = control_evidence_block(
+            run_id, tree_key, byte_gates, replicate, phase_evidence, process_starts, journal_bytes
+        )
+        bundle = export_control_evidence(evidence_block, journal_bytes, key_dir)
+        print(f"control evidence kept in {bundle.relative_to(ROOT)}; commit it with the report")
+        if not evidence_block["replication"]["equal"]:
+            # Negative evidence, kept: the bundle is in the tree. No report is written from it.
+            write_meta(CONTROL_NOT_REPRODUCED_STATE, completed_at=_utc_now())
+            differ = evidence_block["replication"]
+            print(
+                "the control did not give the same list twice "
+                f"({len(differ['only_in_control'])} only in the first run, "
+                f"{len(differ['only_in_replicate'])} only in the second); no report written",
+                file=sys.stderr,
+            )
+            return 1
+
         report = {
             "what": "one statutory error planted at a time; which tests fail on behaviour",
             "mutants_sha256": mutants_sha256(),
@@ -1620,6 +1940,7 @@ def main() -> int:
             "pytest_processes_at_a_time": args.jobs,
             "pytest_timeout_seconds_per_pytest_process": args.pytest_timeout_seconds,
             "measurement_journal_run_id": run_id,
+            CONTROL_EVIDENCE_KEY: evidence_block,
             "control_failures_not_counted_as_kills": byte_gates,
             "full_suite_run_on": "every mutant that failed no engine test file on behaviour, or only a regeneration gate",
             "rows": rows,
