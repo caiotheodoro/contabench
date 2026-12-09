@@ -1,78 +1,200 @@
 {
-  "schema": "contabench.author_email_exceptions.v1",
-  "what": "Kept by hand. Every commit reachable from closed_at whose author or committer e-mail is not the repo-local one AGENTS.md rule 10 names. These commits are pushed and are not rewritten; a row discloses the mismatch and does not correct it, approve it or say why it happened. The ledger is closed: scripts/author_email_control.py refuses a row that is not an ancestor of (or equal to) closed_at, so no commit made after it can be excused here. A row says nothing about what a commit validates.",
-  "closed_at": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
-  "classes": {
-    "other_person_identity": "Two commits of 2026-11-30 authored and committed under another person's address. Found by reading the whole history for this ledger; neither wave report named them. Why they carry that address is not established here.",
-    "wave19_integration_head": "The wave-19 integration head. Its mismatch was disclosed in docs/WAVE19_INTEGRATION_AUDIT.md and it was left as pushed.",
-    "wave20_integration": "The first-parent integration commits of contabench-wave20-integrated made after the preservation merges: six lane merges, the follower rebuild and the D300 recording commit. The wave-20 integration report (remaining blocker 6) and the independent verifier (nonblocking finding 2) both disclosed them; the integrator did not rewrite pushed history. The lane commits and the earlier preservation merges of that wave carry the required address."
+ "schema": "contabench.author_email_exceptions.v1",
+ "what": "Kept by hand. Every commit reachable from closed_at whose author or committer e-mail is not the repo-local one AGENTS.md rule 10 names. These commits are pushed and are not rewritten; a row discloses the mismatch and does not correct it, approve it or say why it happened. The ledger is closed: scripts/author_email_control.py refuses a row that is not an ancestor of (or equal to) closed_at, so no commit made after it can be excused here. A row says nothing about what a commit validates.",
+ "closed_at": "e4ace7176441841721393a748d423e9a291c8c84",
+ "classes": {
+  "other_person_identity": "Two commits of 2026-11-30 authored and committed under another person's address. Found by reading the whole history for this ledger; neither wave report named them. Why they carry that address is not established here.",
+  "wave19_integration_head": "The wave-19 integration head. Its mismatch was disclosed in docs/WAVE19_INTEGRATION_AUDIT.md and it was left as pushed.",
+  "wave20_integration": "The first-parent integration commits of contabench-wave20-integrated made after the preservation merges: six lane merges, the follower rebuild and the D300 recording commit. The wave-20 integration report (remaining blocker 6) and the independent verifier (nonblocking finding 2) both disclosed them; the integrator did not rewrite pushed history. The lane commits and the earlier preservation merges of that wave carry the required address.",
+  "wave21_integration_identity": "The first wave-21 integration merge chain before manual takeover: six merge commits carrying either the shell-substituted personal address or the Devin bot noreply address rather than the repo-local address AGENTS.md names. They are pushed and are not rewritten; this disclosure does not validate their content.",
+  "wave21_worker_shell_wrapper": "Wave-21 worker commits carrying dev.caiotheodoro@gmail.com because the interactive shell git wrapper substitutes that address even when repo-local configuration names the required noreply address. The mismatch was disclosed by the wave-21 author-email lane; these commits are pushed and are not rewritten."
+ },
+ "rows": [
+  {
+   "commit": "381ad9e3edddf52f209a601eeb0f5e05b8ed5da2",
+   "author_email": "dev.matheustheodoro@gmail.com",
+   "committer_email": "dev.matheustheodoro@gmail.com",
+   "class": "other_person_identity"
   },
-  "rows": [
-    {
-      "commit": "381ad9e3edddf52f209a601eeb0f5e05b8ed5da2",
-      "author_email": "dev.matheustheodoro@gmail.com",
-      "committer_email": "dev.matheustheodoro@gmail.com",
-      "class": "other_person_identity"
-    },
-    {
-      "commit": "00efd98e223757e196ea96254436aa2b0affb2eb",
-      "author_email": "dev.matheustheodoro@gmail.com",
-      "committer_email": "dev.matheustheodoro@gmail.com",
-      "class": "other_person_identity"
-    },
-    {
-      "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave19_integration_head"
-    },
-    {
-      "commit": "799b74850214542199838f8958ee91a1455a081c",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    },
-    {
-      "commit": "950482fe1d964d96232c5d3beb0001d0d2fdcb90",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    },
-    {
-      "commit": "44f22bd7a0616144f2f513e6b2bfba21a4664b16",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    },
-    {
-      "commit": "8058f1cb2639bd2954d460a6f622aad14cde8ee5",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    },
-    {
-      "commit": "887930e3974df4956a3b3b3ed8a15416ab5c1770",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    },
-    {
-      "commit": "f48229b5415752f489780da893795dfe3305565a",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    },
-    {
-      "commit": "8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    },
-    {
-      "commit": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
-      "author_email": "dev.caiotheodoro@gmail.com",
-      "committer_email": "dev.caiotheodoro@gmail.com",
-      "class": "wave20_integration"
-    }
-  ]
+  {
+   "commit": "00efd98e223757e196ea96254436aa2b0affb2eb",
+   "author_email": "dev.matheustheodoro@gmail.com",
+   "committer_email": "dev.matheustheodoro@gmail.com",
+   "class": "other_person_identity"
+  },
+  {
+   "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave19_integration_head"
+  },
+  {
+   "commit": "799b74850214542199838f8958ee91a1455a081c",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "950482fe1d964d96232c5d3beb0001d0d2fdcb90",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "44f22bd7a0616144f2f513e6b2bfba21a4664b16",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "8058f1cb2639bd2954d460a6f622aad14cde8ee5",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "887930e3974df4956a3b3b3ed8a15416ab5c1770",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "f48229b5415752f489780da893795dfe3305565a",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "8cab0930e5377ee58e8d1bc533a7d240a0f2bdb6",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "098958e44e92b9128049f1f3eeef8af6a71f61c4",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave20_integration"
+  },
+  {
+   "commit": "93d114731c8809015574dc64ef6237d58d961619",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_integration_identity"
+  },
+  {
+   "commit": "3da4a566c927f8f3e3984a619b4850ad6fffe9be",
+   "author_email": "158243242+devin-ai-integration[bot]@users.noreply.github.com",
+   "committer_email": "158243242+devin-ai-integration[bot]@users.noreply.github.com",
+   "class": "wave21_integration_identity"
+  },
+  {
+   "commit": "e80e357cfe5404ac816093e3b4a9691d5ba941bf",
+   "author_email": "158243242+devin-ai-integration[bot]@users.noreply.github.com",
+   "committer_email": "158243242+devin-ai-integration[bot]@users.noreply.github.com",
+   "class": "wave21_integration_identity"
+  },
+  {
+   "commit": "5e379248ffe5a6f810f55fed9b4aaadeb0dc5118",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_integration_identity"
+  },
+  {
+   "commit": "63d04313f40b094861ded75daf43a045aa537066",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_integration_identity"
+  },
+  {
+   "commit": "783117ed771b0f150990e38c156a7afd6489a7d0",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_integration_identity"
+  },
+  {
+   "commit": "043557ab92c1ce7a56784be2cd27877500f50b3f",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "682c435a53884c035c603b10e4277f8bb6dbde36",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "48adc22648891aa47a50ecfcf95eca36f3c0131f",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "7671a1901daa2affb064083a4b2fafc2b4f8c754",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "fb972451ab15c6bd867ecd060ddbb8087c879d04",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "2e4a5d19ac0998c1c950ad8a181a3c7797493e28",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "3aced48d483e38451fcf4e847f65df769b3da5c7",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "3155c02b5d1560a424dfd7e1211894d7b128d5c6",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "769da666c2cf06718000bd353aa6cd936cc7971c",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "a995c5d8348b2918f0760bbc25f9ada8879cc3aa",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "3d37b0e504bafa4e8ed2ab8931f915f04cd33ecd",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "9bc487e23e3378992bde7153fef7314ee924274c",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "fd19329523905168b2fd487905b59d3e85865e6c",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  },
+  {
+   "commit": "cd7f1801f5a664e64ca100ca8405a458a1961813",
+   "author_email": "dev.caiotheodoro@gmail.com",
+   "committer_email": "dev.caiotheodoro@gmail.com",
+   "class": "wave21_worker_shell_wrapper"
+  }
+ ]
 }
