@@ -2035,7 +2035,8 @@
     "D161",
     "D163",
     "D270",
-    "D273"
+    "D273",
+    "D297"
    ],
    "question": "Which kinds of run listed after an exact stored observation of the same commit displace that observation, especially a cancelled run with partial success and no failed evidence read?",
    "owner": "operator",
@@ -2084,6 +2085,16 @@
      "what": "the candidate rules and exact cancellation kinds",
      "path": "scripts/ci_run_displacement.py",
      "quote": "RULES: dict[str, dict[str, Any]]"
+    },
+    {
+     "what": "the validation cascade each adoption or rollback must survive",
+     "path": "data/integration/ci_run_displacement_operator_packet.json",
+     "pointer": "/validation_cascade"
+    },
+    {
+     "what": "the rollback invariants and per-policy rollback semantics",
+     "path": "data/integration/ci_run_displacement_operator_packet.json",
+     "pointer": "/rollback_semantics"
     }
    ],
    "recorded_by": "decision_entry",
@@ -3058,7 +3069,7 @@
    "has_to_be_refused": true,
    "refused": true,
    "reason_expected": "says the operator or owner decided something",
-   "reason_given": "ISSUES.md:614: the sentence says the operator or owner decided something, and every row of the register is undecided or the sentence is not on the list: \"The operator's decision is recorded in D901.\"",
+   "reason_given": "ISSUES.md:619: the sentence says the operator or owner decided something, and every row of the register is undecided or the sentence is not on the list: \"The operator's decision is recorded in D901.\"",
    "as_expected": true
   },
   {

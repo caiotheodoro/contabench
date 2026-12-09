@@ -16,20 +16,20 @@
     {
       "path": "data/manifests/operator_decision_register.json",
       "role": "owner/operator decision inventory",
-      "sha256": "2a27708fb840ea9299e5c3d3fc3cd02ed0c20d4540a01296d704d107c588659c",
-      "bytes": 93090
+      "sha256": "e753800fb50bb6c5321e3d97c15e4d79f21bcd4b4174f24dbf867e5375fd970e",
+      "bytes": 93504
     },
     {
       "path": "data/manifests/operator_decision_agenda.json",
       "role": "mechanically minimum decision subsets",
-      "sha256": "f7f39a74b1bf87ebe88aa5a9d8d651ae41a9749f9ca630ba46194731b36cd524",
-      "bytes": 312689
+      "sha256": "9b220705c446b18097d2e4eddf6552d3814f9980d6e2559a77db9921b4538b0d",
+      "bytes": 313113
     },
     {
       "path": "data/manifests/closure_matrix.json",
       "role": "open gates and action refusals",
-      "sha256": "d05125c6193e71d5d465c11108260a3edbdbfab77eb7d42928c99d4a57151568",
-      "bytes": 430924
+      "sha256": "1323e9bcafecf5334a829211b75706c59326c0072a6bb5c13a510fa78a177d1f",
+      "bytes": 433925
     },
     {
       "path": "data/manifests/freeze_readiness.json",
@@ -40,7 +40,7 @@
     {
       "path": "data/manifests/review_operator_packet.json",
       "role": "professional-review operator packet",
-      "sha256": "a244f46367007fed40573f4374501baa1225d17b19504d86f1f410c1f9279a70",
+      "sha256": "77463438dff8a454a918c155af094bff80a5f12a56c5593c70325b6b38c6ada2",
       "bytes": 60093
     },
     {
@@ -100,7 +100,7 @@
     {
       "path": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
       "role": "strict-pair execution readiness",
-      "sha256": "7cef66aa4ec78b4809e31995b70d2ed62c3a80df63c973a952ae56303518ec2b",
+      "sha256": "c2602071bcb5870e2b501aae553ad1e683fbdc43acbeb57fb609b64c718c7506",
       "bytes": 30643
     },
     {
@@ -112,8 +112,8 @@
     {
       "path": "data/manifests/strict_json_decision_evidence.json",
       "role": "strict-pair signature evidence gate",
-      "sha256": "2ff4f4045e3bdb47d467a2a4d8673ceb12a28df6762b3b7a9dd6fc55ce5be320",
-      "bytes": 98928
+      "sha256": "cfb4373d772714ba7ec0d5efb99630742f0578e60dec452b5b4d9ad2cb97d2ac",
+      "bytes": 100063
     },
     {
       "path": "data/manifests/strict_json_migration_rehearsal.json",
@@ -124,8 +124,8 @@
     {
       "path": "data/signing_readers/reader_parity.json",
       "role": "signing-reader hazard and repair package",
-      "sha256": "e7073bf09063beb0218b95dd76a5fff464bbad755ca59fb3ee0a35febbb5a5b1",
-      "bytes": 41062
+      "sha256": "4466f0a455561c9a76e3ab51732e1870cd140151d0ef41c6401b1a45cb2984a1",
+      "bytes": 40202
     },
     {
       "path": "data/manifests/h4_signoff.json",
@@ -178,8 +178,8 @@
     {
       "path": "data/manifests/loss_profile_decision_deepening.json",
       "role": "loss-profile adoption consequences",
-      "sha256": "62e7eaa8bf8149256efa344a06a96016e52c2af148e6d07492818d134ae7d00d",
-      "bytes": 422002
+      "sha256": "4ffd86b2e197817d4c9de58d5f930edff0d0b8794891ab2d8866bbf359a1f828",
+      "bytes": 422442
     },
     {
       "path": "data/paper/paper_values.json",
@@ -196,14 +196,14 @@
     {
       "path": "data/manifests/statute_mutants_freshness.json",
       "role": "statute-mutant freshness state",
-      "sha256": "8fe4305d6253651f76cc58a6cce8f1c9d0909ccf9a3ad466224cedb956c52d47",
-      "bytes": 2639
+      "sha256": "5da6b8a919cec47ef1e7b30002fcf31f203e5123bc87a95acc88fb7314c82295",
+      "bytes": 1892
     },
     {
       "path": "data/manifests/statute_report_adoption.json",
       "role": "statute-mutant adoption state",
-      "sha256": "832e57b1cdbaff27dd68107123f8437f3b4c09f61106328f7878ff5ffa7a51ca",
-      "bytes": 11603
+      "sha256": "eac72d2431a510be0a871a7210c1741b2d4d7d819538aead51a55afc3a837a01",
+      "bytes": 8346
     },
     {
       "path": "data/manifests/named_defects_report.json",
@@ -220,8 +220,8 @@
     {
       "path": "data/integration/merge_validation_structural_barrier/wave9-integrated.json",
       "role": "push-gate installation and merge-chain policy packet",
-      "sha256": "53f05d96928110a634f683fbc41da448e4f347afd958ecb9532570056fbd068e",
-      "bytes": 101491
+      "sha256": "c7bff1c8840a8a811f4c618beb958fa9feffea7a852f07c1de9dd8c4736cce3e",
+      "bytes": 101626
     },
     {
       "path": "scripts/operator_execution_runbook.py",
@@ -10719,6 +10719,16 @@
                   "what": "the candidate rules and exact cancellation kinds",
                   "path": "scripts/ci_run_displacement.py",
                   "quote": "RULES: dict[str, dict[str, Any]]"
+                },
+                {
+                  "what": "the validation cascade each adoption or rollback must survive",
+                  "path": "data/integration/ci_run_displacement_operator_packet.json",
+                  "pointer": "/validation_cascade"
+                },
+                {
+                  "what": "the rollback invariants and per-policy rollback semantics",
+                  "path": "data/integration/ci_run_displacement_operator_packet.json",
+                  "pointer": "/rollback_semantics"
                 }
               ]
             }
@@ -10734,7 +10744,9 @@
           "ci-run-displacement-policy: D163 leaves the displacement rule to the operator and this register does not add a closure gate; the red receipt check remains the mechanical blocker until a dated decision or lawful new evidence changes the facts",
           "ci-run-displacement-policy: the exact job facts and the effect of every candidate rule on every committed row (data/integration/ci_run_displacement_operator_packet.json /committed_rows)",
           "ci-run-displacement-policy: the rule in force in the receipt ledger check (scripts/ci_receipt.py)",
-          "ci-run-displacement-policy: the candidate rules and exact cancellation kinds (scripts/ci_run_displacement.py)"
+          "ci-run-displacement-policy: the candidate rules and exact cancellation kinds (scripts/ci_run_displacement.py)",
+          "ci-run-displacement-policy: the validation cascade each adoption or rollback must survive (data/integration/ci_run_displacement_operator_packet.json /validation_cascade)",
+          "ci-run-displacement-policy: the rollback invariants and per-policy rollback semantics (data/integration/ci_run_displacement_operator_packet.json /rollback_semantics)"
         ],
         "machine_checks": [
           {

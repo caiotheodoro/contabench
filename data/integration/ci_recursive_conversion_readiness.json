@@ -6,7 +6,7 @@
     "receipt": "data/manifests/ci_receipt.json#sha256:3b5b0faa13c82d4ffddfcb05f42938495f38a22f0b41b6f5b101e467859959c4",
     "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:4d0b5d5a48032718376913f12479ea1ef2476309d54efbcf8e41f7b952596e48",
     "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:cdfc5df67d2ef3bf4d3e1d23d6dfd9e1b0c9f57442934df15d9b56d189f17fbe",
-    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:2e47746f3a974875c8239c5cd648e4685bc5aabb757ccbdc672da852cc59b948"
+    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:867b9778aea672bc168cc511c5c8a479cc0d49ad9af1764009edd10b0760e140"
   },
   "ledger_input_state": {
     "fetched_at": "2026-12-09T03:03:34Z",
@@ -3184,7 +3184,7 @@
       "question_id": "ci-run-displacement-policy",
       "owner": "operator",
       "packet_file": "data/integration/ci_run_displacement_operator_packet.json",
-      "packet_input": "data/integration/ci_run_displacement_operator_packet.json#sha256:2e47746f3a974875c8239c5cd648e4685bc5aabb757ccbdc672da852cc59b948",
+      "packet_input": "data/integration/ci_run_displacement_operator_packet.json#sha256:867b9778aea672bc168cc511c5c8a479cc0d49ad9af1764009edd10b0760e140",
       "decision": null,
       "decision_is_null": true,
       "recording_surface": "a dated DECISIONS.md entry plus the code/test change it names",
@@ -3196,9 +3196,64 @@
   "recording_boundary_rows": {
     "n_claimed_outside_ledger_rows": 0,
     "claimed_outside_ledger_rows": [],
-    "n_unjustified_ledger_rows": 0,
-    "unjustified_ledger_rows": [],
-    "n_rows_in_offline_conversion_scope": 52,
+    "n_unjustified_ledger_rows": 6,
+    "unjustified_ledger_rows": [
+      {
+        "run_id": 48205228876,
+        "head_sha": "b7772b4f606fb01b826d5c1d42c5cfaf4327ba9e",
+        "conclusion": "failure",
+        "state": "unjustified_waiting_for_a_green_observed_descendant",
+        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
+        "fetch_command": null,
+        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
+      },
+      {
+        "run_id": 48206091902,
+        "head_sha": "306f6550a1729f98dabcc2f03b16715ee3f3c3d9",
+        "conclusion": "failure",
+        "state": "unjustified_waiting_for_a_green_observed_descendant",
+        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
+        "fetch_command": null,
+        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
+      },
+      {
+        "run_id": 48207281959,
+        "head_sha": "c9549ebf5ecac4caff978b588c5ad84365e92a16",
+        "conclusion": "failure",
+        "state": "unjustified_waiting_for_a_green_observed_descendant",
+        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
+        "fetch_command": null,
+        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
+      },
+      {
+        "run_id": 48207466387,
+        "head_sha": "19580f33c774dac9f2b098d8190820cad8e2e750",
+        "conclusion": "failure",
+        "state": "unjustified_waiting_for_a_green_observed_descendant",
+        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
+        "fetch_command": null,
+        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
+      },
+      {
+        "run_id": 48207739402,
+        "head_sha": "34f042a4e37cedf3cae2eee63b39b98a0f6eef37",
+        "conclusion": "cancelled",
+        "state": "unjustified_waiting_for_a_green_observed_descendant",
+        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
+        "fetch_command": null,
+        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
+      },
+      {
+        "run_id": 48208438673,
+        "head_sha": "4f9a89c6b8387452397846eae3b54d7180e82bbd",
+        "conclusion": "failure",
+        "state": "unjustified_waiting_for_a_green_observed_descendant",
+        "action": "the ledger row is neither observed nor justified; do not exact-fetch it before the green descendant that can answer it",
+        "fetch_command": null,
+        "recording_state": "ledger_row_present_without_a_controlled_justification_row"
+      }
+    ],
+    "n_rows_in_offline_conversion_scope": 58,
     "boundary_rule": "a typed claim outside the ledger and an unjustified ledger row are recording debt in the offline conversion scope, but neither is exact evidence; an unfinished run is not claimable and is not typed as a conclusion"
   },
   "overall_readiness": {
