@@ -61,6 +61,9 @@ RECORD_REL = "data/manifests/statute_report_adoption.json"
 HISTORY_REL = "data/manifests/statute_report_adoption_history.json"
 SCHEMA = "contabench.statute_report_adoption.v1"
 HISTORY_SCHEMA = "contabench.statute_report_adoption_history.v1"
+WITHDRAWN_GLOB = "data/withdrawn/statute_mutants_report_*/withdrawal.json"
+WITHDRAWAL_SCHEMA = "contabench.statute_report_withdrawal.v1"
+DECISIONS_REL = "DECISIONS.md"
 GATE = "issue-21-mutant-report-policy"
 
 CLASSES = (
@@ -612,9 +615,122 @@ def carried_reports(root: Path = ROOT) -> list[dict]:
         run = (report.get("run_on") or {}).get("commit")
         if not run or not report.get("suite_file_sha256"):
             continue
-        runs.pop(run, None)
-        runs[run] = {"committed_in": commit, "report_sha256": _sha(shown.stdout), "report": report}
+        sha = _sha(shown.stdout)
+        before = runs.pop(run, None)
+        if before is not None and before["report_sha256"] == sha:
+            # The same bytes committed again (a report restored after a withdrawal) are the
+            # report of the commit that first carried them, not a new one.
+            commit = before["committed_in"]
+        runs[run] = {"committed_in": commit, "report_sha256": sha, "report": report}
     return list(runs.values())
+
+
+def _decision_entry(root: Path, ident: str) -> str | None:
+    """The text of one `DECISIONS.md` entry, heading to the next heading; None when absent."""
+    path = root / DECISIONS_REL
+    if not path.is_file():
+        return None
+    out: list[str] | None = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            if out is not None:
+                break
+            head = line.split(" — ", 1)[-1]
+            if head.startswith(f"{ident}:"):
+                out = [line]
+        elif out is not None:
+            out.append(line)
+    return None if out is None else "\n".join(out)
+
+
+def withdrawals(root: Path, runs: list[dict]) -> tuple[list[dict], list[str]]:
+    """Withdrawal records that hold, and why each other one does not.
+
+    A record that does not hold withdraws nothing: its report stays in the chain of runs and is
+    read as a run that replaced the one before it. Each record is held to its own fields, to
+    the bytes kept beside it, to the reports the branch carried, to the report the tree holds
+    and to the `DECISIONS.md` entry it names.
+    """
+    held: list[dict] = []
+    problems: list[str] = []
+    committed = root / sm.REPORT.relative_to(sm.ROOT)
+    committed_sha = _sha(committed.read_bytes()) if committed.is_file() else None
+    by_sha = {r["report_sha256"]: r for r in runs}
+    seen: set[str] = set()
+    for path in sorted(root.glob(WITHDRAWN_GLOB)):
+        rel = path.relative_to(root).as_posix()
+
+        def refuse(why: str, rel: str = rel) -> None:
+            problems.append(f"{rel}: {why}; nothing is withdrawn by it")
+
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            refuse("not JSON")
+            continue
+        gone = doc.get("withdrawn_report") if isinstance(doc, dict) else None
+        back = doc.get("replaced_report") if isinstance(doc, dict) else None
+        if not isinstance(gone, dict) or not isinstance(back, dict):
+            refuse("no withdrawn_report or no replaced_report object")
+            continue
+        if doc.get("schema") != WITHDRAWAL_SCHEMA or doc.get("status") != "withdrawn":
+            refuse(f"schema is not {WITHDRAWAL_SCHEMA} or status is not the word withdrawn")
+            continue
+        sha, run = gone.get("sha256"), gone.get("run_on_commit")
+        kept = gone.get("preserved_at")
+        expected = f"{PurePosixPath(rel).parent}/{committed.name}"
+        if kept != expected:
+            refuse(f"preserved_at is not {expected}")
+            continue
+        if not (root / kept).is_file() or _sha((root / kept).read_bytes()) != sha:
+            refuse("the preserved bytes are missing or are not the SHA-256 the record gives")
+            continue
+        carried = by_sha.get(sha)
+        if carried is None or carried["report"]["run_on"]["commit"] != run:
+            refuse("no report the branch carried has that SHA-256 and that run commit")
+            continue
+        if carried["committed_in"] != gone.get("committed_in"):
+            refuse("committed_in is not the commit that last carried the report")
+            continue
+        if sha in seen:
+            refuse("another record already withdraws that report")
+            continue
+        if committed_sha == sha:
+            refuse("the withdrawn report is still the report of the tree")
+            continue
+        before = by_sha.get(back.get("sha256"))
+        if (
+            before is None
+            or before is carried
+            or before["report"]["run_on"]["commit"] != back.get("run_on_commit")
+        ):
+            refuse("replaced_report is not another report the branch carried")
+            continue
+        ident = doc.get("decision")
+        entry = _decision_entry(root, ident) if isinstance(ident, str) else None
+        if entry is None or sha not in entry or "**Reversal clause:**" not in entry:
+            refuse(
+                f"no {DECISIONS_REL} entry of that number names the SHA-256 of the withdrawn "
+                "report and carries a reversal clause"
+            )
+            continue
+        if doc.get("cause") is not None and not isinstance(doc.get("cause"), str):
+            refuse("cause is neither null nor a sentence")
+            continue
+        seen.add(sha)
+        held.append(
+            {
+                "record": rel,
+                "record_sha256": _sha(path.read_bytes()),
+                "decision": ident,
+                "withdrawn_on": doc.get("withdrawn_on"),
+                "cause": doc.get("cause"),
+                "preserved_at": kept,
+                "carried": carried,
+                "replaced": before,
+            }
+        )
+    return held, problems
 
 
 def _transition(root: Path, a: dict, b: dict) -> dict:
@@ -700,10 +816,39 @@ def _transition(root: Path, a: dict, b: dict) -> dict:
     }
 
 
+def _hits(transitions: list[dict], key: str) -> int:
+    return sum(len(t["the_later_run_found"]["tests_said_to_stand"][key]) for t in transitions)
+
+
 def history(root: Path = ROOT) -> dict:
-    runs = carried_reports(root)
+    carried = carried_reports(root)
+    held, withdrawal_problems = withdrawals(root, carried)
+    gone = {w["carried"]["report_sha256"] for w in held}
+    runs = [r for r in carried if r["report_sha256"] not in gone]
     transitions = [_transition(root, a, b) for a, b in zip(runs, runs[1:], strict=False)]
     read = [t for t in transitions if t["read"]]
+    withdrawn = [
+        {
+            "run_on": w["carried"]["report"]["run_on"]["commit"],
+            "committed_in": w["carried"]["committed_in"],
+            "report_sha256": w["carried"]["report_sha256"],
+            "preserved_at": w["preserved_at"],
+            "withdrawal_record": w["record"],
+            "withdrawal_record_sha256": w["record_sha256"],
+            "decision": w["decision"],
+            "withdrawn_on": w["withdrawn_on"],
+            "cause": w["cause"],
+            "read_as": (
+                "kept, not accepted: the reading below is what the history said while this "
+                "report stood as the run that replaced the one named; it is not counted in "
+                "summary.refuted or the two summary test counts, and it is not erased"
+            ),
+            "as_read_while_it_stood": _transition(root, w["replaced"], w["carried"]),
+        }
+        for w in held
+    ]
+    withdrawn_read = [w["as_read_while_it_stood"] for w in withdrawn]
+    withdrawn_read = [t for t in withdrawn_read if t["read"]]
     return {
         "schema": HISTORY_SCHEMA,
         "what": (
@@ -721,6 +866,13 @@ def history(root: Path = ROOT) -> dict:
             "a committed report that names no commit or hashes no suite (the reports before "
             "D089) is left out: there is no tree to read it against"
         ),
+        "withdrawn_reports": (
+            f"a report with a withdrawal record ({WITHDRAWN_GLOB}) that holds is not a run of "
+            "the chain: no earlier report is read against it and it is read against no later "
+            "one. It is listed under withdrawn_runs with the reading it gave while it stood. "
+            "A record that does not hold withdraws nothing and is named under "
+            "withdrawal_problems. A withdrawal measures nothing and is no finding about a row"
+        ),
         "runs": [
             {
                 "run_on": r["report"]["run_on"]["commit"],
@@ -730,6 +882,8 @@ def history(root: Path = ROOT) -> dict:
             for r in runs
         ],
         "transitions": transitions,
+        "withdrawn_runs": withdrawn,
+        "withdrawal_problems": withdrawal_problems,
         "summary": {
             "transitions": len(transitions),
             "read": len(read),
@@ -739,13 +893,23 @@ def history(root: Path = ROOT) -> dict:
                 if any(t["evidence_class"] == c for t in read)
             },
             "refuted": [f"{t['report_of'][:7]}: {line}" for t in read for line in t["refuted"]],
-            "tests_said_to_stand_and_on_a_later_control_list": sum(
-                len(t["the_later_run_found"]["tests_said_to_stand"]["on_the_later_control_list"])
-                for t in read
+            "tests_said_to_stand_and_on_a_later_control_list": _hits(
+                read, "on_the_later_control_list"
             ),
-            "tests_said_to_stand_and_not_listed_by_the_later_run": sum(
-                len(t["the_later_run_found"]["tests_said_to_stand"]["not_listed"]) for t in read
-            ),
+            "tests_said_to_stand_and_not_listed_by_the_later_run": _hits(read, "not_listed"),
+            "withdrawn": {
+                "reports": len(withdrawn),
+                "read": len(withdrawn_read),
+                "refuted_by_a_withdrawn_run": [
+                    f"{t['report_of'][:7]}: {line}" for t in withdrawn_read for line in t["refuted"]
+                ],
+                "tests_said_to_stand_and_on_a_withdrawn_control_list": _hits(
+                    withdrawn_read, "on_the_later_control_list"
+                ),
+                "tests_said_to_stand_and_not_listed_by_a_withdrawn_run": _hits(
+                    withdrawn_read, "not_listed"
+                ),
+            },
         },
     }
 
@@ -818,7 +982,14 @@ def check(root: Path = ROOT, require: str | None = None) -> int:
                 rc = max(rc, 3)
                 continue
             gives = history(root)
-            if not all(t["read"] for t in gives["transitions"]):
+            for problem in gives["withdrawal_problems"]:
+                print(f"withdrawal refused: {problem}", file=sys.stderr)
+                rc = max(rc, 1)
+            if not all(
+                t["read"]
+                for t in gives["transitions"]
+                + [w["as_read_while_it_stood"] for w in gives["withdrawn_runs"]]
+            ):
                 print(f"{rel}: not compared, a run commit is not in this clone", file=sys.stderr)
                 rc = max(rc, 3)
                 continue

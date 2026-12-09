@@ -130,6 +130,11 @@ CLASSES = {
         "engine and inputs that are not this tree's and never reproduced since; it preserves "
         "what was claimed, never a current authorized measurement"
     ),
+    "withdrawn_unreproduced_measurement_report": (
+        "a completed measurement report kept byte for byte after a dated entry withdrew it "
+        "because part of it was not reproduced; it preserves what the run wrote and the "
+        "reading it gave, never the tree's report, an adoption, or a finding about a row"
+    ),
 }
 PRODUCTION_MEANS = (
     "an observation the named command made on the tracked tree and its committed input, with "
@@ -1663,6 +1668,93 @@ def guard_gb_adopted_evidence(root: Path) -> dict[str, Any]:
     }
 
 
+STATUTE_WITHDRAWN_GLOB = "data/withdrawn/statute_mutants_report_*/withdrawal.json"
+STATUTE_REPORT_REL = "data/manifests/statute_mutants_report.json"
+STATUTE_HISTORY_REL = "data/manifests/statute_report_adoption_history.json"
+
+
+def statute_report_withdrawals(root: Path) -> dict[str, Any]:
+    history = _json(root, STATUTE_HISTORY_REL)
+    listed = {
+        row.get("withdrawal_record"): row
+        for row in history.get("withdrawn_runs") or []
+        if isinstance(row, dict)
+    }
+    tree_sha = _sha(root / STATUTE_REPORT_REL)
+    active = {row.get("report_sha256") for row in history.get("runs") or []}
+    labelled: list[str] = []
+    rows: list[dict[str, Any]] = []
+    problems = [
+        f"{STATUTE_HISTORY_REL}: {line}" for line in history.get("withdrawal_problems") or []
+    ]
+    for path in sorted(root.glob(STATUTE_WITHDRAWN_GLOB)):
+        rel = path.relative_to(root).as_posix()
+        doc = _json(root, rel)
+        gone = doc.get("withdrawn_report") if isinstance(doc.get("withdrawn_report"), dict) else {}
+        kept = gone.get("preserved_at")
+        kept_sha = _sha(root / kept) if isinstance(kept, str) and (root / kept).is_file() else None
+        row = listed.get(rel)
+        labelled.append(rel)
+        if isinstance(kept, str):
+            labelled.append(kept)
+        rows.append(
+            {
+                "withdrawal_record": rel,
+                "decision": doc.get("decision"),
+                "status": doc.get("status"),
+                "cause": doc.get("cause"),
+                "run_on_commit": gone.get("run_on_commit"),
+                "preserved_at": kept,
+                "preserved_sha256": kept_sha,
+                "preserved_bytes_are_the_recorded_report": kept_sha is not None
+                and kept_sha == gone.get("sha256"),
+                "is_the_report_of_the_tree": kept_sha is not None and kept_sha == tree_sha,
+                "is_a_run_of_the_adoption_chain": gone.get("sha256") in active,
+                "listed_by_the_adoption_history_as_withdrawn": row is not None,
+            }
+        )
+        if doc.get("status") != "withdrawn":
+            problems.append(f"{rel}: status is not the word withdrawn")
+        if not rows[-1]["preserved_bytes_are_the_recorded_report"]:
+            problems.append(f"{rel}: the preserved bytes are not the report the record names")
+        if rows[-1]["is_the_report_of_the_tree"]:
+            problems.append(f"{rel}: the withdrawn report is the report of the tree")
+        if rows[-1]["is_a_run_of_the_adoption_chain"]:
+            problems.append(f"{rel}: the withdrawn report is still a run of the adoption chain")
+        if row is None:
+            problems.append(f"{rel}: {STATUTE_HISTORY_REL} does not list this withdrawal")
+        elif row.get("report_sha256") != gone.get("sha256"):
+            problems.append(f"{rel}: {STATUTE_HISTORY_REL} lists another report for it")
+    for rel in sorted(set(listed) - {r["withdrawal_record"] for r in rows}):
+        problems.append(f"{STATUTE_HISTORY_REL}: lists a withdrawal record not in the tree: {rel}")
+    return {
+        "class": "withdrawn_unreproduced_measurement_report",
+        "labelled_files": labelled,
+        "production_evidence": False,
+        "production_counterpart": {
+            "path": STATUTE_REPORT_REL,
+            "command": (
+                "one authorized `make statute-mutants-report` on the tree to be reported, "
+                "control and every mutant"
+            ),
+            "in_the_tree": False,
+            "can_exist_when": (
+                "a full controlled measurement of the tree completes; the report the tree "
+                "holds after a withdrawal is an earlier run's and is not that measurement"
+            ),
+        },
+        "facts": {"n_withdrawals": len(rows), "withdrawals": rows},
+        "not_evidence_of": [
+            "the statute-mutant report of this tree or of any tree",
+            "an adopted or accepted measurement, or a class of the adoption history",
+            "a wrong row: a control list that is too long removes tests and adds no kill",
+            "a cause of the unreproduced control list, which no record in the tree proves",
+            "a measurement made by the withdrawal, which planted and ran nothing",
+        ],
+        "problems": problems,
+    }
+
+
 def guard_gb_renewal_design(root: Path) -> dict[str, Any]:
     design = _json(root, GB_RENEWAL_REL)
     statement = design.get("statement", {})
@@ -1886,6 +1978,7 @@ RECORDS = {
     "guard_gb_probe_rehearsal": guard_gb_probe_rehearsal,
     "frozen_guard_controls": frozen_guard_controls,
     "reproducibility_boundary_controls": reproducibility_boundary_controls,
+    "statute_report_withdrawals": statute_report_withdrawals,
 }
 
 
