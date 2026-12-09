@@ -151,7 +151,7 @@ A run whose job records and logs are in the tree. One row per commit.
 
 ## Ledger rows that are not observations
 
-`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-09T02:07:45Z and lists `341` runs of the workflow; `139` are the observations above and `202` are rows only, of which `86` did not conclude `success` and `4` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
+`data/manifests/ci_evidence/runs_ledger.json` was fetched at 2026-12-09T03:03:34Z and lists `345` runs of the workflow; `139` are the observations above and `206` are rows only, of which `90` did not conclude `success` and `2` had no conclusion yet. A row is the conclusion the API listed; no job record or log of it is stored. A run created after the fetch is not listed.
 
 | Run | Branch | Commit | Created | Conclusion | Sub-target running | Observed |
 |---|---|---|---|---|---|---|
@@ -352,9 +352,13 @@ A run whose job records and logs are in the tree. One row per commit.
 | `48170814487` | `contabench-wave19-integrated` | `ec19f092daad77404c046808b6bacb921fe9e880` | 2026-12-08T21:56:31Z | failure | `test` | no |
 | `48205228876` | `contabench-wave20/hostedlocal-skipcount-10v11-machinepin` | `b7772b4f606fb01b826d5c1d42c5cfaf4327ba9e` | 2026-12-09T01:29:14Z | failure | `test` | no |
 | `48206091902` | `contabench-wave20/displacement-policy-ownerpacket-endgame` | `306f6550a1729f98dabcc2f03b16715ee3f3c3d9` | 2026-12-09T01:35:17Z | failure | `test` | no |
+| `48207281959` | `contabench-wave20/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix` | `c9549ebf5ecac4caff978b588c5ad84365e92a16` | 2026-12-09T01:43:48Z | failure | `test` | no |
 | `48207466387` | `contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame` | `19580f33c774dac9f2b098d8190820cad8e2e750` | 2026-12-09T01:45:10Z | failure | `test` | no |
+| `48207513820` | `contabench-wave20/ci-mergedruns-assertion-inversion-repair` | `3bbda888f3b869f44da9ea5d2bdebb9f7920e570` | 2026-12-09T01:45:29Z | failure | `test` | no |
 | `48207572902` | `contabench-wave20/greenrun-48188295222-ledger-cascade` | `34a0846dc43ad0a880c924ddb79fcca09610add9` | 2026-12-09T01:45:55Z | failure | `test` | no |
 | `48207739402` | `contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit` | `34f042a4e37cedf3cae2eee63b39b98a0f6eef37` | 2026-12-09T01:47:10Z | cancelled | `test` | no |
+| `48208438673` | `contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit` | `4f9a89c6b8387452397846eae3b54d7180e82bbd` | 2026-12-09T01:52:21Z | failure | `test` | no |
+| `48213460022` | `contabench-wave20/greenrun-48188295222-ledger-cascade` | `4d4036a94fef02bc6e9a566152afc5d06c86d5b6` | 2026-12-09T02:29:12Z | failure | `test` | no |
 
 Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_creation` holds; `every_observed_run_is_listed_once` holds; `every_listed_row_agrees_with_the_observed_run` holds; `every_observed_run_is_the_latest_listed_run_of_its_commit_that_concluded_something` **does not hold**; `fetched_no_earlier_than_every_observed_run_ended` holds.
 
@@ -535,6 +539,7 @@ Ledger against observations: `run_ids_are_unique` holds; `runs_are_in_order_of_c
 | `48170814487` | `ec19f092daad77404c046808b6bacb921fe9e880` | failure | DECISIONS.md D289 | `ledger_row_only` | no |
 | `48188295222` | `1257559e6af5d17e06a54602ce47bcb8892dacba` | success | DECISIONS.md D290 | `ledger_row_only` | no |
 | `48207572902` | `34a0846dc43ad0a880c924ddb79fcca09610add9` | failure | DECISIONS.md D291 | `ledger_row_only` | no |
+| `48213460022` | `4d4036a94fef02bc6e9a566152afc5d06c86d5b6` | failure | DECISIONS.md D292 | `ledger_row_only` | no |
 
 ## The commit that holds this file
 

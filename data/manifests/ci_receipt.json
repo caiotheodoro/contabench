@@ -61595,8 +61595,8 @@
     },
     "ledger_rows_only": {
       "what": "Runs the ledger lists that are not observations: the conclusion the API listed at fetched_at, with no job record or log stored. A run created after fetched_at is not in the ledger at all.",
-      "n": 202,
-      "n_not_success": 86
+      "n": 206,
+      "n_not_success": 90
     },
     "prose_only": {
       "what": "Runs a document of this repository speaks of that are in neither the observations nor the ledger.",
@@ -61614,18 +61614,18 @@
   },
   "ledger": {
     "path": "data/manifests/ci_evidence/runs_ledger.json",
-    "sha256": "92d36093b743b5f1e90e6e0ec37d479c52847e8210fc3744642a6981e1f3e2f3",
-    "fetched_at": "2026-12-09T02:07:45Z",
-    "n_runs": 341,
+    "sha256": "0efe05bacefb87987f9142ca12c211215c021836ebf752337e3c5ea9efd722ab",
+    "fetched_at": "2026-12-09T03:03:34Z",
+    "n_runs": 345,
     "n_runs_by_conclusion": {
       "cancelled": 52,
-      "failure": 148,
-      "in_progress": 4,
-      "success": 137
+      "failure": 152,
+      "in_progress": 2,
+      "success": 139
     },
     "n_runs_observed": 139,
-    "n_runs_ledger_only": 202,
-    "n_runs_without_a_conclusion": 4,
+    "n_runs_ledger_only": 206,
+    "n_runs_without_a_conclusion": 2,
     "runs_not_success": [
       {
         "run_id": 46592546183,
@@ -74093,6 +74093,40 @@
         ]
       },
       {
+        "run_id": 48207281959,
+        "head_branch": "contabench-wave20/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
+        "head_sha": "c9549ebf5ecac4caff978b588c5ad84365e92a16",
+        "created_at": "2026-12-09T01:43:48Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+            ]
+          }
+        ]
+      },
+      {
         "run_id": 48207466387,
         "head_branch": "contabench-wave20/professional-legal-strict-h4-operator-evidence-endgame",
         "head_sha": "19580f33c774dac9f2b098d8190820cad8e2e750",
@@ -74132,6 +74166,40 @@
               "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
               "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives",
               "tests/test_signing_reader_parity.py::test_the_committed_manifest_and_block_are_what_the_tree_gives"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48207513820,
+        "head_branch": "contabench-wave20/ci-mergedruns-assertion-inversion-repair",
+        "head_sha": "3bbda888f3b869f44da9ea5d2bdebb9f7920e570",
+        "created_at": "2026-12-09T01:45:29Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives"
             ]
           }
         ]
@@ -74197,6 +74265,80 @@
             "failed_tests": []
           }
         ]
+      },
+      {
+        "run_id": 48208438673,
+        "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
+        "head_sha": "4f9a89c6b8387452397846eae3b54d7180e82bbd",
+        "created_at": "2026-12-09T01:52:21Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim"
+            ]
+          }
+        ]
+      },
+      {
+        "run_id": 48213460022,
+        "head_branch": "contabench-wave20/greenrun-48188295222-ledger-cascade",
+        "head_sha": "4d4036a94fef02bc6e9a566152afc5d06c86d5b6",
+        "created_at": "2026-12-09T02:29:12Z",
+        "conclusion": "failure",
+        "observed": false,
+        "jobs": [
+          {
+            "name": "validate (3.12)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+              "tests/test_owner_operator_prerequisites.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+              "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives"
+            ]
+          },
+          {
+            "name": "validate (3.15)",
+            "conclusion": "failure",
+            "failed_step": [
+              "make validate"
+            ],
+            "failed_subtarget": "test",
+            "failed_tests": [
+              "tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+              "tests/test_owner_operator_prerequisites.py::test_committed_outputs_are_what_the_tree_gives",
+              "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+              "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives"
+            ]
+          }
+        ]
       }
     ],
     "checks": {
@@ -74211,7 +74353,7 @@
   },
   "prose_claims": {
     "path": "data/manifests/ci_evidence/prose_claims.json",
-    "sha256": "4ad05ca293bf651d713f9240b7dff35a667167d6e2bbf5987636a996d0128645",
+    "sha256": "ab983a93da8bcc78a1bb2c15ef957a2ae42e39e216a31bbe93fbad26a93a23ba",
     "what": "Statements about a hosted run typed into a document of this repository, compared with the record. A claim in state not_recorded rests on the sentence named in claimed_in and on nothing in the tree.",
     "claims": [
       {
@@ -76262,6 +76404,18 @@
         "state": "ledger_row_only",
         "recorded": {
           "head_sha": "34a0846dc43ad0a880c924ddb79fcca09610add9",
+          "conclusion": "failure"
+        },
+        "contradicted": false
+      },
+      {
+        "claimed_conclusion": "failure",
+        "claimed_in": "DECISIONS.md D292",
+        "head_sha": "4d4036a94fef02bc6e9a566152afc5d06c86d5b6",
+        "run_id": 48213460022,
+        "state": "ledger_row_only",
+        "recorded": {
+          "head_sha": "4d4036a94fef02bc6e9a566152afc5d06c86d5b6",
           "conclusion": "failure"
         },
         "contradicted": false

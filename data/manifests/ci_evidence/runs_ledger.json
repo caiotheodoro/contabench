@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget, failed_tests and pytest_progress are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed, and pytest failure/error progress markers are failure signals even when no final failed-test summary was reached.",
-  "fetched_at": "2026-12-09T02:07:45Z",
+  "fetched_at": "2026-12-09T03:03:34Z",
   "runs": [
     {
       "id": 46576852079,
@@ -19872,16 +19872,16 @@
       "event": "push",
       "head_branch": "contabench-wave20/recursive-ci-49rows-lawful-conversion-endgame",
       "head_sha": "ebd94977a692013484cc3a8fc7abaecac8b5bfe7",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-09T01:42:25Z",
       "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48207095209",
       "jobs": [
         {
           "id": 147973623338,
           "name": "validate (3.12)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "failed_steps": [],
           "failed_subtarget": null,
           "failed_tests": []
@@ -19904,19 +19904,32 @@
       "event": "push",
       "head_branch": "contabench-wave20/HEAVY_ALLOWED-nameddefect-currenttree-fullmatrix",
       "head_sha": "c9549ebf5ecac4caff978b588c5ad84365e92a16",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-09T01:43:48Z",
       "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48207281959",
       "jobs": [
         {
           "id": 147974261359,
           "name": "validate (3.12)",
-          "status": "in_progress",
-          "conclusion": null,
-          "failed_steps": [],
-          "failed_subtarget": null,
-          "failed_tests": []
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim",
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current"
+          ],
+          "pytest_progress": {
+            ".": 3674,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         },
         {
           "id": 147974261762,
@@ -20017,8 +20030,8 @@
       "event": "push",
       "head_branch": "contabench-wave20/ci-mergedruns-assertion-inversion-repair",
       "head_sha": "3bbda888f3b869f44da9ea5d2bdebb9f7920e570",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-09T01:45:29Z",
       "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48207513820",
       "jobs": [
@@ -20047,11 +20060,24 @@
         {
           "id": 147975044141,
           "name": "validate (3.15)",
-          "status": "in_progress",
-          "conclusion": null,
-          "failed_steps": [],
-          "failed_subtarget": null,
-          "failed_tests": []
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+            "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives"
+          ],
+          "pytest_progress": {
+            ".": 3674,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
         }
       ]
     },
@@ -20172,13 +20198,167 @@
       "event": "push",
       "head_branch": "contabench-wave20/adversarial-w19-checkpoint-verifier-integration-audit",
       "head_sha": "4f9a89c6b8387452397846eae3b54d7180e82bbd",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-09T01:52:21Z",
       "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48208438673",
       "jobs": [
         {
           "id": 147978320565,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim"
+          ],
+          "pytest_progress": {
+            ".": 3680,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        },
+        {
+          "id": 147978320022,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_receipt.py::test_every_run_id_written_in_prose_is_an_observation_a_ledger_row_or_a_claim"
+          ],
+          "pytest_progress": {
+            ".": 3680,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 48213199410,
+      "run_number": 342,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave20/HEAVY_ALLOWED-statute-currenttree-fresh-measurement",
+      "head_sha": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T02:27:14Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48213199410",
+      "jobs": [
+        {
+          "id": 147994384568,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 147994384196,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        }
+      ]
+    },
+    {
+      "id": 48213460022,
+      "run_number": 343,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave20/greenrun-48188295222-ledger-cascade",
+      "head_sha": "4d4036a94fef02bc6e9a566152afc5d06c86d5b6",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T02:29:12Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48213460022",
+      "jobs": [
+        {
+          "id": 147995274601,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+            "tests/test_owner_operator_prerequisites.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+            "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives"
+          ],
+          "pytest_progress": {
+            ".": 3670,
+            "s": 9,
+            "F": 6,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        },
+        {
+          "id": 147995275184,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+            "tests/test_owner_operator_prerequisites.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+            "tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives"
+          ],
+          "pytest_progress": {
+            ".": 3670,
+            "s": 9,
+            "F": 6,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 48216104647,
+      "run_number": 344,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave20/hostedlocal-skipcount-10v11-machinepin",
+      "head_sha": "d67532d8413498a549da54253691bdbf073cf560",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-09T02:49:18Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48216104647",
+      "jobs": [
+        {
+          "id": 148004224084,
           "name": "validate (3.12)",
           "status": "in_progress",
           "conclusion": null,
@@ -20187,7 +20367,52 @@
           "failed_tests": []
         },
         {
-          "id": 147978320022,
+          "id": 148004223770,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_evidence_completion_matrix.py::test_committed_outputs_are_what_the_tree_gives",
+            "tests/test_operator_evidence_execution_matrix.py::test_committed_outputs_are_what_the_tree_gives"
+          ],
+          "pytest_progress": {
+            ".": 3684,
+            "s": 9,
+            "F": 2,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 48217417057,
+      "run_number": 345,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave20/validationreceipt-portability-strictpin-repair",
+      "head_sha": "de9906848ad193a350c35dd2209bda93138055e0",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-09T02:59:41Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48217417057",
+      "jobs": [
+        {
+          "id": 148008724814,
+          "name": "validate (3.12)",
+          "status": "in_progress",
+          "conclusion": null,
+          "failed_steps": [],
+          "failed_subtarget": null,
+          "failed_tests": []
+        },
+        {
+          "id": 148008724330,
           "name": "validate (3.15)",
           "status": "in_progress",
           "conclusion": null,
