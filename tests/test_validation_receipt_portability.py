@@ -134,14 +134,19 @@ def test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_dist
     assert MANIFEST["legacy_limited_receipt_count"] == len(on_disk - portable) == 4
     rows = {row["commit"]: row for row in MANIFEST["receipts"]}
     assert set(rows) == on_disk
-    assert {
+    red_portable = {
         "b9b113752ec3f391cca4606ac1b3cee5878f7154",
         "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
-    } <= portable
+        "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+    }
+    green_portable = {"1257559e6af5d17e06a54602ce47bcb8892dacba"}
+    assert portable == red_portable | green_portable
     assert {sha for sha, row in rows.items() if row["portable_package"] is not None} == portable
+    for sha in red_portable:
+        assert rows[sha]["rc"] == 2
+    assert rows["1257559e6af5d17e06a54602ce47bcb8892dacba"]["rc"] == 0
     for sha in portable:
         row = rows[sha]
-        assert row["rc"] == 2
         assert row["receipt_format_revision"] == 2
         assert row["environment_capture_present"] is True
         assert row["compressed_complete_log_present"] is True

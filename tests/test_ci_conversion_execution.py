@@ -347,6 +347,7 @@ WAVE19_TEMPORARY_ROWS = {
     48149000013: ("6bffc9105af64c696a1cf4166eca6e1a1bc82f2a", "failure", "DECISIONS.md D288"),
     48168782883: ("91dcd9145fc1f0172c21a99a7e7eaa7d18d502aa", "cancelled", "DECISIONS.md D289"),
     48170814487: ("ec19f092daad77404c046808b6bacb921fe9e880", "failure", "DECISIONS.md D289"),
+    48207572902: ("34a0846dc43ad0a880c924ddb79fcca09610add9", "failure", "DECISIONS.md D291"),
 }
 
 
@@ -356,7 +357,7 @@ def test_the_current_temporary_rows_are_visible_disclosed_debt_with_exact_expiry
     The wave-17 rows remain because no green observed strict descendant of their commits
     exists. Wave-18 adds exactly the six merged lane-tip failures and intermediate integrated
     failure 48019151562 under D277, plus final successor-run cancellation 48039728855 under
-    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285 and one post-integration validation failure row under D286 and one post-repair validation failure row under D287, plus one superseded cancellation row and one follower-repair validation failure row under D288. D288 also corrects eleven whole-cancelled rows formerly carried under the permanent-cancellation kind back into temporary debt because pytest failure/error progress markers were read in their immutable logs; they are pinned separately so the correction cannot disappear. D289 then observes exactly the six of those eleven that already had a green observed strict descendant (they are observations that are not green, no longer temporary rows) and adds one superseded cancellation row and one completed failure row of the two D288 recording commits. This test pins the rows so debt is neither erased nor silently
+    D279. Wave-19 adds exactly twenty-one lane/integration rows under D285 and one post-integration validation failure row under D286 and one post-repair validation failure row under D287, plus one superseded cancellation row and one follower-repair validation failure row under D288. D288 also corrects eleven whole-cancelled rows formerly carried under the permanent-cancellation kind back into temporary debt because pytest failure/error progress markers were read in their immutable logs; they are pinned separately so the correction cannot disappear. D289 then observes exactly the six of those eleven that already had a green observed strict descendant (they are observations that are not green, no longer temporary rows) and adds one superseded cancellation row and one completed failure row of the two D288 recording commits. Wave-20 adds exactly the completed failure row of the first D290 recording checkpoint under D291. This test pins the rows so debt is neither erased nor silently
     converted, and so it cannot grow or shrink without a deliberate edit. It asserts three
     things exactly: these are the only
     `disclosed_until_first_green_descendant` rows in the ledger justifications; each is
