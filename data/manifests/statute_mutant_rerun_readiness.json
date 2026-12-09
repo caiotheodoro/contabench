@@ -7,23 +7,23 @@
  "inputs": {
   "report": {
    "path": "data/manifests/statute_mutants_report.json",
-   "sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
+   "sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
    "run_on": {
-    "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+    "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
     "tracked_files_changed": []
    },
    "python": "3.12.16",
    "pytest_processes_at_a_time": 1,
    "n_mutants": 51,
    "survivors": [],
-   "n_control_failures_not_counted_as_kills": 25,
+   "n_control_failures_not_counted_as_kills": 472,
    "mutant_list_is_the_scripts": true
   },
   "freshness": {
    "path": "data/manifests/statute_mutants_freshness.json",
    "state": "behind",
-   "n_differ_and_make_the_report_stale": 25,
-   "n_differ_and_are_never_run_on_a_mutant": 1
+   "n_differ_and_make_the_report_stale": 5,
+   "n_differ_and_are_never_run_on_a_mutant": 0
   },
   "adoption": {
    "path": "data/manifests/statute_report_adoption.json",
@@ -34,7 +34,7 @@
     "kills_not_supported": 0,
     "survivors_holding": 0,
     "survivors_not_reverified": 0,
-    "differing_files": 26
+    "differing_files": 5
    }
   }
  },
@@ -65,15 +65,6 @@
   "survivors_not_reverified_on_this_tree": [],
   "files_that_differ": [
    {
-    "path": "tests/test_ci_chronology.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
     "path": "tests/test_ci_conversion_execution.py",
     "how": "changed",
     "role": "test_module",
@@ -92,15 +83,6 @@
     "why": "its tests are not the ones the run had"
    },
    {
-    "path": "tests/test_ci_receipt.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
     "path": "tests/test_ci_recording_derived.py",
     "how": "changed",
     "role": "test_module",
@@ -110,175 +92,22 @@
     "why": "its tests are not the ones the run had"
    },
    {
-    "path": "tests/test_ci_recording_followers.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_ci_recording_order.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
     "path": "tests/test_ci_recursive_conversion_readiness.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_ci_run_displacement.py",
     "how": "changed",
     "role": "test_module",
     "bytes_of_the_run": "at hand, hash as recorded",
     "syntax_tree": "differs",
     "effect": "rows_resting_on_it_and_survivors",
     "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_ci_wave15_run_classification.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_evidence_provenance.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_final_validation_chain.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_gb_grant_strict_boundaries.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_generated_staleness.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_integration_gate.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_integration_lane_run_provenance.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_named_defect_logged_run.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_operator_evidence_endgame.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_operator_evidence_execution_matrix.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_operator_execution_runbook.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_owner_operator_prerequisites.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_pytest_exact_coverage.py",
-    "how": "added",
-    "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
-   },
-   {
-    "path": "tests/test_reproducibility_boundary.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_segmented_validate.py",
-    "how": "changed",
-    "role": "test_module",
-    "bytes_of_the_run": "at hand, hash as recorded",
-    "syntax_tree": "differs",
-    "effect": "rows_resting_on_it_and_survivors",
-    "why": "its tests are not the ones the run had"
-   },
-   {
-    "path": "tests/test_statute_mutants_report.py",
-    "how": "changed",
-    "role": "test_module",
-    "effect": "none",
-    "why": "no test of the file is run on a mutant (D105)"
    },
    {
     "path": "tests/test_validation_receipt_portability.py",
-    "how": "added",
+    "how": "changed",
     "role": "test_module",
-    "effect": "survivors",
-    "why": "its tests were run on no mutant"
+    "bytes_of_the_run": "at hand, hash as recorded",
+    "syntax_tree": "differs",
+    "effect": "rows_resting_on_it_and_survivors",
+    "why": "its tests are not the ones the run had"
    }
   ]
  },
@@ -379,7 +208,7 @@
   "artifact_backed_state_integration_may_quote": [
    {
     "key": "committed_report_scope",
-    "statement": "The committed statute-mutant report records one control measurement plus one run of each of the 51 planted statutory mutants on commit 09504a5c420927b59f2000d2eb93161a2885635e; it lists 0 survivors and 25 control failures not counted as kills.",
+    "statement": "The committed statute-mutant report records one control measurement plus one run of each of the 51 planted statutory mutants on commit 1257559e6af5d17e06a54602ce47bcb8892dacba; it lists 0 survivors and 472 control failures not counted as kills.",
     "must_cite": [
      "data/manifests/statute_mutants_report.json"
     ],
@@ -407,7 +236,7 @@
    },
    {
     "key": "differing_suite_files",
-    "statement": "The adoption record lists 26 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
+    "statement": "The adoption record lists 5 hashed suite files that differ from the run; scripts, data files and documents tests read remain outside that hash scope.",
     "must_cite": [
      "data/manifests/statute_report_adoption.json"
     ],

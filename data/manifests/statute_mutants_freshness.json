@@ -2,9 +2,9 @@
   "what": "which tree data/manifests/statute_mutants_report.json is a report of, and how the hashed files of the tree this file is committed with differ from it",
   "written_by": "scripts/statute_mutants.py --freshness; no mutant planted, no test run",
   "holds_for": "the tree this file is committed with. scripts/statute_mutants.py --check exits 1 when it is not what the tree gives; make validate does not run that check",
-  "report_sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
+  "report_sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
   "run_on": {
-    "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+    "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
     "tracked_files_changed": []
   },
   "pytest_processes_at_a_time": 1,
@@ -12,35 +12,13 @@
   "killed_only_by_regeneration_gate": [],
   "state": "behind",
   "differ_and_make_the_report_stale": [
-    "tests/test_ci_chronology.py changed",
     "tests/test_ci_conversion_execution.py changed",
     "tests/test_ci_merged_runs.py changed",
-    "tests/test_ci_receipt.py changed",
     "tests/test_ci_recording_derived.py changed",
-    "tests/test_ci_recording_followers.py changed",
-    "tests/test_ci_recording_order.py changed",
-    "tests/test_ci_run_displacement.py changed",
-    "tests/test_ci_wave15_run_classification.py changed",
-    "tests/test_evidence_provenance.py changed",
-    "tests/test_final_validation_chain.py changed",
-    "tests/test_generated_staleness.py changed",
-    "tests/test_integration_gate.py changed",
-    "tests/test_named_defect_logged_run.py changed",
-    "tests/test_operator_execution_runbook.py changed",
-    "tests/test_reproducibility_boundary.py changed",
-    "tests/test_segmented_validate.py changed",
-    "tests/test_ci_recursive_conversion_readiness.py was added",
-    "tests/test_gb_grant_strict_boundaries.py was added",
-    "tests/test_integration_lane_run_provenance.py was added",
-    "tests/test_operator_evidence_endgame.py was added",
-    "tests/test_operator_evidence_execution_matrix.py was added",
-    "tests/test_owner_operator_prerequisites.py was added",
-    "tests/test_pytest_exact_coverage.py was added",
-    "tests/test_validation_receipt_portability.py was added"
+    "tests/test_ci_recursive_conversion_readiness.py changed",
+    "tests/test_validation_receipt_portability.py changed"
   ],
-  "differ_and_are_never_run_on_a_mutant": [
-    "tests/test_statute_mutants_report.py changed"
-  ],
+  "differ_and_are_never_run_on_a_mutant": [],
   "never_run_on_a_mutant": {
     "tests/test_statute_mutants_report.py": "every test of the file was deselected in the control and on every mutant, so no row and no control failure can name one; the file still has to parse, since pytest collects it"
   },
