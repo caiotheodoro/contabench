@@ -87,7 +87,7 @@ def test_the_committed_readiness_artifact_is_byte_current() -> None:
     assert rr.check_inventory(ROOT) == []
     artifact = json.loads((ROOT / rr.OUT).read_text(encoding="utf-8"))
     assert artifact == rr.inventory(ROOT)
-    assert artifact["schema"] == "contabench.ci_recursive_conversion_readiness.v2"
+    assert artifact["schema"] == "contabench.ci_recursive_conversion_readiness.v3"
     assert artifact["input_files"]["receipt"].startswith("data/manifests/ci_receipt.json#sha256:")
     assert len(artifact["input_files"]["receipt"].rsplit("#sha256:", 1)[1]) == 64
 
@@ -141,6 +141,100 @@ def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> N
     assert successor["ledger_projection"]["timeout_state"].startswith("unknown_not_inferred")
     assert successor["ledger_projection"]["projection_not_evidence"] is True
     assert "unfinished run is not claimable" in boundary["boundary_rule"]
+
+
+def test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requirement() -> None:
+    data = rr.inventory(ROOT)
+    preflight = data["conversion_storage_preflight"]
+    assert preflight["state"] == "blocked_owner_displacement_decision_null"
+    assert preflight["counts_by_state"] == {
+        "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
+        "ordinary_storage_shape_under_current_rule": 47,
+        "requires_exact_green_evidence_of_latest_in_same_conversion": 1,
+    }
+    assert preflight["n_rows_ordinary_storage_shape"] == 47
+    assert preflight["conversion_executed_by_this_reader"] is False
+    assert preflight["network_or_write_performed_by_this_reader"] is False
+
+    packet = preflight["operator_packet"]
+    assert packet["question_id"] == "ci-run-displacement-policy"
+    assert packet["owner"] == "operator"
+    assert packet["decision"] is None
+    assert packet["decision_is_null"] is True
+    assert packet["agent_must_not_choose_the_operator_answer"] is True
+    assert packet["packet_input"].startswith(
+        "data/integration/ci_run_displacement_operator_packet.json#sha256:"
+    )
+
+    assert preflight["n_owner_displacement_blocking_rows"] == 1
+    blocked = preflight["owner_displacement_blocking_rows"][0]
+    assert blocked["run_id"] == 47768197942
+    assert blocked["head_sha"] == "09504a5c420927b59f2000d2eb93161a2885635e"
+    assert blocked["conclusion"] == "cancelled"
+    assert blocked["matrix_shape"] == "one_job_cancelled_one_job_success"
+    assert blocked["latest_listed_run"]["run_id"] == 47768197942
+    assert blocked["latest_listed_run"]["job_conclusions"] == {
+        "validate (3.12)": "success",
+        "validate (3.15)": "cancelled",
+    }
+    assert blocked["canonical_observation_in_committed_receipt"] == {
+        "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "run_id": 47754479990,
+        "conclusion": "success",
+        "green_on_every_matrix_interpreter": True,
+        "exact_committed_observation": True,
+    }
+    assert blocked["mechanical_refusal_under_current_storage_rule"] == (
+        "the latest run 47768197942 of 09504a5c420927b59f2000d2eb93161a2885635e "
+        "is in the conversion but a canonical observation already exists"
+    )
+
+    assert preflight["n_rows_requiring_latest_exact_evidence_in_same_conversion"] == 1
+    latest = preflight["rows_requiring_latest_exact_evidence_in_same_conversion"][0]
+    assert latest["run_id"] == 48039728855
+    assert latest["latest_listed_run"]["run_id"] == 48060262334
+    assert latest["latest_listed_run"]["conclusion"] == "success"
+    assert latest["latest_listed_run"]["job_conclusions"] == {
+        "validate (3.12)": "success",
+        "validate (3.15)": "success",
+    }
+    assert latest["latest_listed_run"]["ledger_projection_not_evidence"] is True
+    assert latest["required_exact_evidence_to_complete_latest"] == {
+        "run_id": 48060262334,
+        "head_sha": "5ad5fa00af7d79d63f162390068572f82b9f7c35",
+        "conclusion": "success",
+        "required_role": "ancestor_green_evidence_in_same_conversion",
+        "ledger_projection_not_evidence": True,
+    }
+    assert latest["mechanical_refusal_under_current_storage_rule"] == (
+        "run rows of 5ad5fa00af7d79d63f162390068572f82b9f7c35 do not include "
+        "latest listed run 48060262334, and that run is not already exact canonical "
+        "evidence: include it in the same conversion"
+    )
+
+    rows = {row["run_id"]: row for row in data["inventory"]["rows"]}
+    ordinary = rows[48170814487]["same_commit_storage_preflight"]
+    assert ordinary["state"] == "ordinary_storage_shape_under_current_rule"
+    assert ordinary["projected_write_mode_if_refusal_is_resolved"] == "canonical"
+    assert ordinary["owner_decision_required_before_write"] is False
+    assert (
+        rows[48039728855]["same_commit_storage_preflight"][
+            "projected_write_mode_if_refusal_is_resolved"
+        ]
+        == "supplementary_same_commit"
+    )
+
+    preconditions = {row["id"]: row for row in data["execution_preconditions"]}
+    assert preconditions["latest_run_completeness"]["state"] == (
+        "unsatisfied_in_committed_ledger_projection"
+    )
+    assert preconditions["same_commit_canonical_storage_policy"]["state"] == (
+        "blocked_owner_displacement_decision_null"
+    )
+    assert (
+        "never answers it"
+        in preconditions["same_commit_canonical_storage_policy"]["machine_reading"]
+    )
 
 
 def test_cancellation_failure_timeout_and_unknown_stay_distinct() -> None:

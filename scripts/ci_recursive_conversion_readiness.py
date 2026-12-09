@@ -2,7 +2,8 @@
 """Exact inventory and fail-closed readiness reader for current recursive-CI conversion debt.
 
 The builder is offline. It reads only the committed CI ledger projection, receipt, temporary
-justification rows, typed prose claims and git ancestry. It writes a deterministic integration
+justification rows, typed prose claims, the undecided run-displacement operator packet and git
+ancestry. It writes a deterministic integration
 artifact; it does not inspect a hosted run, infer a timeout or other cancellation cause, write
 exact evidence, refresh the ledger, convert debt, or validate anything.
 
@@ -31,6 +32,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ci_merged_runs as merged_runs  # noqa: E402
 
 OUT = "data/integration/ci_recursive_conversion_readiness.json"
+RUN_DISPLACEMENT_OPERATOR_PACKET = "data/integration/ci_run_displacement_operator_packet.json"
+OWNER_DISPLACEMENT_QUESTION = "ci-run-displacement-policy"
 TEMPORARY_KIND = "disclosed_until_first_green_descendant"
 PERMANENT_CANCELLATION_KIND = "cancelled_before_any_job_failed"
 _SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -73,6 +76,11 @@ def _matrix_shape(job_conclusions: list[str]) -> str:
     return "other_matrix_shape"
 
 
+def _latest_listed_run(ledger: dict[str, Any], sha: str) -> dict[str, Any] | None:
+    listed = [row for row in ledger["runs"] if row["head_sha"] == sha]
+    return max(listed, key=lambda row: (row["created_at"], row["id"]), default=None)
+
+
 def _timeout_state(job_conclusions: list[str]) -> str:
     if "cancelled" not in job_conclusions:
         return "not_applicable_no_cancelled_run_or_job_in_projection"
@@ -92,7 +100,14 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
     receipt = _load(root, merged_runs.RECEIPT)
     justifications = _load(root, merged_runs.JUSTIFICATIONS)
     claims = _load(root, merged_runs.PROSE_CLAIMS)
+    displacement_packet = _load(root, RUN_DISPLACEMENT_OPERATOR_PACKET)
     ledger_runs = {row["id"]: row for row in ledger["runs"]}
+    canonical_observations: dict[str, dict[str, Any]] = {}
+    for observation in receipt["observations"]:
+        commit = observation["commit"]
+        if commit in canonical_observations:
+            raise ReadinessError(f"the receipt has two canonical observations of {commit}")
+        canonical_observations[commit] = observation
     prose_claims = {
         (row.get("run_id"), row.get("head_sha"), row.get("claimed_conclusion"))
         for row in claims.get("claims", [])
@@ -108,20 +123,27 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
             ancestry_cache[sha] = merged_runs.ancestors(root, sha)
         return ancestry_cache[sha]
 
-    rows: list[dict[str, Any]] = []
-    for row in sorted(
+    temporary_rows = sorted(
         (
             item
             for item in justifications.get("justifications", [])
             if item.get("kind") == TEMPORARY_KIND
         ),
         key=lambda item: item["run_id"],
-    ):
-        run_id = row.get("run_id")
-        sha = row.get("head_sha")
-        conclusion = row.get("conclusion")
+    )
+    temporary_ids_by_commit: dict[str, set[int]] = {}
+    for item in temporary_rows:
+        run_id = item.get("run_id")
+        sha = item.get("head_sha")
         if type(run_id) is not int or not isinstance(sha, str):
             raise ReadinessError("a temporary row lacks a controlled run id or commit")
+        temporary_ids_by_commit.setdefault(sha, set()).add(run_id)
+
+    rows: list[dict[str, Any]] = []
+    for row in temporary_rows:
+        run_id = row["run_id"]
+        sha = row["head_sha"]
+        conclusion = row.get("conclusion")
         ledger_row = ledger_runs.get(run_id)
         if ledger_row is None:
             raise ReadinessError(f"temporary run {run_id} is absent from the committed ledger")
@@ -155,6 +177,93 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
             merged_into,
             claims,
         )
+        latest = _latest_listed_run(ledger, sha)
+        latest_id = None if latest is None else latest["id"]
+        conversion_ids = temporary_ids_by_commit[sha]
+        canonical = canonical_observations.get(sha)
+        canonical_id = None if canonical is None else canonical["run"]["id"]
+        required_exact_latest: dict[str, Any] | None = None
+        mechanical_refusal: str | None = None
+        owner_decision_required = False
+        if latest is None:
+            storage_state = "blocked_no_listed_run_of_commit_in_committed_ledger"
+            projected_write_mode = None
+        elif latest_id in conversion_ids and canonical_id is not None:
+            storage_state = "blocked_existing_canonical_observation_latest_row_in_conversion"
+            mechanical_refusal = (
+                f"the latest run {latest_id} of {sha} is in the conversion but a canonical "
+                "observation already exists"
+            )
+            owner_decision_required = True
+            projected_write_mode = None
+        elif latest_id not in conversion_ids and canonical_id != latest_id:
+            if latest.get("conclusion") == "success":
+                storage_state = "requires_exact_green_evidence_of_latest_in_same_conversion"
+                required_role = "ancestor_green_evidence_in_same_conversion"
+            else:
+                storage_state = "requires_latest_non_success_row_in_same_conversion"
+                required_role = "red_or_cancelled_row_in_same_conversion"
+            required_exact_latest = {
+                "run_id": latest_id,
+                "head_sha": sha,
+                "conclusion": latest.get("conclusion"),
+                "required_role": required_role,
+                "ledger_projection_not_evidence": True,
+            }
+            mechanical_refusal = (
+                f"run rows of {sha} do not include latest listed run {latest_id}, and that "
+                "run is not already exact canonical evidence: include it in the same conversion"
+            )
+            projected_write_mode = "supplementary_same_commit" if run_id != latest_id else "canonical"
+        elif run_id == canonical_id:
+            storage_state = "exact_observation_already_canonical"
+            projected_write_mode = "already_exact_no_write"
+        elif latest_id in conversion_ids:
+            storage_state = "ordinary_storage_shape_under_current_rule"
+            projected_write_mode = "canonical" if run_id == latest_id else "supplementary_same_commit"
+        elif canonical_id == latest_id:
+            storage_state = "supplementary_storage_shape_latest_already_canonical"
+            projected_write_mode = "supplementary_same_commit"
+        else:
+            storage_state = "blocked_unclassified_same_commit_storage_shape"
+            projected_write_mode = None
+        latest_ref = None
+        if latest is not None:
+            latest_ref = {
+                "run_id": latest["id"],
+                "head_sha": latest["head_sha"],
+                "conclusion": latest.get("conclusion"),
+                "head_branch": latest.get("head_branch"),
+                "created_at": latest.get("created_at"),
+                "job_conclusions": {
+                    job["name"]: job["conclusion"] for job in latest.get("jobs", [])
+                },
+                "ledger_projection_not_evidence": True,
+            }
+        canonical_ref = None
+        if canonical is not None:
+            canonical_ref = {
+                "commit": canonical["commit"],
+                "run_id": canonical["run"]["id"],
+                "conclusion": canonical["run"]["conclusion"],
+                "green_on_every_matrix_interpreter": canonical[
+                    "green_on_every_matrix_interpreter"
+                ],
+                "exact_committed_observation": True,
+            }
+        storage_preflight = {
+            "state": storage_state,
+            "row_is_latest_listed_run": run_id == latest_id,
+            "latest_listed_run": latest_ref,
+            "canonical_observation_in_committed_receipt": canonical_ref,
+            "same_conversion_run_ids_of_this_commit_in_temporary_scope": sorted(conversion_ids),
+            "required_exact_evidence_to_complete_latest": required_exact_latest,
+            "owner_decision_required_before_write": owner_decision_required,
+            "owner_question_id": OWNER_DISPLACEMENT_QUESTION if owner_decision_required else None,
+            "mechanical_refusal_under_current_storage_rule": mechanical_refusal,
+            "projected_write_mode_if_refusal_is_resolved": projected_write_mode,
+            "preflight_not_network_or_evidence": True,
+        }
         rows.append(
             {
                 "run_id": run_id,
@@ -184,6 +293,7 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
                     "projection_not_evidence": True,
                 },
                 "green_strict_descendants_in_committed_receipt": exact_green_descendants,
+                "same_commit_storage_preflight": storage_preflight,
                 "permanent_cancellation_kind": {
                     "holds_now": permanent_reason is None,
                     "why_not_or_not_applicable": permanent_reason,
@@ -243,22 +353,73 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
         shape = row["ledger_projection"]["matrix_shape"]
         counts_by_matrix_shape[shape] = counts_by_matrix_shape.get(shape, 0) + 1
 
+    storage_counts: dict[str, int] = {}
+    owner_blocking_rows: list[dict[str, Any]] = []
+    latest_exact_evidence_rows: list[dict[str, Any]] = []
+    for row in rows:
+        preflight = row["same_commit_storage_preflight"]
+        state = preflight["state"]
+        storage_counts[state] = storage_counts.get(state, 0) + 1
+        compact = {
+            "run_id": row["run_id"],
+            "head_sha": row["head_sha"],
+            "conclusion": row["conclusion"],
+            "matrix_shape": row["ledger_projection"]["matrix_shape"],
+            "latest_listed_run": preflight["latest_listed_run"],
+            "canonical_observation_in_committed_receipt": preflight[
+                "canonical_observation_in_committed_receipt"
+            ],
+            "required_exact_evidence_to_complete_latest": preflight[
+                "required_exact_evidence_to_complete_latest"
+            ],
+            "mechanical_refusal_under_current_storage_rule": preflight[
+                "mechanical_refusal_under_current_storage_rule"
+            ],
+        }
+        if preflight["owner_decision_required_before_write"]:
+            owner_blocking_rows.append({**compact, "owner_question_id": OWNER_DISPLACEMENT_QUESTION})
+        if preflight["required_exact_evidence_to_complete_latest"] is not None:
+            latest_exact_evidence_rows.append(compact)
+
+    packet_decision = displacement_packet.get("decision")
+    if owner_blocking_rows and packet_decision is None:
+        storage_overall_state = "blocked_owner_displacement_decision_null"
+    elif owner_blocking_rows:
+        storage_overall_state = "blocked_owner_displacement_decision_present_but_storage_lawfulness_requires_review"
+    elif latest_exact_evidence_rows:
+        storage_overall_state = "blocked_latest_exact_evidence_must_be_in_same_conversion"
+    else:
+        storage_overall_state = "ordinary_storage_shape_for_every_temporary_row"
+    latest_completeness_state = (
+        "unsatisfied_in_committed_ledger_projection"
+        if latest_exact_evidence_rows
+        else "satisfied_in_committed_ledger_projection_only"
+    )
+    canonical_storage_state = (
+        storage_overall_state
+        if owner_blocking_rows
+        else "no_owner_displacement_blocking_row_in_committed_inputs"
+    )
+
     def input_ref(rel: str) -> str:
         return f"{rel}#sha256:{_sha256(root, rel)}"
 
     return {
-        "schema": "contabench.ci_recursive_conversion_readiness.v2",
+        "schema": "contabench.ci_recursive_conversion_readiness.v3",
         "what": (
             "Exact offline inventory and fail-closed readiness state of the committed temporary "
             "recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission "
-            "to fetch, or a conversion. Input references use the one-line path#sha256 form so the "
-            "CI receipt digest-holder reader can audit which recording inputs the artifact prints."
+            "to fetch, or a conversion. The same-commit storage preflight reads the "
+            "displacement packet but decides it never. Input references use the one-line "
+            "path#sha256 form so the CI receipt digest-holder reader can audit which recording "
+            "inputs the artifact prints."
         ),
         "input_files": {
             "ledger": input_ref(merged_runs.LEDGER),
             "receipt": input_ref(merged_runs.RECEIPT),
             "justifications": input_ref(merged_runs.JUSTIFICATIONS),
             "prose_claims": input_ref(merged_runs.PROSE_CLAIMS),
+            "run_displacement_operator_packet": input_ref(RUN_DISPLACEMENT_OPERATOR_PACKET),
         },
         "ledger_input_state": {
             "fetched_at": ledger["fetched_at"],
@@ -269,6 +430,49 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
             "counts_by_conclusion": dict(sorted(counts_by_conclusion.items())),
             "counts_by_matrix_shape": dict(sorted(counts_by_matrix_shape.items())),
             "rows": rows,
+        },
+        "conversion_storage_preflight": {
+            "state": storage_overall_state,
+            "n_temporary_rows": len(rows),
+            "counts_by_state": dict(sorted(storage_counts.items())),
+            "n_rows_ordinary_storage_shape": storage_counts.get(
+                "ordinary_storage_shape_under_current_rule", 0
+            ),
+            "n_owner_displacement_blocking_rows": len(owner_blocking_rows),
+            "owner_displacement_blocking_rows": owner_blocking_rows,
+            "n_rows_requiring_latest_exact_evidence_in_same_conversion": len(
+                latest_exact_evidence_rows
+            ),
+            "rows_requiring_latest_exact_evidence_in_same_conversion": latest_exact_evidence_rows,
+            "conversion_executed_by_this_reader": False,
+            "network_or_write_performed_by_this_reader": False,
+            "ordinary_storage_shape_is_not_permission_or_execution_readiness": True,
+            "operator_packet": {
+                "question_id": displacement_packet["question"]["id"],
+                "owner": displacement_packet["question"]["owner"],
+                "packet_file": RUN_DISPLACEMENT_OPERATOR_PACKET,
+                "packet_input": input_ref(RUN_DISPLACEMENT_OPERATOR_PACKET),
+                "decision": packet_decision,
+                "decision_is_null": packet_decision is None,
+                "recording_surface": displacement_packet["question"]["recording_surface"],
+                "exact_blocking_condition": (
+                    "the current conversion writer refuses to write the latest listed run of a "
+                    "commit when that commit already has a canonical observation; every row in "
+                    "owner_displacement_blocking_rows is exactly that case and carries its own "
+                    "run, commit, matrix, latest-run and canonical-observation facts"
+                ),
+                "lawful_next_step": (
+                    "the operator answers ci-run-displacement-policy on the recording surface the "
+                    "packet names; only after that dated decision and the code/test change it "
+                    "names may a conversion plan be rebuilt. The later success row this inventory "
+                    "marks as required must be exact ancestor-green evidence in the same "
+                    "conversion, and strict ancestry, the faithful local validate receipt, the "
+                    "exact hosted green run, HEAD equality, a clean worktree and "
+                    "network-before-write ordering remain preconditions. This artifact performs "
+                    "and authorizes none of that."
+                ),
+                "agent_must_not_choose_the_operator_answer": True,
+            },
         },
         "recording_boundary_rows": {
             "n_claimed_outside_ledger_rows": len(claimed_outside_ledger_rows),
@@ -337,10 +541,27 @@ def inventory(root: Path = ROOT) -> dict[str, Any]:
             },
             {
                 "id": "latest_run_completeness",
-                "state": "execution_time_preflight",
+                "state": latest_completeness_state,
                 "requirement": (
                     "for every red or cancelled commit, the latest listed run must be in the same "
                     "conversion or already exact canonical evidence"
+                ),
+                "machine_reading": (
+                    "rows_requiring_latest_exact_evidence_in_same_conversion in "
+                    "conversion_storage_preflight are the committed-input rows that do not meet this shape"
+                ),
+            },
+            {
+                "id": "same_commit_canonical_storage_policy",
+                "state": canonical_storage_state,
+                "requirement": (
+                    "a conversion batch may not write the latest listed run of a commit over, "
+                    "beside or instead of an existing canonical observation until the operator's "
+                    "displacement policy and the implementing code/test change lawfully say how"
+                ),
+                "machine_reading": (
+                    "owner_displacement_blocking_rows in conversion_storage_preflight are exact; "
+                    "the reader copies the packet decision and never answers it"
                 ),
             },
             {

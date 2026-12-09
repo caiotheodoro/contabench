@@ -79,8 +79,9 @@ RECEIPT_DIGEST_HOLDERS = (
 )
 # The displacement packet is an exact input-provenance follower of the recording evidence: a
 # recording moves both its receipt and ledger input digests. The recursive readiness inventory
-# may move only the exact input-reference lines of the four CI recording inputs and still be a
-# digest-only move; any inventory or readiness-content difference remains content. The paper
+# may move only the exact input-reference lines of the four CI recording inputs and the
+# displacement packet it reads for the undecided owner question and still be a digest-only move;
+# any inventory or readiness-content difference remains content. The paper
 # provenance table may move only the receipt line. Anything else in either file remains content.
 RECORDING_INPUT_DIGESTS_ALLOWED = {
     RUN_DISPLACEMENT_OPERATOR_PACKET: (LEDGER, RECEIPT),
@@ -89,6 +90,7 @@ RECORDING_INPUT_DIGESTS_ALLOWED = {
         RECEIPT,
         MERGED_RUN_JUSTIFICATIONS,
         PROSE_CLAIMS,
+        RUN_DISPLACEMENT_OPERATOR_PACKET,
     ),
     "paper/generated/tab-provenance.tex": (RECEIPT,),
 }

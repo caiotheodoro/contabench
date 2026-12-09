@@ -5,9 +5,10 @@ SHA-256 of every file a generated part is read from, the CI receipt among them, 
 records a run and leaves that table alone fails the gate that rebuilds it, and one that rebuilds
 it differs from the green commit outside the recording paths (D138). `head_status` now reads
 such a file in both trees. When the receipt's digest on the line that names the receipt is all
-that moved in the paper table, or the receipt and ledger input digests are all that moved in the
-run-displacement packet, each the digest of the input file the commit holds, the state is
-`recording_and_derived_since_green`. It is a state of its own, weaker than
+that moved in the paper table, the receipt and ledger input digests are all that moved in the
+run-displacement packet, or only the input digests of the ledger, receipt, justification rows,
+typed prose claims and displacement packet moved in the recursive readiness inventory, each the
+digest of the input file the commit holds, the state is `recording_and_derived_since_green`. It is a state of its own, weaker than
 `recording_only_since_green`, and the gate does not accept it unless told to.
 
 What is planted here: each way that file can differ without being that, the orders in which a
@@ -159,6 +160,28 @@ def _displacement_packet(
     )
 
 
+def _recursive_readiness(
+    receipt_text: str,
+    ledger_text: str,
+    justifications_text: str,
+    claims_text: str,
+    packet_text: str,
+) -> str:
+    """A small recursive-readiness input block in the shape the wave-20 artifact writes."""
+    return (
+        "{\n"
+        '  "schema": "contabench.ci_recursive_conversion_readiness.v3",\n'
+        '  "input_files": {\n'
+        f'    "ledger": "{ci.LEDGER}#sha256:{_full_digest(ledger_text)}",\n'
+        f'    "receipt": "{ci.RECEIPT}#sha256:{_full_digest(receipt_text)}",\n'
+        f'    "justifications": "{ci.MERGED_RUN_JUSTIFICATIONS}#sha256:{_full_digest(justifications_text)}",\n'
+        f'    "prose_claims": "{ci.PROSE_CLAIMS}#sha256:{_full_digest(claims_text)}",\n'
+        f'    "run_displacement_operator_packet": "{ci.RUN_DISPLACEMENT_OPERATOR_PACKET}#sha256:{_full_digest(packet_text)}"\n'
+        "  }\n"
+        "}\n"
+    )
+
+
 def test_the_displacement_packet_may_move_only_the_receipt_and_ledger_input_digests(
     repo: Path,
 ) -> None:
@@ -217,6 +240,55 @@ def test_the_displacement_packet_may_move_only_the_receipt_and_ledger_input_dige
     holder = status["since_the_observed_ancestor"]["receipt_digest_holders_changed"][0]
     assert holder["only_recording_input_digests_moved"] is False
     assert "neither the receipt nor the run ledger" in holder["why_not"]
+
+
+def test_the_recursive_inventory_may_move_only_the_recording_input_digests(repo: Path) -> None:
+    receipt_0 = ci.dump({"observations": []})
+    ledger_0 = '{"runs": []}\n'
+    justifications = '{"justifications": []}\n'
+    claims = '{"claims": []}\n'
+    packet_0 = _displacement_packet(receipt_0, ledger_0)
+    readiness_0 = _recursive_readiness(receipt_0, ledger_0, justifications, claims, packet_0)
+    c = _commit(
+        repo,
+        {
+            "src/a.py": "1\n",
+            ci.RECEIPT: receipt_0,
+            ci.LEDGER: ledger_0,
+            ci.MERGED_RUN_JUSTIFICATIONS: justifications,
+            ci.PROSE_CLAIMS: claims,
+            ci.RUN_DISPLACEMENT_OPERATOR_PACKET: packet_0,
+            ci.RECURSIVE_CONVERSION_READINESS: readiness_0,
+        },
+        "content",
+    )
+    receipt_1 = {"observations": [_obs(c, True, 1)]}
+    receipt_text = ci.dump(receipt_1)
+    ledger_1 = '{"runs": [{"id": 1}]}\n'
+    packet_1 = _displacement_packet(receipt_text, ledger_1)
+    readiness_1 = _recursive_readiness(receipt_text, ledger_1, justifications, claims, packet_1)
+    files = {
+        ci.RECEIPT: receipt_text,
+        ci.LEDGER: ledger_1,
+        f"{ci.EVIDENCE}/{c}/run.json": "{}\n",
+        ci.RUN_DISPLACEMENT_OPERATOR_PACKET: packet_1,
+        ci.RECURSIVE_CONVERSION_READINESS: readiness_1,
+    }
+    r = _commit(repo, files, "record; recursive input hashes follow")
+    assert ci.receipt_digest_only(repo, c, r, ci.RECURSIVE_CONVERSION_READINESS) == {
+        "path": ci.RECURSIVE_CONVERSION_READINESS,
+        "only_recording_input_digests_moved": True,
+        "why_not": None,
+    }
+
+    bad = _commit(
+        repo,
+        {ci.RECURSIVE_CONVERSION_READINESS: readiness_1.replace("v3", "v4")},
+        "change readiness content",
+    )
+    holder = ci.receipt_digest_only(repo, c, bad, ci.RECURSIVE_CONVERSION_READINESS)
+    assert holder["only_recording_input_digests_moved"] is False
+    assert "names neither the receipt nor the run ledger" in holder["why_not"]
 
 
 def test_the_state_is_not_accepted_unless_the_gate_is_told_to() -> None:
@@ -495,17 +567,18 @@ def test_the_listed_files_are_the_only_ones_that_print_the_receipts_digest() -> 
     assert found == set(ci.RECEIPT_DIGEST_HOLDERS), sorted(found)
     row = _receipt_row()
     assert row.count(digest[: ci.DIGEST_LENGTH]) == 1
-    # No file prints a digest of the table or of a listed holder. The displacement packet and
-    # the recursive readiness inventory are the deliberate followers at one remove: each prints
-    # the ledger digest as an input hash, and the scan above holds each as a receipt-digest
-    # holder. Nothing else does.
+    # No file prints a digest of the table or of a listed holder except the deliberate
+    # follower chain: the displacement packet and recursive readiness inventory print the
+    # ledger digest as an input hash, and the readiness inventory prints the displacement
+    # packet digest because the undecided owner packet is one of its inputs. Nothing else does.
     for rel in (ci.OBSERVATIONS_DOC, ci.LEDGER, *ci.RECEIPT_DIGEST_HOLDERS):
         other = ci.sha256_bytes((ROOT / rel).read_bytes())[: ci.DIGEST_LENGTH]
-        expected = (
-            {ci.RUN_DISPLACEMENT_OPERATOR_PACKET, ci.RECURSIVE_CONVERSION_READINESS}
-            if rel == ci.LEDGER
-            else set()
-        )
+        if rel == ci.LEDGER:
+            expected = {ci.RUN_DISPLACEMENT_OPERATOR_PACKET, ci.RECURSIVE_CONVERSION_READINESS}
+        elif rel == ci.RUN_DISPLACEMENT_OPERATOR_PACKET:
+            expected = {ci.RECURSIVE_CONVERSION_READINESS}
+        else:
+            expected = set()
         assert _files_printing(other) == expected, rel
 
 
