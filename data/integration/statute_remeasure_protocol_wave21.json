@@ -1,0 +1,666 @@
+{
+  "schema": "contabench.statute_remeasure_protocol.v1",
+  "what": "the protocol under which the statute-mutant report is measured again after the wave-20 control list failed to reproduce: journal retention, control baseline reproduction, interpreter pinning, disk and timeouts, acceptance, the adoption boundary and the classification of every way an attempt can end",
+  "what_it_is_not": [
+    "a measurement: no mutant was planted and no pytest process was started to write it",
+    "authorization to run: the heavyweight-authorization variable is set outside it, by an explicitly authorized lane",
+    "an owner decision: issue-21-mutant-report-policy stays open and no adoption class is chosen",
+    "a reading of the two wave-20 kills: the pin is not edited, relaxed or explained away",
+    "validation of any commit"
+  ],
+  "written_by": "scripts/statute_remeasure_protocol.py --write; reads the committed reports and git history",
+  "state": "prepared_not_executed",
+  "must_not_run_while": "the base is red: the runner's own precondition refuses a commit without a green exact validation receipt, and this protocol adds no way around it",
+  "designed_against": {
+    "report": {
+      "path": "data/manifests/statute_mutants_report.json",
+      "sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
+      "is_the_last_report_history_carries": true,
+      "run_on": {
+        "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "tracked_files_changed": []
+      },
+      "python": "3.12.16",
+      "pytest_processes_at_a_time": 1,
+      "pytest_timeout_seconds_per_pytest_process": 14400,
+      "measurement_journal_run_id": "run-20261209T012424Z-2377113",
+      "journal_is_in_the_tree": false,
+      "n_mutants": 51,
+      "n_killed_by_behaviour_test": 51,
+      "n_survived": 0,
+      "n_control_failures": 472
+    },
+    "previous_report": {
+      "run_on": {
+        "commit": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "tracked_files_changed": []
+      },
+      "python": "3.12.16",
+      "n_control_failures": 25,
+      "control_failures_also_on_the_present_list": 25,
+      "control_failures_absent_from_the_present_list": []
+    },
+    "control_failures_new_in_the_present_report": 447,
+    "committed_history_summary": {
+      "transitions": 9,
+      "read": 9,
+      "refuted": [],
+      "tests_said_to_stand_and_on_a_later_control_list": 2,
+      "tests_said_to_stand_and_not_listed_by_the_later_run": 0
+    },
+    "pin": "tests/test_statute_mutants_report.py::test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_refuted"
+  },
+  "external_observation_not_in_the_tree": {
+    "source": "contabench wave-20 independent verifier report (session attachment, not in the tree)",
+    "what": "a control-only rerun on the files of the report's run commit, serial, Python 3.12.16, through the script's own _prepare and pytest command",
+    "control_failures_observed": 38,
+    "report_control_failures_that_did_not_occur": 434,
+    "standing": "one run on one machine, uncommitted: evidence against the report's control list, not a replacement measurement and not an acceptance threshold of this protocol"
+  },
+  "instrument": {
+    "runner": "scripts/statute_mutants.py",
+    "heavy_authorization_variable": "CONTABENCH_STATUTE_MUTANTS_HEAVY_COMMIT",
+    "journal_mirror_variable": "CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR",
+    "has_require_validation_receipt": true,
+    "has_require_heavy_authorization": true,
+    "has_require_journal": true,
+    "content_key_includes_the_python_version": true,
+    "pytest_child_environment_is_fixed_to": [
+      "HOME",
+      "PATH",
+      "PYTHONPATH"
+    ],
+    "pytest_output_is_kept_by_the_runner": false,
+    "default_pytest_timeout_seconds": 3600,
+    "n_mutants": 51,
+    "mutated_files": [
+      "src/contabench/rules/transition.py",
+      "src/contabench/rules/tables.py",
+      "src/contabench/rules/iss.py",
+      "src/contabench/rules/simples.py",
+      "src/contabench/rules/fiscal_coding.py",
+      "src/contabench/schema.py"
+    ],
+    "tests_never_run": [
+      "tests/test_statute_mutants.py::test_every_mutant_anchor_occurs_exactly_once",
+      "tests/test_determinism_and_leakage.py::test_guard_gb_zero_overlap_and_minhash_below_half",
+      "tests/test_statute_mutants_report.py",
+      "tests/test_regeneration_only_mutants.py::test_recheck_names_a_test_of_this_file_for_every_regeneration_only_mutant"
+    ]
+  },
+  "parameters_chosen_by_this_protocol": {
+    "pytest_timeout_seconds_per_pytest_process": 14400,
+    "pytest_processes_at_a_time": 1,
+    "python_series": "3.12",
+    "min_free_gib_on_each_filesystem": 30,
+    "watchdog_interval_seconds": 30,
+    "watchdog_gap_seconds_read_as_a_pause": 120,
+    "max_one_minute_load_before_start": 1.0,
+    "control_probes_before_the_run_at_least": 1,
+    "control_probes_after_the_run_at_least": 1
+  },
+  "pin_exits_read_from_history": {
+    "as_committed": {
+      "order_of_runs": [
+        "6673e48702924eb8fa06bb9c8a64d730025358b5",
+        "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+        "a800945c47dfe2f9e906861e32adc82e4f214d86",
+        "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+        "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+        "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
+        "2320a6dffd7be64e7a3c562e557034a5428a214c",
+        "09504a5c420927b59f2000d2eb93161a2885635e",
+        "1257559e6af5d17e06a54602ce47bcb8892dacba"
+      ],
+      "transitions": 9,
+      "transitions_read": 9,
+      "refuted": [],
+      "tests_said_to_stand_and_on_a_later_control_list": 2,
+      "tests_said_to_stand_and_not_listed_by_the_later_run": 0,
+      "pin_holds": false,
+      "transitions_with_a_hit": [
+        {
+          "report_of": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "read_against_the_run_of": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+          "on_the_later_control_list": [
+            "M09: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts",
+            "M17: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts"
+          ],
+          "not_listed": [],
+          "refuted": []
+        }
+      ]
+    },
+    "withdraw_to_the_previous_report": {
+      "what": "the report of the previous run is committed again in place of the present one",
+      "stand_in": false,
+      "order_of_runs": [
+        "6673e48702924eb8fa06bb9c8a64d730025358b5",
+        "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+        "a800945c47dfe2f9e906861e32adc82e4f214d86",
+        "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+        "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+        "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
+        "2320a6dffd7be64e7a3c562e557034a5428a214c",
+        "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "09504a5c420927b59f2000d2eb93161a2885635e"
+      ],
+      "transitions": 9,
+      "transitions_read": 9,
+      "refuted": [],
+      "tests_said_to_stand_and_on_a_later_control_list": 2,
+      "tests_said_to_stand_and_not_listed_by_the_later_run": 0,
+      "pin_holds": false,
+      "transitions_with_a_hit": [
+        {
+          "report_of": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+          "read_against_the_run_of": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+          "on_the_later_control_list": [
+            "M09: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts",
+            "M17: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts"
+          ],
+          "not_listed": [],
+          "refuted": []
+        }
+      ]
+    },
+    "measure_a_later_tree_and_commit_its_report": {
+      "what": "a report of a later commit is committed after the present one",
+      "stand_in": true,
+      "order_of_runs": [
+        "6673e48702924eb8fa06bb9c8a64d730025358b5",
+        "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+        "a800945c47dfe2f9e906861e32adc82e4f214d86",
+        "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+        "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+        "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
+        "2320a6dffd7be64e7a3c562e557034a5428a214c",
+        "09504a5c420927b59f2000d2eb93161a2885635e",
+        "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "098958e44e92b9128049f1f3eeef8af6a71f61c4"
+      ],
+      "transitions": 10,
+      "transitions_read": 10,
+      "refuted": [],
+      "tests_said_to_stand_and_on_a_later_control_list": 2,
+      "tests_said_to_stand_and_not_listed_by_the_later_run": 0,
+      "pin_holds": false,
+      "transitions_with_a_hit": [
+        {
+          "report_of": "09504a5c420927b59f2000d2eb93161a2885635e",
+          "read_against_the_run_of": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+          "on_the_later_control_list": [
+            "M09: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts",
+            "M17: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts"
+          ],
+          "not_listed": [],
+          "refuted": []
+        }
+      ]
+    },
+    "withdraw_then_measure_a_later_tree": {
+      "what": "both of the above, in that order",
+      "stand_in": true,
+      "order_of_runs": [
+        "6673e48702924eb8fa06bb9c8a64d730025358b5",
+        "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+        "a800945c47dfe2f9e906861e32adc82e4f214d86",
+        "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+        "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+        "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+        "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
+        "2320a6dffd7be64e7a3c562e557034a5428a214c",
+        "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "09504a5c420927b59f2000d2eb93161a2885635e",
+        "098958e44e92b9128049f1f3eeef8af6a71f61c4"
+      ],
+      "transitions": 10,
+      "transitions_read": 10,
+      "refuted": [],
+      "tests_said_to_stand_and_on_a_later_control_list": 2,
+      "tests_said_to_stand_and_not_listed_by_the_later_run": 0,
+      "pin_holds": false,
+      "transitions_with_a_hit": [
+        {
+          "report_of": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+          "read_against_the_run_of": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+          "on_the_later_control_list": [
+            "M09: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts",
+            "M17: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts"
+          ],
+          "not_listed": [],
+          "refuted": []
+        }
+      ]
+    },
+    "measure_the_report_commit_again_and_commit_that_report": {
+      "what": "a new report of the present report's own run commit replaces it; the builder keeps one report for each run commit, the last committed",
+      "stand_in": null,
+      "pin_holds": null,
+      "depends_on": "the measurement: the pin holds when every test the previous report credits to a mutant fails again on that mutant, or is absent from the new control list and the row stopped at an earlier stage",
+      "transition_that_would_be_read_again": {
+        "report_of": "09504a5c420927b59f2000d2eb93161a2885635e",
+        "read_against_the_run_of": "1257559e6af5d17e06a54602ce47bcb8892dacba"
+      }
+    }
+  },
+  "what_the_exits_show": {
+    "withdrawal_alone_clears_the_pin": false,
+    "a_later_tree_measurement_alone_clears_the_pin": false,
+    "withdrawal_then_a_later_tree_measurement_clears_the_pin": false,
+    "why": "the builder reads git history and keeps the last committed report of every run commit. The present report stays in history under its run commit whatever is committed after it, so the transition that carries the hits is read again on every later tree. Only a later committed report of that same run commit replaces it",
+    "deadlock": "the head cannot be measured while it is red (the runner requires a green exact validation receipt), and measuring the head would not clear the pin that makes it red. The current-tree measurement therefore cannot be the first step",
+    "stand_in_caveat": "rows marked stand_in show how reports are ordered and paired, not what a measurement would find"
+  },
+  "phases": [
+    {
+      "id": "P0-hold",
+      "who": "everyone",
+      "does": "nothing is measured. The red pin, the report and the history stay as committed",
+      "leaves_when": "integration or the owner names the lane authorized to run P1 and the machine it runs on"
+    },
+    {
+      "id": "P1-baseline-reproduction",
+      "who": "one explicitly authorized heavy lane on a quiet machine",
+      "target": {
+        "commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "why": "the run commit of the report whose control list did not reproduce; the only target whose report can replace it in history"
+      },
+      "does": "one attempt under the attempt procedure below, on a clean clone of the target",
+      "precondition": "a green exact validation receipt of the target commit in the clone's receipt store, made or adopted through the receipt tooling; the runner checks it",
+      "asks": "does the committed control list reproduce on a quiet machine with everything retained",
+      "outcomes": {
+        "valid_and_control_equals_the_committed_list": "the committed report is reproduced; the disturbance hypothesis is refuted; the pin stays red on evidence and goes to the owner with both bundles",
+        "valid_and_control_differs_from_the_committed_list": "the committed report is not reproduced by a retained, stable measurement; the new report is the candidate that replaces it",
+        "any_other_class": "no conclusion; the committed report stays unreproduced and unreplaced"
+      }
+    },
+    {
+      "id": "P2-adopt-baseline",
+      "who": "integration",
+      "does": "pin-preview with the P1 report, then the adoption boundary below",
+      "outcomes": {
+        "preview_pin_holds": "commit the report and the bundle record; rebuild followers through owning builders",
+        "preview_pin_does_not_hold": "do not edit the pin. Commit nothing as a fix; the result is a second, retained measurement that says the same thing, and it goes to the owner"
+      }
+    },
+    {
+      "id": "P3-green-base",
+      "who": "integration",
+      "does": "`make validate-receipt` of the head that carries the adopted baseline",
+      "leaves_when": "the receipt is green. A red or interrupted receipt stops the protocol here; P4 is refused by the runner"
+    },
+    {
+      "id": "P4-current-tree-measurement",
+      "who": "one explicitly authorized heavy lane on a quiet machine",
+      "target": {
+        "commit": null,
+        "why": "the green integration head of P3, named by integration; deliberately not written here"
+      },
+      "does": "one attempt under the same attempt procedure"
+    },
+    {
+      "id": "P5-adopt-current-tree",
+      "who": "integration",
+      "does": "pin-preview, the adoption boundary, then the post-run blocks of docs/STATUTE_MUTANT_RERUN_READINESS.md (freshness, adoption, checks)",
+      "leaves_open": "owner acceptance (issue-21-mutant-report-policy)"
+    }
+  ],
+  "attempt_procedure": {
+    "order": [
+      "open-bundle",
+      "machine-preflight",
+      "watchdog-start",
+      "control-probe-before",
+      "measure-fresh",
+      "control-probe-after",
+      "watchdog-stop",
+      "close-bundle"
+    ],
+    "on_interruption": "reopen-bundle, machine-preflight, then measure-resume in the same bundle; the attempt is then read as a whole by verify-bundle and a pause seen by the watchdog still makes it disturbed",
+    "blocks": [
+      {
+        "id": "open-bundle",
+        "heavy": false,
+        "when": "once for each attempt, in a clean clone of the target commit; STATUTE_REMEASURE_TOOL is a checkout that has this script",
+        "bash": "set -euo pipefail\ntest -f \"$STATUTE_REMEASURE_TOOL/scripts/statute_remeasure_protocol.py\"\nexport STATUTE_REMEASURE_TARGET=\"$(git rev-parse --show-toplevel)\"\nexport STATUTE_REMEASURE_COMMIT=\"$(git rev-parse HEAD)\"\nexport STATUTE_REMEASURE_BUNDLE=\"$HOME/contabench-durable/statute-remeasure/$STATUTE_REMEASURE_COMMIT/attempt-$(date -u +%Y%m%dT%H%M%SZ)\"\nmkdir -p \"$STATUTE_REMEASURE_BUNDLE\"/{run,tmp,journals,probes}\nexport TMPDIR=\"$STATUTE_REMEASURE_BUNDLE/tmp\"\nexport CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR=\"$STATUTE_REMEASURE_BUNDLE/journals\"\nprintf 'target_commit=%s\\nbundle=%s\\ntool_commit=%s\\n' \"$STATUTE_REMEASURE_COMMIT\" \"$STATUTE_REMEASURE_BUNDLE\" \"$(git -C \"$STATUTE_REMEASURE_TOOL\" rev-parse HEAD)\" | tee \"$STATUTE_REMEASURE_BUNDLE/context.txt\"\ntest -z \"$(git status --porcelain --untracked-files=no)\"\nUV_PYTHON=3.12 uv sync --locked --extra dev 2>&1 | tee \"$STATUTE_REMEASURE_BUNDLE/run/uv-sync.console.log\""
+      },
+      {
+        "id": "reopen-bundle",
+        "heavy": false,
+        "when": "in a new shell that continues an attempt; the same bundle, never a new one",
+        "bash": "set -euo pipefail\ntest -d \"$STATUTE_REMEASURE_BUNDLE/journals\"\nexport STATUTE_REMEASURE_TARGET=\"$(git rev-parse --show-toplevel)\"\nexport STATUTE_REMEASURE_COMMIT=\"$(git rev-parse HEAD)\"\ngrep -qx \"target_commit=$STATUTE_REMEASURE_COMMIT\" \"$STATUTE_REMEASURE_BUNDLE/context.txt\"\nexport TMPDIR=\"$STATUTE_REMEASURE_BUNDLE/tmp\"\nexport CONTABENCH_STATUTE_MUTANT_JOURNAL_MIRROR_DIR=\"$STATUTE_REMEASURE_BUNDLE/journals\""
+      },
+      {
+        "id": "machine-preflight",
+        "heavy": false,
+        "when": "after open-bundle, with the heavyweight-authorization variable already set by the authorized lane outside these blocks",
+        "bash": "set -euo pipefail\npython3 \"$STATUTE_REMEASURE_TOOL/scripts/statute_remeasure_protocol.py\" machine-preflight --target \"$STATUTE_REMEASURE_TARGET\" --bundle \"$STATUTE_REMEASURE_BUNDLE\""
+      },
+      {
+        "id": "watchdog-start",
+        "heavy": false,
+        "when": "before the first probe; it runs until watchdog-stop and never kills anything",
+        "bash": "set -euo pipefail\nnohup python3 \"$STATUTE_REMEASURE_TOOL/scripts/statute_remeasure_protocol.py\" watchdog --bundle \"$STATUTE_REMEASURE_BUNDLE\" >>\"$STATUTE_REMEASURE_BUNDLE/run/watchdog.console.log\" 2>&1 &\nprintf '%s\\n' \"$!\" | tee \"$STATUTE_REMEASURE_BUNDLE/run/watchdog.pid\""
+      },
+      {
+        "id": "control-probe-before",
+        "heavy": true,
+        "when": "before the measurement; one whole-suite pytest process",
+        "bash": "set -euo pipefail\npython3 \"$STATUTE_REMEASURE_TOOL/scripts/statute_remeasure_protocol.py\" control-probe --target \"$STATUTE_REMEASURE_TARGET\" --bundle \"$STATUTE_REMEASURE_BUNDLE\" --label \"pre-$(date -u +%Y%m%dT%H%M%SZ)\""
+      },
+      {
+        "id": "measure-fresh",
+        "heavy": true,
+        "when": "the first runner process of an attempt",
+        "bash": "# Not under `set -e`: the exit code is evidence and is written before the shell stops.\ncd \"$STATUTE_REMEASURE_TARGET\"\nattempt=\"$STATUTE_REMEASURE_BUNDLE/run/$(date -u +%Y%m%dT%H%M%SZ)-fresh\"\nset +e\nenv PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --fresh --jobs 1 --pytest-timeout-seconds 14400 --require-validation-receipt --require-heavy-authorization 2>&1 | tee \"$attempt.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$attempt.exit-code\"\nset -e\n# Zero means a report was written, not that every mutant was killed.\ntest \"$rc\" -eq 0"
+      },
+      {
+        "id": "measure-resume",
+        "heavy": true,
+        "when": "only to continue an interrupted attempt of the same content key, after reopen-bundle; an alternative to measure-fresh, never a second half",
+        "bash": "# Not under `set -e`: the exit code is evidence and is written before the shell stops.\ncd \"$STATUTE_REMEASURE_TARGET\"\nattempt=\"$STATUTE_REMEASURE_BUNDLE/run/$(date -u +%Y%m%dT%H%M%SZ)-resume\"\nset +e\nenv PYTHONPATH=src .venv/bin/python scripts/statute_mutants.py --jobs 1 --pytest-timeout-seconds 14400 --require-validation-receipt --require-heavy-authorization --require-journal 2>&1 | tee \"$attempt.console.log\"\nrc=\"${PIPESTATUS[0]}\"\nprintf '%s\\n' \"$rc\" | tee \"$attempt.exit-code\"\nset -e\n# Zero means a report was written, not that every mutant was killed.\ntest \"$rc\" -eq 0"
+      },
+      {
+        "id": "control-probe-after",
+        "heavy": true,
+        "when": "after the runner exited zero and before any follower is rebuilt",
+        "bash": "set -euo pipefail\ntest -z \"$(git -C \"$STATUTE_REMEASURE_TARGET\" status --porcelain --untracked-files=no -- . ':!data/manifests/statute_mutants_report.json' ':!data/manifests/statute_mutants_freshness.json' ':!data/manifests/statute_mutants_report_origin.json')\"\npython3 \"$STATUTE_REMEASURE_TOOL/scripts/statute_remeasure_protocol.py\" control-probe --target \"$STATUTE_REMEASURE_TARGET\" --bundle \"$STATUTE_REMEASURE_BUNDLE\" --label \"post-$(date -u +%Y%m%dT%H%M%SZ)\" --after-run"
+      },
+      {
+        "id": "watchdog-stop",
+        "heavy": false,
+        "when": "after the last probe",
+        "bash": "set -euo pipefail\ntouch \"$STATUTE_REMEASURE_BUNDLE/watchdog.stop\"\nwhile kill -0 \"$(cat \"$STATUTE_REMEASURE_BUNDLE/run/watchdog.pid\")\" 2>/dev/null; do sleep 1; done"
+      },
+      {
+        "id": "close-bundle",
+        "heavy": false,
+        "when": "after watchdog-stop, whatever the outcome; an attempt that failed is closed and kept like one that did not",
+        "bash": "set -euo pipefail\ncd \"$STATUTE_REMEASURE_TARGET\"\nfor f in data/manifests/statute_mutants_report.json data/manifests/statute_mutants_freshness.json; do install -D \"$f\" \"$STATUTE_REMEASURE_BUNDLE/tree-artifacts/$f\"; done\nset +e\npython3 \"$STATUTE_REMEASURE_TOOL/scripts/statute_remeasure_protocol.py\" verify-bundle --target \"$STATUTE_REMEASURE_TARGET\" --bundle \"$STATUTE_REMEASURE_BUNDLE\"\nprintf '%s\\n' \"$?\" | tee \"$STATUTE_REMEASURE_BUNDLE/run/verify-bundle.exit-code\"\nset -e\n(cd \"$STATUTE_REMEASURE_BUNDLE\" && find . -type f ! -name SHA256SUMS ! -path \"./tmp/statute-mutant-*\" -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS)\ntar -C \"$(dirname \"$STATUTE_REMEASURE_BUNDLE\")\" --exclude=\"tmp/statute-mutant-*\" -czf \"$STATUTE_REMEASURE_BUNDLE.tar.gz\" \"$(basename \"$STATUTE_REMEASURE_BUNDLE\")\"\nsha256sum \"$STATUTE_REMEASURE_BUNDLE.tar.gz\" | tee \"$STATUTE_REMEASURE_BUNDLE.tar.gz.sha256\""
+      },
+      {
+        "id": "pin-preview",
+        "heavy": false,
+        "when": "in the integration checkout, before the report of a valid attempt is committed there",
+        "bash": "set -euo pipefail\npython3 scripts/statute_remeasure_protocol.py pin-preview --candidate \"$STATUTE_REMEASURE_BUNDLE/tree-artifacts/data/manifests/statute_mutants_report.json\" | tee \"$STATUTE_REMEASURE_BUNDLE/run/pin-preview.json\""
+      }
+    ],
+    "bundle_layout": [
+      {
+        "path": "context.txt",
+        "written_by": "block open-bundle",
+        "holds": "target commit, bundle path, tool commit"
+      },
+      {
+        "path": "preflight.json",
+        "written_by": "machine-preflight",
+        "holds": "interpreter, lock hash, disk, load, foreign pytest processes, temp directories, runner preconditions"
+      },
+      {
+        "path": "watchdog.jsonl",
+        "written_by": "watchdog",
+        "holds": "one sample each interval: wall and monotonic clocks, load, free disk, pytest processes and their working directories"
+      },
+      {
+        "path": "probes/<label>/probe.json, stdout.txt, stderr.txt",
+        "written_by": "control-probe",
+        "holds": "one control-only run with the complete pytest output the runner discards"
+      },
+      {
+        "path": "journals/<key16>/<run_id>.jsonl, latest.json",
+        "written_by": "the runner, through its mirror variable",
+        "holds": "every journal byte: lifecycle entries, the control row and every mutant row"
+      },
+      {
+        "path": "tmp/",
+        "written_by": "the runner, through TMPDIR",
+        "holds": "the primary journal, journals moved aside by --fresh, and the tree copies while a pytest process runs"
+      },
+      {
+        "path": "run/<stamp>-<fresh|resume>.console.log, .exit-code",
+        "written_by": "blocks measure-fresh and measure-resume",
+        "holds": "console output and exit code of each runner process"
+      },
+      {
+        "path": "tree-artifacts/",
+        "written_by": "block close-bundle",
+        "holds": "the report and its followers as the run and the builders wrote them"
+      },
+      {
+        "path": "verdict.json",
+        "written_by": "verify-bundle",
+        "holds": "the class of the attempt and every problem found"
+      },
+      {
+        "path": "SHA256SUMS",
+        "written_by": "block close-bundle",
+        "holds": "a hash of every file above"
+      }
+    ]
+  },
+  "journal_retention": [
+    "the mirror variable points into the bundle, so every journal byte is in the bundle the moment it is written",
+    "TMPDIR points into the bundle, so the primary journal and any journal moved aside by --fresh are not in a shared /tmp",
+    "no file of a bundle is deleted, edited or overwritten; a second attempt is a second bundle",
+    "the bundle of every attempt is closed, hashed and archived whatever its class",
+    "the report names its journal by run id; verify-bundle refuses a report whose control list or rows are not the journal's",
+    "what is committed with an adopted report: the journal file, verdict.json, preflight.json, the probe records, SHA256SUMS and the archive's hash, under data/integration/statute_remeasure/<run commit>/<attempt>/; the archive itself is attached to the integration report when its size does not suit the tree",
+    "a report whose journal cannot be produced is not adopted. The wave-20 report is in that state"
+  ],
+  "control_baseline_reproduction": {
+    "why": "the runner makes one control run and discards pytest's output, so an inflated control list can neither be seen nor explained afterwards",
+    "probe": "control-probe calls the target runner's own _prepare and _pytest with no mutant, so the tree copy, command, deselections, environment and timeout are the runner's; it only keeps what the runner throws away",
+    "retained_for_each_probe": [
+      "the failing node ids as the runner parses them",
+      "complete stdout and stderr",
+      "exit code, command line and child environment",
+      "start, end and interpreter"
+    ],
+    "rule": "the control list in the journal equals, as a set, the list of every completed probe before and after the run",
+    "no_tolerance": "one differing test makes the attempt invalid_control_unstable; the test is named, not averaged away",
+    "reference_comparisons_recorded_not_required": [
+      "against the committed report's control list",
+      "against the previous report's control list"
+    ],
+    "expected_and_not_asserted": "tests that need the git checkout the copy lacks, and byte gates of the mutated files, fail in any control; the count is whatever the stable probes give"
+  },
+  "interpreter_pinning": {
+    "rule": "one interpreter for the probes, the run and any resume: the runner's content key includes the full Python version, so a patch-level change is a different content key and a resume with --require-journal refuses",
+    "pin": "`UV_PYTHON=3.12 uv sync --locked --extra dev` in the target clone; `.venv/bin/python` runs the runner",
+    "recorded_by_machine_preflight": [
+      "python -VV and the resolved interpreter path with its sha256",
+      "uv version",
+      "uv.lock sha256",
+      "sha256 of the installed distribution list",
+      "/usr/bin/git version (the child PATH is /usr/bin:/bin)",
+      "kernel and OS release"
+    ],
+    "reference": {
+      "python_of_the_committed_report": "3.12.16",
+      "python_of_the_previous_report": "3.12.16"
+    },
+    "p1_rule": "P1 uses the patch version the committed report records when uv can provide it; another patch version is recorded as a deviation that limits what a difference from the committed list can be attributed to, and does not void the measurement of that interpreter",
+    "not_claimed": "nothing about other interpreters; the hosted jobs' interpreters are not measured by this protocol"
+  },
+  "disk_and_timeouts": {
+    "free_space_floor_gib": 30,
+    "filesystems": [
+      "the bundle",
+      "/tmp (pytest's own base directory: the runner fixes the child environment and does not pass TMPDIR on)"
+    ],
+    "checked": "by machine-preflight before the start and by every watchdog sample; a sample below the floor while a phase runs makes the attempt disturbed",
+    "per_pytest_timeout_seconds": 14400,
+    "timeout_reading": "interruption evidence, never a verdict and never a failed test",
+    "no_overall_deadline": "the watchdog observes and never kills; an operator who stops the runner has made an interruption, recorded as one",
+    "workers": 1
+  },
+  "quiet_machine": {
+    "why": "the wave-20 measurement finished after a shared-worker pause, and the failures that did not reproduce cluster in tests that read the copied tree, git or generated files. The cause is unproven; the protocol removes the candidates instead of choosing one",
+    "candidates_not_proven": [
+      "another worker's pytest sessions sharing /tmp/pytest-of-<user> with the measurement",
+      "a cleanup of /tmp while a phase ran",
+      "a machine pause or snapshot while a phase ran",
+      "disk exhaustion"
+    ],
+    "required": [
+      "a machine no other worker, workflow agent or validation run uses for the whole attempt",
+      "no cleanup job or manual cleanup of /tmp or of the bundle",
+      "no pytest process other than the attempt's own, at preflight and in every watchdog sample",
+      "one-minute load at most 1.0 at preflight",
+      "no suspend, snapshot or sleep: on a session machine the operator keeps the session awake or uses a machine that does not sleep"
+    ],
+    "detected_by": "watchdog samples every 30 s; two consecutive samples more than 120 s apart by wall clock, while a phase ran, are read as a pause"
+  },
+  "acceptance_criteria": [
+    {
+      "id": "A01",
+      "holds_when": "the target clone is at the named commit with no tracked file changed, before and after",
+      "checked_by": "runner, verify-bundle"
+    },
+    {
+      "id": "A02",
+      "holds_when": "a green exact validation receipt and heavyweight authorization of that commit existed before the first pytest process",
+      "checked_by": "runner, control-probe, machine-preflight"
+    },
+    {
+      "id": "A03",
+      "holds_when": "the runner exited zero and the journal state is completed",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A04",
+      "holds_when": "the report names the target commit, the journal's run id, one worker and the protocol's timeout",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A05",
+      "holds_when": "the report's control list and rows are the journal's, and the rows are the script's mutants once each in script order",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A06",
+      "holds_when": "at least one completed control probe before the run and one after it are in the bundle",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A07",
+      "holds_when": "every completed probe gives the journal's control list as a set",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A08",
+      "holds_when": "the probes, the preflight and the report name one Python version",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A09",
+      "holds_when": "watchdog samples cover every phase from the first probe to the last with no gap read as a pause",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A10",
+      "holds_when": "no sample shows a foreign pytest process or free space below the floor",
+      "checked_by": "verify-bundle"
+    },
+    {
+      "id": "A11",
+      "holds_when": "the bundle is closed: verdict.json, SHA256SUMS and the archive hash exist",
+      "checked_by": "block close-bundle"
+    },
+    {
+      "id": "A12",
+      "holds_when": "no probe or runner process of the attempt timed out or was interrupted without that being in the journal or probe record",
+      "checked_by": "verify-bundle"
+    }
+  ],
+  "acceptance_is_not": [
+    "a number of killed mutants: a survivor is a valid outcome",
+    "a size of the control list: the list is whatever the stable probes give",
+    "agreement with the committed report, the previous report or the verifier's rerun",
+    "the pin holding: that is read after adoption and is not a property of the measurement",
+    "owner acceptance (issue-21-mutant-report-policy)"
+  ],
+  "adoption_boundary": {
+    "a_measuring_lane_may": [
+      "run one attempt when explicitly authorized, close and archive its bundle",
+      "push a branch that holds the report and the bundle record as produced",
+      "report the class and every problem verify-bundle found"
+    ],
+    "a_measuring_lane_may_not": [
+      "call its report current-tree evidence of any commit but the one it ran on",
+      "edit the pin, the history, a row, a control list or a hash",
+      "rebuild integration followers or claim validation"
+    ],
+    "integration_adopts_only_when": [
+      "verify-bundle of the committed bundle record gives valid_measurement",
+      "pin-preview output is kept in the bundle and read before the commit",
+      "the report is committed byte for byte, with the origin file the adoption script describes when the run commit is not the adopting commit",
+      "freshness, adoption, history and the readiness package are rebuilt by their builders, not typed",
+      "the adopting head then gets its own `make validate-receipt`; the measurement does not validate it"
+    ],
+    "what_adoption_may_say": "a full control-plus-every-mutant measurement of the named commit, with its class, survivors and control failures; nothing about a later tree beyond what the adoption class of that tree says",
+    "the_wave_20_report": "stays in history as committed. It is not deleted from history, not relabelled and not read around; it is superseded only by a retained valid measurement of the same run commit, or left standing with the pin red"
+  },
+  "failure_classification": [
+    {
+      "class": "refused_before_start",
+      "when": "the runner or a probe refused on a precondition before any measurement pytest process",
+      "reading": "not a measurement outcome and not incomplete evidence of one: nothing was measured",
+      "then": "fix the precondition lawfully; never set the authorization variable or fabricate a receipt to pass it"
+    },
+    {
+      "class": "incomplete_interrupted",
+      "when": "a pytest timeout, a killed or dead runner, a machine stop, or no completed journal state",
+      "reading": "incomplete evidence: no verdict for any row that has no journal row, and no report",
+      "then": "keep the bundle; resume only the same content key with --require-journal, or start a new attempt with --fresh; never delete the journal"
+    },
+    {
+      "class": "invalid_tree_moved",
+      "when": "the runner found a tracked file changed between start and end and wrote no report",
+      "reading": "not one measurement: the copies were made from different trees",
+      "then": "keep the bundle; start a new attempt on a clean clone"
+    },
+    {
+      "class": "invalid_bundle_incoherent",
+      "when": "the report, the journal, the probes and the environment capture do not describe one run",
+      "reading": "not adoptable: provenance of the report cannot be shown from the bundle",
+      "then": "keep everything; do not repair a file by hand; a new attempt is a new bundle"
+    },
+    {
+      "class": "invalid_disturbed",
+      "when": "the watchdog saw a pause, a foreign pytest process, a missing sample interval or a disk floor breach while a phase ran",
+      "reading": "completed but not adoptable: the wave-20 failure mode; rows may be wrong in either direction for the control and only towards missing tests for a mutant",
+      "then": "keep the bundle and name the disturbed phases; start a new attempt on a quiet machine"
+    },
+    {
+      "class": "invalid_control_unstable",
+      "when": "the control list of the run differs from a control probe made before or after it",
+      "reading": "completed but not adoptable: which tests are byte gates is not established on this machine",
+      "then": "keep the bundle; publish the differing tests by name; diagnose from the retained probe output before any new attempt"
+    },
+    {
+      "class": "valid_measurement",
+      "when": "none of the above",
+      "reading": "a full control-plus-every-mutant measurement of the exact target commit; survivors and control failures are outcomes to publish, not failures of the run",
+      "then": "adopt under the adoption boundary; owner acceptance stays a separate question"
+    }
+  ],
+  "classification_rules": [
+    "classes are tested in the order listed and the first that applies is the class; every problem found is still listed",
+    "an attempt that cannot be read (no journal, no exit code) is incomplete_interrupted, never valid and never a failure",
+    "a disturbed or unstable attempt is not rerun into the same bundle and not averaged with another",
+    "no class is a test failure, a mutant verdict or a validation outcome"
+  ],
+  "limits": [
+    "prepared on a red base and never executed end to end: the heavy blocks were parsed and their refusals exercised, not run",
+    "the quiet-machine checks see pytest processes and clock gaps; they cannot prove that nothing else touched /tmp",
+    "pytest's base directory stays under /tmp because the runner fixes the child environment; isolating it needs a change to the runner, which changes the content key and is not made here",
+    "the runner still discards pytest output for mutant rows; only control probes retain it",
+    "scripts, data files and documents tests read remain outside the report's hash scope",
+    "the cause of the wave-20 control list is unproven and this protocol does not establish it"
+  ]
+}
