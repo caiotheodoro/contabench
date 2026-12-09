@@ -967,9 +967,392 @@ def test_committed_adoption_history_is_what_the_branch_gives_and_nothing_was_ref
     # What the classification said of each replaced report, the run that replaced it bore
     # out: no kill said to stand survived it, and every test said to stand failed again or was
     # not listed by a row that stopped earlier. Not a proof of the rule (see `what_it_is_not`).
-    assert record["summary"]["refuted"] == []
-    assert record["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 0
-    assert record["summary"]["tests_said_to_stand_and_not_listed_by_the_later_run"] == 0
+    # The failure message names each line by its kind (behaviour kill, control failure,
+    # missing reproduction metadata, withdrawal, evidence status); the three counts are the
+    # pin and are compared as they always were.
+    why = "\n".join(ad.history_pin_failures(record)) or "see `--diagnose`"
+    summary = record["summary"]
+    assert summary["refuted"] == [], why
+    assert summary["tests_said_to_stand_and_on_a_later_control_list"] == 0, why
+    assert summary["tests_said_to_stand_and_not_listed_by_the_later_run"] == 0, why
+
+
+def test_the_history_sets_no_report_aside_that_was_not_withdrawn_on_a_checked_ground() -> None:
+    # Holds on a red history as on a green one: what is counted is every read transition,
+    # unless a report was withdrawn by name in the hand-written file, and that list is pinned
+    # here so that a withdrawal cannot enter without this line moving beside it.
+    ad = _adoption()
+    record = json.loads(ADOPTION_HISTORY.read_text(encoding="utf-8"))
+    summary = record["summary"]
+    assert summary["reports_withdrawn"] == []
+    assert summary["evidence_status_problems"] == []
+    assert summary["reports_replaced_by_an_earlier_report_and_not_withdrawn"] == []
+    aside = summary["set_aside_with_a_withdrawn_report"]
+    assert aside["transitions"] == len(
+        [t for t in record["transitions"] if t["withdrawn"] is not None and t["read"]]
+    )
+    assert (aside["transitions"] == 0) == (summary["reports_withdrawn"] == [])
+    counted = [t for t in record["transitions"] if t["read"] and t["withdrawn"] is None]
+    assert summary["tests_said_to_stand_and_on_a_later_control_list"] == sum(
+        len(t["the_later_run_found"]["tests_said_to_stand"]["on_the_later_control_list"])
+        for t in counted
+    )
+    assert summary["kills_said_to_stand_killed_again"] == sum(
+        t["the_later_run_found"]["kills_said_to_stand_killed_again"] for t in counted
+    )
+    status, problems = ad.evidence_status(ROOT)
+    assert problems == []
+    assert [w["report_sha256"] for w in status["withdrawals"]] == summary["reports_withdrawn"]
+    # The report the tree carries is never one of them, and every list a standing test is on
+    # says whether a control-only rerun of it was recorded.
+    committed = hashlib.sha256(REPORT.read_bytes()).hexdigest()
+    assert committed not in summary["reports_withdrawn"]
+    recorded = {r["report_sha256"] for r in status["control_reproductions"]}
+    for row in summary["later_control_lists_a_standing_test_is_on"]:
+        assert (row["control_reproduction"] == "recorded") == (
+            row["later_report_sha256"] in recorded
+        )
+        assert row["is_the_report_the_tree_carries"] == (row["later_report_sha256"] == committed)
+    kinds = ("behaviour ", "control failure: ", "missing reproduction metadata: ")
+    kinds += ("withdrawal not recorded: ", "evidence status: ")
+    assert all(line.startswith(kinds) for line in ad.history_pin_failures(record))
+
+
+# ------------------------------------- the five readings the history keeps apart, on planted runs
+
+HISTORY_FILES = {
+    ENGINE: ENGINE_SRC,
+    "tests/test_a.py": TEST_A,
+    "tests/test_b.py": TEST_B,
+    HELPER: HELPER_SRC,
+}
+
+
+def _stretch(ad, commit: str, files: dict[str, bytes], *, control=(), killed=("X1",), note=""):
+    tree = ad.MemoryTree(files)
+    report = {
+        "run_on": {"commit": commit, "tracked_files_changed": []},
+        "mutants_sha256": ad.sm.mutants_sha256(),
+        "mutated_file_sha256": {},
+        "suite_file_sha256": tree.hashes(),
+        "tests_not_run": {},
+        "control_failures_not_counted_as_kills": sorted(control),
+        "note": note,
+        "rows": [
+            {
+                "id": "X1",
+                "killed_by_behaviour_test": "X1" in killed,
+                "decided_at": "engine_tests",
+                "behaviour_tests_failing": [
+                    t
+                    for t in ("tests/test_a.py::test_rate", "tests/test_b.py::test_rows")
+                    if "X1" in killed and t not in control
+                ],
+            }
+        ],
+    }
+    data = json.dumps(report).encode("utf-8")
+    return commit, data, tree
+
+
+def _planted_history(ad, runs, *, status=None, committed=None, decisions=("D1",)):
+    """`runs` is what `_stretch` gives, oldest first; trees are found by run commit."""
+    trees = {commit: tree for commit, _, tree in runs}
+    carried = ad.stretches([(f"c{n}", data) for n, (_, data, _) in enumerate(runs)])
+    transitions = []
+    for a, b in ad.pairs(carried):
+        head = {
+            "report_of": a["report"]["run_on"]["commit"],
+            "report_sha256": a["report_sha256"],
+            "read_against_the_run_of": b["report"]["run_on"]["commit"],
+            "later_report_sha256": b["report_sha256"],
+        }
+        old, new = trees[head["report_of"]], trees[head["read_against_the_run_of"]]
+        transitions.append({**head, **ad.read_transition(a, b, old, new)})
+    doc = ad.assemble(
+        carried,
+        transitions,
+        status or {"withdrawals": [], "control_reproductions": []},
+        [],
+        committed_report_sha256=committed or carried[-1]["report_sha256"],
+        decisions=set(decisions),
+    )
+    return doc, carried
+
+
+ARM = "tests/test_b.py::test_rows"
+
+
+def test_a_standing_test_on_a_later_control_list_is_a_control_failure_and_refutes_no_kill() -> None:
+    ad = _adoption()
+    doc, _ = _planted_history(
+        ad,
+        [_stretch(ad, "r1", HISTORY_FILES), _stretch(ad, "r2", HISTORY_FILES, control=[ARM])],
+    )
+    s = doc["summary"]
+    assert s["refuted"] == []
+    assert s["kills_said_to_stand_killed_again"] == 1
+    assert s["tests_said_to_stand_and_on_a_later_control_list"] == 1
+    [t] = doc["transitions"]
+    reading = t["control_list_of_the_later_run"]
+    assert (reading["n"], reading["n_new"], reading["n_on_the_earlier_list"]) == (1, 1, 0)
+    assert reading["n_new_with_no_hashed_change_behind_them"] == 1
+    assert reading["new_with_no_hashed_change_behind_them_by_file"] == {"tests/test_b.py": 1}
+    assert t["the_later_run_found"]["tests_said_to_stand"][
+        "mutants_with_a_test_on_the_later_control_list"
+    ] == [
+        {"mutant": "X1", "the_later_run_has_it": "killed_by_behaviour_test"}
+        | {"tests_the_later_row_names": 1}
+    ]
+    [row] = s["later_control_lists_a_standing_test_is_on"]
+    assert row["control_reproduction"] == "none recorded"
+    lines = ad.history_pin_failures(doc)
+    assert [line.split(":", 1)[0] for line in lines] == [
+        "control failure",
+        "missing reproduction metadata",
+    ]
+
+
+def test_a_new_control_failure_in_a_changed_test_file_has_a_hashed_change_behind_it() -> None:
+    ad = _adoption()
+    moved = {**HISTORY_FILES, "tests/test_b.py": TEST_B + b"\n\ndef test_more():\n    assert 1\n"}
+    doc, _ = _planted_history(
+        ad, [_stretch(ad, "r1", HISTORY_FILES), _stretch(ad, "r2", moved, control=[ARM])]
+    )
+    [t] = doc["transitions"]
+    reading = t["control_list_of_the_later_run"]
+    assert reading["n_new_in_a_test_file_that_moved_or_reads_one"] == 1
+    assert reading["n_new_with_no_hashed_change_behind_them"] == 0
+    # The row no longer rests on a test of the changed file, so the pin does not count it.
+    assert doc["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 0
+    assert ad.history_pin_failures(doc) == []
+    # An engine change can put any test on the list: no count is given at all.
+    engine = {**HISTORY_FILES, ENGINE: ENGINE_SRC + b"X = 1\n"}
+    doc, _ = _planted_history(
+        ad, [_stretch(ad, "r1", HISTORY_FILES), _stretch(ad, "r2", engine, control=[ARM])]
+    )
+    reading = doc["transitions"][0]["control_list_of_the_later_run"]
+    assert reading["an_engine_or_shared_file_moved_so_any_entry_can_be_new"] is True
+    assert reading["n_new_with_no_hashed_change_behind_them"] is None
+
+
+def test_a_surviving_mutant_is_a_refuted_kill_and_is_not_called_a_control_failure() -> None:
+    ad = _adoption()
+    doc, _ = _planted_history(
+        ad, [_stretch(ad, "r1", HISTORY_FILES), _stretch(ad, "r2", HISTORY_FILES, killed=())]
+    )
+    assert doc["summary"]["refuted"] == ["r1: X1: said killed, the later run has it surviving"]
+    assert doc["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 0
+    assert all(line.startswith("behaviour ") for line in ad.history_pin_failures(doc))
+
+
+def _withdrawal(sha: str, run: str, **kw) -> dict:
+    row = {
+        "report_sha256": sha,
+        "run_on": run,
+        "ground": "a_test_said_to_stand_is_on_its_control_list",
+        "decision": "D1",
+        "statement": "the control list of this run is not taken as evidence",
+    }
+    return {**row, **kw}
+
+
+def test_a_withdrawn_report_is_set_aside_in_both_directions_and_only_on_a_checked_ground() -> None:
+    ad = _adoption()
+    r1 = _stretch(ad, "r1", HISTORY_FILES)
+    r2 = _stretch(ad, "r2", HISTORY_FILES, control=[ARM])
+    back = _stretch(ad, "r1", HISTORY_FILES)
+    _, carried = _planted_history(ad, [r1, r2, back])
+    assert [c["reinstated"] for c in carried] == [False, False, True]
+    assert len(ad.pairs(carried)) == 1, "nothing is read against a report that came back"
+    sha2 = carried[1]["report_sha256"]
+
+    # Replaced by the earlier report with no withdrawal on record: named, and still counted.
+    doc, _ = _planted_history(ad, [r1, r2, back])
+    assert doc["summary"]["reports_replaced_by_an_earlier_report_and_not_withdrawn"] == [sha2]
+    assert doc["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 1
+    assert any(
+        line.startswith("withdrawal not recorded: ") for line in ad.history_pin_failures(doc)
+    )
+
+    def read(row, runs=(r1, r2, back), **kw):
+        status = {"withdrawals": [row], "control_reproductions": kw.pop("reruns", [])}
+        return _planted_history(ad, list(runs), status=status, **kw)[0]
+
+    # Withdrawn on the ground the two trees bear out: neither its control list nor the kill
+    # it confirmed is counted, and both are kept under the set-aside block.
+    doc = read(_withdrawal(sha2, "r2"))
+    s = doc["summary"]
+    assert s["reports_withdrawn"] == [sha2] and s["evidence_status_problems"] == []
+    assert s["tests_said_to_stand_and_on_a_later_control_list"] == 0
+    assert s["kills_said_to_stand_killed_again"] == 0
+    assert s["set_aside_with_a_withdrawn_report"] == {
+        "transitions": 1,
+        "refuted": [],
+        "tests_said_to_stand_and_on_a_later_control_list": 1,
+        "tests_said_to_stand_and_not_listed_by_the_later_run": 0,
+        "kills_said_to_stand_killed_again": 1,
+    }
+    assert doc["transitions"][0]["withdrawn"] == "the_later_report"
+    assert doc["transitions"][0]["the_later_run_found"]["tests_said_to_stand"][
+        "on_the_later_control_list"
+    ] == [f"X1: {ARM}"], "the line is kept"
+    assert ad.history_pin_failures(doc) == []
+
+    # Each of these withdraws nothing, is a problem, and leaves the count where it was.
+    refused = {
+        "the tree carries": read(_withdrawal(sha2, "r2"), runs=(r1, r2)),
+        "heads no entry": read(_withdrawal(sha2, "r2", decision="D9")),
+        "not one of": read(_withdrawal(sha2, "r2", ground="the owner says so")),
+        "commit of the report": read(_withdrawal(sha2, "r1")),
+        "not a report the branch carried": read(_withdrawal("0" * 64, "r2")),
+        "no recorded control rerun": read(
+            _withdrawal(sha2, "r2", ground="control_list_not_reproduced")
+        ),
+    }
+    for needle, got in refused.items():
+        assert got["summary"]["reports_withdrawn"] == [], needle
+        assert any(needle in p for p in got["summary"]["evidence_status_problems"]), needle
+        assert got["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 1, needle
+        assert any(line.startswith("evidence status: ") for line in ad.history_pin_failures(got)), (
+            needle
+        )
+
+    # A report whose control list no standing test is on cannot be withdrawn on that ground.
+    quiet = _stretch(ad, "r2", HISTORY_FILES, note="quiet")
+    sha_quiet = hashlib.sha256(quiet[1]).hexdigest()
+    got = read(_withdrawal(sha_quiet, "r2"), runs=(r1, quiet, back))
+    assert got["summary"]["reports_withdrawn"] == []
+    assert any("do not bear out" in p for p in got["summary"]["evidence_status_problems"])
+
+    # A recorded control-only rerun that lacks an entry bears the other ground out; one that
+    # has every entry does not.
+    rerun = {
+        "report_sha256": sha2,
+        "run_on": "r2",
+        "python": "3.12",
+        "pytest_processes_at_a_time": 1,
+        "control_failures": [],
+        "made_by": "a planted rerun",
+        "log_sha256": None,
+    }
+    row = _withdrawal(sha2, "r2", ground="control_list_not_reproduced")
+    got = read(row, reruns=[rerun])
+    assert got["summary"]["reports_withdrawn"] == [sha2]
+    shown = next(r for r in got["runs"] if r["report_sha256"] == sha2)["control_reproduction"]
+    assert shown["n_of_the_report_that_did_not_fail_again"] == 1
+    assert shown["of_the_report_that_did_not_fail_again"] == [ARM]
+    got = read(row, reruns=[{**rerun, "control_failures": [ARM]}])
+    assert got["summary"]["reports_withdrawn"] == []
+    # A rerun on record without a withdrawal changes no count: it is metadata, not a verdict.
+    got = _planted_history(
+        ad, [r1, r2], status={"withdrawals": [], "control_reproductions": [rerun]}
+    )[0]
+    assert got["summary"]["tests_said_to_stand_and_on_a_later_control_list"] == 1
+    [listed] = got["summary"]["later_control_lists_a_standing_test_is_on"]
+    assert listed["control_reproduction"] == "recorded"
+    assert not any(
+        line.startswith("missing reproduction metadata") for line in ad.history_pin_failures(got)
+    )
+
+
+def test_the_evidence_status_file_is_read_strictly(tmp_path: Path) -> None:
+    ad = _adoption()
+    path = tmp_path / ad.EVIDENCE_STATUS_REL
+    path.parent.mkdir(parents=True)
+    assert ad.evidence_status(tmp_path)[1] == [f"{ad.EVIDENCE_STATUS_REL} is not in the tree"]
+    good = json.loads((ROOT / ad.EVIDENCE_STATUS_REL).read_text(encoding="utf-8"))
+    assert good["schema"] == ad.EVIDENCE_STATUS_SCHEMA
+
+    def read(doc) -> tuple[dict, list[str]]:
+        path.write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
+        return ad.evidence_status(tmp_path)
+
+    row = _withdrawal("a" * 64, "r2")
+    status, problems = read({**good, "withdrawals": [row]})
+    assert status["withdrawals"] == [row] and problems == []
+    empty = {"withdrawals": [], "control_reproductions": []}
+    hostile = [
+        "{not json",
+        {**good, "extra": 1},
+        {**good, "schema": "another"},
+        {k: v for k, v in good.items() if k != "control_reproductions"},
+        {**good, "withdrawals": {"a": 1}},
+        {**good, "withdrawals": [{**row, "note": "an unknown key"}]},
+        {**good, "withdrawals": [{k: v for k, v in row.items() if k != "decision"}]},
+        {**good, "withdrawals": [{**row, "statement": " "}]},
+        {**good, "withdrawals": [{**row, "decision": 301}]},
+        {**good, "withdrawals": [row, row]},
+        {**good, "control_reproductions": [{**row, "control_failures": []}]},
+    ]
+    for doc in hostile:
+        status, problems = read(doc)
+        assert problems, doc
+        assert status == empty or status["withdrawals"] == [row], doc
+        assert len(status["withdrawals"]) <= 1 and status["control_reproductions"] == [], doc
+    rerun = {
+        "report_sha256": "a" * 64,
+        "run_on": "r2",
+        "python": "3.12",
+        "pytest_processes_at_a_time": 1,
+        "control_failures": ["tests/test_a.py::test_rate"],
+        "made_by": "a planted rerun",
+        "log_sha256": None,
+    }
+    assert read({**good, "control_reproductions": [rerun]}) == (
+        {**empty, "control_reproductions": [rerun]},
+        [],
+    )
+    for bad in (
+        {"control_failures": ["tests/test_b.py::t", "tests/test_a.py::t"]},
+        {"control_failures": ["tests/test_a.py"]},
+        {"control_failures": "tests/test_a.py::t"},
+        {"pytest_processes_at_a_time": True},
+        {"log_sha256": "abc"},
+        {"python": ""},
+    ):
+        status, problems = read({**good, "control_reproductions": [{**rerun, **bad}]})
+        assert problems and status == empty, bad
+
+
+def test_the_diagnosis_of_this_tree_keeps_staleness_apart_from_the_history() -> None:
+    ad = _adoption()
+    if not (ROOT / ".git").exists():
+        missing_history("no git history in this copy")
+    try:
+        runs = ad.carried_reports(ROOT)
+    except Exception as exc:  # noqa: BLE001 - a clone without the commits
+        missing_history(f"the commits of the reports are not in this clone: {exc}")
+    if not all(ad.CommitTree(ROOT, r["report"]["run_on"]["commit"]).available() for r in runs):
+        missing_history("a run commit of a committed report is not in this clone")
+    got = ad.diagnose(ROOT)
+    assert list(got) == [
+        "behaviour_kills",
+        "control_failures",
+        "missing_reproduction_metadata",
+        "withdrawn_evidence",
+        "current_tree_staleness",
+        "pin_failures",
+    ]
+    stale = got["current_tree_staleness"]
+    fresh = _script().freshness(ROOT)
+    assert stale["hash_state"] == fresh["state"]
+    assert stale["is_a_measurement_of_this_tree"] == (fresh["state"] == "current")
+    assert (
+        stale["report_run_on"] == json.loads(REPORT.read_text(encoding="utf-8"))["run_on"]["commit"]
+    )
+    assert got["withdrawn_evidence"]["the_committed_report_is_withdrawn"] is False
+    # Staleness is no line of the pin, and the pin is no statement about this tree.
+    assert not any("stale" in line or "this tree" in line for line in got["pin_failures"])
+    lines = ad.diagnosis_lines(got)
+    assert [line.split(":", 1)[0] for line in lines[:5]] == [
+        "behaviour kills",
+        "control failures",
+        "missing reproduction metadata",
+        "withdrawn evidence",
+        "current-tree staleness",
+    ]
+    assert lines[5:] == [f"pin: {line}" for line in got["pin_failures"]]
 
 
 # ------------------------------------------------ roadmap provenance of an adopted run (W8-N2)

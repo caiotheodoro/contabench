@@ -36,6 +36,16 @@ and sets what this script would have said against what that run found.
     python scripts/statute_report_adoption.py --candidate PATH  # a report made elsewhere, read
                                                                 # against this tree; writes nothing
     python scripts/statute_report_adoption.py --status
+    python scripts/statute_report_adoption.py --diagnose      # five readings kept apart
+
+The history keeps five things apart (`how_the_summary_is_read`): a mutant verdict of a later
+run (behaviour kills, refuted), a test said to stand that a later run lists as failing with
+no mutant planted (a control failure: two controls disagree on equal hashed bytes), whether
+that later control list was ever rerun (`data/manifests/statute_report_evidence_status.json`,
+written by hand and read strictly), a report withdrawn there on a ground this script can
+check, and what the committed report is on this tree, which is not history at all. A
+withdrawn report is evidence of nothing in either direction; a report cannot be withdrawn
+while the tree carries it.
 
 Limits, also written into the record: scripts, data files and documents that tests read are not
 compared (as with `--check` of the mutant script); a test that reads another test file is found
@@ -60,7 +70,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORD_REL = "data/manifests/statute_report_adoption.json"
 HISTORY_REL = "data/manifests/statute_report_adoption_history.json"
 SCHEMA = "contabench.statute_report_adoption.v1"
-HISTORY_SCHEMA = "contabench.statute_report_adoption_history.v1"
+HISTORY_SCHEMA = "contabench.statute_report_adoption_history.v2"
+EVIDENCE_STATUS_REL = "data/manifests/statute_report_evidence_status.json"
+EVIDENCE_STATUS_SCHEMA = "contabench.statute_report_evidence_status.v1"
+DECISIONS_REL = "DECISIONS.md"
 GATE = "issue-21-mutant-report-policy"
 
 CLASSES = (
@@ -594,7 +607,11 @@ def render(doc: dict) -> str:
 
 
 def carried_reports(root: Path = ROOT) -> list[dict]:
-    """Every run the branch committed a report of, oldest first, as last committed."""
+    """Every stretch of commits in which the branch carried the report of one run, oldest first.
+
+    A run whose report comes back after the report of another run replaced it is a second
+    stretch of the same run (`reinstated`), not a later run: nothing is read against it.
+    """
     rel = str(sm.REPORT.relative_to(sm.ROOT))
     commits = subprocess.run(
         ["git", "log", "--reverse", "--format=%H", "--", rel],
@@ -603,37 +620,192 @@ def carried_reports(root: Path = ROOT) -> list[dict]:
         capture_output=True,
         text=True,
     ).stdout.split()
-    runs: dict[str, dict] = {}
+    read = []
     for commit in commits:
         shown = subprocess.run(["git", "show", f"{commit}:{rel}"], cwd=root, capture_output=True)
         if shown.returncode != 0:
             continue
-        report = json.loads(shown.stdout.decode("utf-8"))
+        read.append((commit, shown.stdout))
+    return stretches(read)
+
+
+def stretches(read: list[tuple[str, bytes]]) -> list[dict]:
+    """`read` is (commit, bytes of the report in it), oldest first."""
+    out: list[dict] = []
+    seen: set[str] = set()
+    for commit, data in read:
+        report = json.loads(data.decode("utf-8"))
         run = (report.get("run_on") or {}).get("commit")
         if not run or not report.get("suite_file_sha256"):
             continue
-        runs.pop(run, None)
-        runs[run] = {"committed_in": commit, "report_sha256": _sha(shown.stdout), "report": report}
-    return list(runs.values())
+        if out and out[-1]["report"]["run_on"]["commit"] == run:
+            out[-1].update(committed_in=commit, report_sha256=_sha(data), report=report)
+            continue
+        out.append(
+            {
+                "first_committed_in": commit,
+                "committed_in": commit,
+                "report_sha256": _sha(data),
+                "report": report,
+                "reinstated": run in seen,
+            }
+        )
+        seen.add(run)
+    return out
 
 
-def _transition(root: Path, a: dict, b: dict) -> dict:
-    ra, rb = a["report"], b["report"]
-    old, new = CommitTree(root, ra["run_on"]["commit"]), CommitTree(root, rb["run_on"]["commit"])
-    head = {
-        "report_of": ra["run_on"]["commit"],
-        "report_sha256": a["report_sha256"],
-        "read_against_the_run_of": rb["run_on"]["commit"],
-        "later_report_sha256": b["report_sha256"],
+# ---------------------------------------------------------------- evidence status, by hand
+
+WITHDRAWAL_GROUNDS = {
+    "a_test_said_to_stand_is_on_its_control_list": (
+        "the run lists as failing with no mutant planted a test the report before it had "
+        "failing on a mutant, in a test file that is the bytes of the earlier run and reads "
+        "no file that moved, with no engine or shared file moved: read from the two reports "
+        "and the two trees by this script, which refuses the ground when there is no such test"
+    ),
+    "control_list_not_reproduced": (
+        "a control-only rerun on the commit of the run, recorded under control_reproductions "
+        "of the same file, does not have every entry of the report's control list"
+    ),
+}
+WITHDRAWAL_KEYS = {"report_sha256", "run_on", "ground", "decision", "statement"}
+REPRODUCTION_KEYS = {
+    "report_sha256",
+    "run_on",
+    "python",
+    "pytest_processes_at_a_time",
+    "control_failures",
+    "made_by",
+    "log_sha256",
+}
+
+
+def _decision_entries(root: Path) -> set[str]:
+    path = root / DECISIONS_REL
+    if not path.exists():
+        return set()
+    out = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## ") and " — D" in line:
+            ident = line.split(" — ", 1)[1].split(":", 1)[0].strip()
+            if ident[1:].isdigit():
+                out.add(ident)
+    return out
+
+
+def evidence_status(root: Path = ROOT) -> tuple[dict, list[str]]:
+    """The hand-written file of withdrawals and control reruns, and why it cannot be read.
+
+    Strict: an unknown or missing key, a wrong type or a repeated report is a problem and the
+    entry is not used. An entry that is not used withdraws nothing and reproduces nothing.
+    """
+    empty = {"withdrawals": [], "control_reproductions": []}
+    path = root / EVIDENCE_STATUS_REL
+    if not path.exists():
+        return empty, [f"{EVIDENCE_STATUS_REL} is not in the tree"]
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        return empty, [f"{EVIDENCE_STATUS_REL} does not parse: {exc}"]
+    problems: list[str] = []
+    if not isinstance(doc, dict) or set(doc) != {
+        "schema",
+        "what",
+        "withdrawals",
+        "control_reproductions",
+    }:
+        return empty, [f"{EVIDENCE_STATUS_REL}: the keys are not the four of the schema"]
+    if doc["schema"] != EVIDENCE_STATUS_SCHEMA:
+        return empty, [f"{EVIDENCE_STATUS_REL}: schema is not {EVIDENCE_STATUS_SCHEMA}"]
+    out = {"withdrawals": [], "control_reproductions": []}
+    for key, keys in (
+        ("withdrawals", WITHDRAWAL_KEYS),
+        ("control_reproductions", REPRODUCTION_KEYS),
+    ):
+        rows = doc[key]
+        if not isinstance(rows, list):
+            problems.append(f"{key}: not a list")
+            continue
+        for n, row in enumerate(rows):
+            where = f"{key}[{n}]"
+            if not isinstance(row, dict) or set(row) != keys:
+                problems.append(f"{where}: the keys are not {sorted(keys)}")
+                continue
+            texts = [
+                k for k in keys - {"pytest_processes_at_a_time", "control_failures", "log_sha256"}
+            ]
+            if any(not isinstance(row[k], str) or not row[k].strip() for k in texts):
+                problems.append(f"{where}: a text field is empty or not text")
+                continue
+            if key == "control_reproductions":
+                listed = row["control_failures"]
+                if (
+                    not isinstance(listed, list)
+                    or any(not isinstance(t, str) or "::" not in t for t in listed)
+                    or listed != sorted(set(listed))
+                ):
+                    problems.append(f"{where}: control_failures is not a sorted list of test ids")
+                    continue
+                if type(row["pytest_processes_at_a_time"]) is not int:
+                    problems.append(f"{where}: pytest_processes_at_a_time is not an integer")
+                    continue
+                if row["log_sha256"] is not None and not _is_sha256(row["log_sha256"]):
+                    problems.append(f"{where}: log_sha256 is neither null nor a SHA-256")
+                    continue
+            if any(r["report_sha256"] == row["report_sha256"] for r in out[key]):
+                problems.append(f"{where}: the report is listed twice")
+                continue
+            out[key].append(row)
+    return out, problems
+
+
+def _is_sha256(value) -> bool:
+    return (
+        isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+    )
+
+
+# ---------------------------------------------------------------- one report against the next
+
+
+def control_list_reading(ra: dict, rb: dict, got: dict) -> dict:
+    """The control list of the later run set against the earlier one and the files that moved.
+
+    An entry is new when the earlier report did not list it. A new entry in a test file that
+    was added, changed, removed or reads a file that moved has a hashed change behind it. A new
+    entry in a file that is the bytes of the earlier run, with no engine or shared file moved,
+    has none: the same test on the same hashed bytes passed in one control and failed in the
+    other. Scripts, data files and documents are not hashed, so that is a question about the
+    later control, not a finding about it.
+    """
+    earlier = set(ra.get("control_failures_not_counted_as_kills", []))
+    later = set(rb.get("control_failures_not_counted_as_kills", []))
+    every_row = bool(got["not_supported_because"])
+    fallen = {f["path"] for f in got["files_that_differ"] if f["effect"] != "none"}
+    fallen |= set(got["test_files_reading_a_file_that_moved"])
+    new = sorted(later - earlier)
+    plain = [t for t in new if t.split("::", 1)[0] not in fallen]
+    by_file: dict[str, int] = {}
+    for test in plain:
+        rel = test.split("::", 1)[0]
+        by_file[rel] = by_file.get(rel, 0) + 1
+    return {
+        "n": len(later),
+        "n_on_the_earlier_list": len(later & earlier),
+        "earlier_entries_not_on_it": sorted(earlier - later),
+        "n_new": len(new),
+        "an_engine_or_shared_file_moved_so_any_entry_can_be_new": every_row,
+        "n_new_in_a_test_file_that_moved_or_reads_one": len(new) - len(plain),
+        "n_new_with_no_hashed_change_behind_them": None if every_row else len(plain),
+        "new_with_no_hashed_change_behind_them_by_file": (
+            {} if every_row else dict(sorted(by_file.items()))
+        ),
     }
-    if not old.available() or not new.available():
-        return {**head, "read": False, "why_not": "a run commit is not in this clone"}
-    if new.hashes() != rb["suite_file_sha256"]:
-        return {
-            **head,
-            "read": False,
-            "why_not": "the later run was not made on its commit's files",
-        }
+
+
+def read_transition(a: dict, b: dict, old, new) -> dict:
+    """What the report of stretch `a` said of the tree `new`, against what the run of `b` found."""
+    ra, rb = a["report"], b["report"]
     got = classify(ra, old, new, mutants_sha256=rb.get("mutants_sha256"))
     later = {r["id"]: r for r in rb["rows"]}
     control = set(rb.get("control_failures_not_counted_as_kills", []))
@@ -651,16 +823,33 @@ def _transition(root: Path, a: dict, b: dict) -> dict:
         "not_listed": [],
         "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
     }
+    witnesses: dict[str, dict] = {}
     for mid, names in sorted(got["standing_tests"].items()):
         for name in names:
             if mid in later and name in later[mid]["behaviour_tests_failing"]:
                 tests["fails_again_on_the_mutant"] += 1
             elif name in control:
                 tests["on_the_later_control_list"].append(f"{mid}: {name}")
+                witnesses[mid] = {
+                    "mutant": mid,
+                    "the_later_run_has_it": (
+                        "not in the later run"
+                        if mid not in later
+                        else "killed_by_behaviour_test"
+                        if later[mid]["killed_by_behaviour_test"]
+                        else "surviving"
+                    ),
+                    "tests_the_later_row_names": (
+                        len(later[mid]["behaviour_tests_failing"]) if mid in later else 0
+                    ),
+                }
             elif mid in later and later[mid]["decided_at"] != earlier[mid]["decided_at"]:
                 tests["not_listed_and_the_later_row_stopped_at_an_earlier_stage"] += 1
             else:
                 tests["not_listed"].append(f"{mid}: {name}")
+    tests["mutants_with_a_test_on_the_later_control_list"] = [
+        witnesses[m] for m in sorted(witnesses)
+    ]
     rows = got["rows"]
     said_killed = rows.get("kills_supported", []) + rows.get(
         "kills_standing_only_on_a_regeneration_gate", []
@@ -675,7 +864,6 @@ def _transition(root: Path, a: dict, b: dict) -> dict:
         key = f"{f['role']} {f['how']}: {f['effect']}"
         by_effect[key] = by_effect.get(key, 0) + 1
     return {
-        **head,
         "read": True,
         "evidence_class": got["evidence_class"],
         "not_supported_because": got["not_supported_because"][:12],
@@ -696,14 +884,143 @@ def _transition(root: Path, a: dict, b: dict) -> dict:
             "survivors_not_reverified_killed": killed(rows.get("survivors_not_reverified", [])),
             "tests_said_to_stand": tests,
         },
+        "control_list_of_the_later_run": control_list_reading(ra, rb, got),
         "refuted": refuted,
     }
 
 
-def history(root: Path = ROOT) -> dict:
-    runs = carried_reports(root)
-    transitions = [_transition(root, a, b) for a, b in zip(runs, runs[1:], strict=False)]
+def _transition(root: Path, a: dict, b: dict) -> dict:
+    ra, rb = a["report"], b["report"]
+    old, new = CommitTree(root, ra["run_on"]["commit"]), CommitTree(root, rb["run_on"]["commit"])
+    head = {
+        "report_of": ra["run_on"]["commit"],
+        "report_sha256": a["report_sha256"],
+        "read_against_the_run_of": rb["run_on"]["commit"],
+        "later_report_sha256": b["report_sha256"],
+    }
+    if not old.available() or not new.available():
+        return {**head, "read": False, "why_not": "a run commit is not in this clone"}
+    if new.hashes() != rb["suite_file_sha256"]:
+        return {
+            **head,
+            "read": False,
+            "why_not": "the later run was not made on its commit's files",
+        }
+    return {**head, **read_transition(a, b, old, new)}
+
+
+def pairs(runs: list[dict]) -> list[tuple[dict, dict]]:
+    """(the report the branch carried, the first report of a run that replaced it)."""
+    return [(a, b) for a, b in zip(runs, runs[1:], strict=False) if not b["reinstated"]]
+
+
+def assemble(
+    runs: list[dict],
+    transitions: list[dict],
+    status: dict,
+    status_problems: list[str],
+    *,
+    committed_report_sha256: str | None,
+    decisions: set[str],
+) -> dict:
+    """The history file from its parts. Reads no file and no git: the tests call it."""
+    carried = {r["report_sha256"]: r for r in runs}
+    into = {t["later_report_sha256"]: t for t in transitions if t["read"]}
+    problems = list(status_problems)
+
+    reproductions: dict[str, dict] = {}
+    for row in status["control_reproductions"]:
+        sha = row["report_sha256"]
+        if sha not in carried:
+            problems.append(f"control_reproductions: {sha[:12]} is not a report the branch carried")
+            continue
+        report = carried[sha]["report"]
+        if row["run_on"] != report["run_on"]["commit"]:
+            problems.append(
+                f"control_reproductions: {sha[:12]} was not rerun on the report's commit"
+            )
+            continue
+        listed = set(report.get("control_failures_not_counted_as_kills", []))
+        again = set(row["control_failures"])
+        reproductions[sha] = {
+            "python": row["python"],
+            "pytest_processes_at_a_time": row["pytest_processes_at_a_time"],
+            "made_by": row["made_by"],
+            "log_sha256": row["log_sha256"],
+            "n_control_failures": len(again),
+            "n_of_the_report_that_failed_again": len(listed & again),
+            "n_of_the_report_that_did_not_fail_again": len(listed - again),
+            "n_not_in_the_report": len(again - listed),
+            "of_the_report_that_did_not_fail_again": sorted(listed - again),
+        }
+
+    withdrawn: dict[str, dict] = {}
+    for row in status["withdrawals"]:
+        sha = row["report_sha256"]
+        why = []
+        if sha not in carried:
+            why.append("is not a report the branch carried")
+        elif row["run_on"] != carried[sha]["report"]["run_on"]["commit"]:
+            why.append("does not name the commit of the report's run")
+        if sha == committed_report_sha256:
+            why.append(
+                "is the report the tree carries: a withdrawn report cannot be the tree's evidence"
+            )
+        if row["decision"] not in decisions:
+            why.append(f"names {row['decision']!r}, which heads no entry of {DECISIONS_REL}")
+        ground = row["ground"]
+        if ground not in WITHDRAWAL_GROUNDS:
+            why.append(f"gives a ground that is not one of {sorted(WITHDRAWAL_GROUNDS)}")
+        elif ground == "a_test_said_to_stand_is_on_its_control_list":
+            found = (into.get(sha) or {}).get("the_later_run_found") or {}
+            if not (found.get("tests_said_to_stand") or {}).get("on_the_later_control_list"):
+                why.append("gives a ground the two trees do not bear out")
+        elif not (reproductions.get(sha) or {}).get("n_of_the_report_that_did_not_fail_again"):
+            why.append("gives a ground no recorded control rerun bears out")
+        if why:
+            problems += [f"withdrawals: {sha[:12]} {w}" for w in why]
+            continue
+        withdrawn[sha] = {
+            "ground": ground,
+            "decision": row["decision"],
+            "statement": row["statement"],
+        }
+
+    replaced_by_an_earlier = []
+    for a, b in zip(runs, runs[1:], strict=False):
+        if b["reinstated"] and a["report_sha256"] not in withdrawn:
+            replaced_by_an_earlier.append(a["report_sha256"])
+
+    def side(t: dict) -> str | None:
+        if t["later_report_sha256"] in withdrawn:
+            return "the_later_report"
+        return "the_earlier_report" if t["report_sha256"] in withdrawn else None
+
+    transitions = [{**t, "withdrawn": side(t)} for t in transitions]
     read = [t for t in transitions if t["read"]]
+    counted = [t for t in read if t["withdrawn"] is None]
+    aside = [t for t in read if t["withdrawn"] is not None]
+
+    def on_control(ts):
+        return sum(
+            len(t["the_later_run_found"]["tests_said_to_stand"]["on_the_later_control_list"])
+            for t in ts
+        )
+
+    def not_listed(ts):
+        return sum(len(t["the_later_run_found"]["tests_said_to_stand"]["not_listed"]) for t in ts)
+
+    def again(ts):
+        return sum(t["the_later_run_found"]["kills_said_to_stand_killed_again"] for t in ts)
+
+    def refuted(ts):
+        return [f"{t['report_of'][:7]}: {line}" for t in ts for line in t["refuted"]]
+
+    hit = [
+        t
+        for t in counted
+        if t["the_later_run_found"]["tests_said_to_stand"]["on_the_later_control_list"]
+    ]
     return {
         "schema": HISTORY_SCHEMA,
         "what": (
@@ -721,11 +1038,45 @@ def history(root: Path = ROOT) -> dict:
             "a committed report that names no commit or hashes no suite (the reports before "
             "D089) is left out: there is no tree to read it against"
         ),
+        "how_the_summary_is_read": {
+            "behaviour_kills": (
+                "kills_said_to_stand_killed_again and refuted: mutant verdicts of the later "
+                "run. A test on a later control list refutes no verdict"
+            ),
+            "control_failures": (
+                "tests_said_to_stand_and_on_a_later_control_list: a test a kill was said to "
+                "stand on, in a file that is the bytes of the earlier run with no engine or "
+                "shared file moved, failed in the later run with no mutant planted. It says "
+                "the two controls disagree on hashed bytes that are equal, not which is right"
+            ),
+            "reproduction": (
+                "a control list is reproduced only by a control-only rerun recorded in "
+                f"{EVIDENCE_STATUS_REL}; a journal id in a report is a name, not the journal"
+            ),
+            "withdrawn": (
+                "a report withdrawn in that file, on a ground this script could check and "
+                "under a decision entry, is evidence of nothing: a transition that has it on "
+                "either side adds to no count above, in favour or against, and is counted "
+                "under set_aside_with_a_withdrawn_report with its lines kept"
+            ),
+            "current_tree": (
+                "not in this file: every count here is about the trees of past runs. What the "
+                f"committed report is on this tree is {RECORD_REL} and the --diagnose line"
+            ),
+        },
         "runs": [
             {
                 "run_on": r["report"]["run_on"]["commit"],
+                "first_committed_in": r["first_committed_in"],
                 "committed_in": r["committed_in"],
                 "report_sha256": r["report_sha256"],
+                "reinstated_after_another_run_replaced_it": r["reinstated"],
+                "n_control_failures": len(
+                    r["report"].get("control_failures_not_counted_as_kills", [])
+                ),
+                "measurement_journal_run_id": r["report"].get("measurement_journal_run_id"),
+                "control_reproduction": reproductions.get(r["report_sha256"]),
+                "withdrawn": withdrawn.get(r["report_sha256"]),
             }
             for r in runs
         ],
@@ -738,16 +1089,160 @@ def history(root: Path = ROOT) -> dict:
                 for c in CLASSES
                 if any(t["evidence_class"] == c for t in read)
             },
-            "refuted": [f"{t['report_of'][:7]}: {line}" for t in read for line in t["refuted"]],
-            "tests_said_to_stand_and_on_a_later_control_list": sum(
-                len(t["the_later_run_found"]["tests_said_to_stand"]["on_the_later_control_list"])
-                for t in read
-            ),
-            "tests_said_to_stand_and_not_listed_by_the_later_run": sum(
-                len(t["the_later_run_found"]["tests_said_to_stand"]["not_listed"]) for t in read
-            ),
+            "refuted": refuted(counted),
+            "tests_said_to_stand_and_on_a_later_control_list": on_control(counted),
+            "tests_said_to_stand_and_not_listed_by_the_later_run": not_listed(counted),
+            "kills_said_to_stand_killed_again": again(counted),
+            "later_control_lists_a_standing_test_is_on": [
+                {
+                    "later_report_sha256": t["later_report_sha256"],
+                    "run_on": t["read_against_the_run_of"],
+                    "n_control_failures": t["control_list_of_the_later_run"]["n"],
+                    "n_new_with_no_hashed_change_behind_them": t["control_list_of_the_later_run"][
+                        "n_new_with_no_hashed_change_behind_them"
+                    ],
+                    "control_reproduction": (
+                        "recorded" if t["later_report_sha256"] in reproductions else "none recorded"
+                    ),
+                    "is_the_report_the_tree_carries": t["later_report_sha256"]
+                    == committed_report_sha256,
+                }
+                for t in hit
+            ],
+            "set_aside_with_a_withdrawn_report": {
+                "transitions": len(aside),
+                "refuted": refuted(aside),
+                "tests_said_to_stand_and_on_a_later_control_list": on_control(aside),
+                "tests_said_to_stand_and_not_listed_by_the_later_run": not_listed(aside),
+                "kills_said_to_stand_killed_again": again(aside),
+            },
+            "reports_withdrawn": sorted(withdrawn),
+            "reports_replaced_by_an_earlier_report_and_not_withdrawn": replaced_by_an_earlier,
+            "evidence_status_problems": problems,
         },
     }
+
+
+def history(root: Path = ROOT) -> dict:
+    runs = carried_reports(root)
+    transitions = [_transition(root, a, b) for a, b in pairs(runs)]
+    status, problems = evidence_status(root)
+    report_path = root / sm.REPORT.relative_to(sm.ROOT)
+    return assemble(
+        runs,
+        transitions,
+        status,
+        problems,
+        committed_report_sha256=_sha(report_path.read_bytes()) if report_path.exists() else None,
+        decisions=_decision_entries(root),
+    )
+
+
+def history_pin_failures(doc: dict) -> list[str]:
+    """Why a history file does not hold the pin; each line names its kind first."""
+    s = doc["summary"]
+    out = [f"behaviour kill refuted: {line}" for line in s["refuted"]]
+    for t in doc["transitions"]:
+        if not t["read"] or t["withdrawn"] is not None:
+            continue
+        found = t["the_later_run_found"]["tests_said_to_stand"]
+        reading = t["control_list_of_the_later_run"]
+        for line in found["on_the_later_control_list"]:
+            out.append(
+                f"control failure: {line} (report of {t['report_of'][:7]} against the run of "
+                f"{t['read_against_the_run_of'][:7]}, whose control list has {reading['n']} "
+                f"entries, {reading['n_new_with_no_hashed_change_behind_them']} new with no "
+                "hashed change behind them)"
+            )
+        out += [
+            f"behaviour test not listed by the later run: {line} ({t['report_of'][:7]})"
+            for line in found["not_listed"]
+        ]
+    out += [
+        f"missing reproduction metadata: the control list of the report of {row['run_on'][:7]} "
+        "has no recorded control-only rerun"
+        for row in s["later_control_lists_a_standing_test_is_on"]
+        if row["control_reproduction"] != "recorded"
+    ]
+    out += [
+        f"withdrawal not recorded: report {sha[:12]} was replaced by an earlier report"
+        for sha in s["reports_replaced_by_an_earlier_report_and_not_withdrawn"]
+    ]
+    out += [f"evidence status: {line}" for line in s["evidence_status_problems"]]
+    return out
+
+
+def diagnose(root: Path = ROOT) -> dict:
+    """Five separate readings of the committed statute evidence. Writes nothing, decides nothing."""
+    doc = history(root)
+    s = doc["summary"]
+    fresh = sm.freshness(root)
+    rec = record(root)
+    sha = rec["report"]["sha256"]
+    return {
+        "behaviour_kills": {
+            "kills_said_to_stand_killed_again": s["kills_said_to_stand_killed_again"],
+            "refuted": s["refuted"],
+            "tests_not_listed_by_the_later_run": s[
+                "tests_said_to_stand_and_not_listed_by_the_later_run"
+            ],
+        },
+        "control_failures": {
+            "tests_said_to_stand_and_on_a_later_control_list": s[
+                "tests_said_to_stand_and_on_a_later_control_list"
+            ],
+            "later_control_lists": s["later_control_lists_a_standing_test_is_on"],
+        },
+        "missing_reproduction_metadata": [
+            row["later_report_sha256"]
+            for row in s["later_control_lists_a_standing_test_is_on"]
+            if row["control_reproduction"] != "recorded"
+        ],
+        "withdrawn_evidence": {
+            "reports_withdrawn": s["reports_withdrawn"],
+            "the_committed_report_is_withdrawn": sha in s["reports_withdrawn"],
+            "set_aside": s["set_aside_with_a_withdrawn_report"],
+            "replaced_by_an_earlier_report_and_not_withdrawn": s[
+                "reports_replaced_by_an_earlier_report_and_not_withdrawn"
+            ],
+            "problems": s["evidence_status_problems"],
+        },
+        "current_tree_staleness": {
+            "report_run_on": (rec["report"].get("run_on") or {}).get("commit"),
+            "hash_state": fresh["state"],
+            "evidence_class": rec["evidence_class"],
+            "n_hashed_files_that_differ": len(rec["files_that_differ"]),
+            "is_a_measurement_of_this_tree": fresh["state"] == "current",
+        },
+        "pin_failures": history_pin_failures(doc),
+    }
+
+
+def diagnosis_lines(d: dict) -> list[str]:
+    b, c, w, t = (
+        d["behaviour_kills"],
+        d["control_failures"],
+        d["withdrawn_evidence"],
+        d["current_tree_staleness"],
+    )
+    return [
+        f"behaviour kills: {b['kills_said_to_stand_killed_again']} said to stand were killed "
+        f"again across the transitions counted; {len(b['refuted'])} refuted",
+        f"control failures: {c['tests_said_to_stand_and_on_a_later_control_list']} tests said "
+        f"to stand are on a later control list ({len(c['later_control_lists'])} lists)",
+        f"missing reproduction metadata: {len(d['missing_reproduction_metadata'])} of those "
+        "lists have no recorded control-only rerun",
+        f"withdrawn evidence: {len(w['reports_withdrawn'])} reports withdrawn, "
+        f"{w['set_aside']['transitions']} transitions set aside, {len(w['problems'])} problems"
+        + ("; THE COMMITTED REPORT IS WITHDRAWN" if w["the_committed_report_is_withdrawn"] else ""),
+        f"current-tree staleness: the report is of {(t['report_run_on'] or 'no commit')[:7]}, "
+        f"{t['hash_state']} by hash, {t['evidence_class']} by content; "
+        + (
+            "it is a measurement of this tree"
+            if t["is_a_measurement_of_this_tree"]
+            else "no statute measurement of this tree exists"
+        ),
+    ] + [f"pin: {line}" for line in d["pin_failures"]]
 
 
 # ---------------------------------------------------------------- a report made elsewhere
@@ -844,6 +1339,9 @@ def check(root: Path = ROOT, require: str | None = None) -> int:
                 file=sys.stderr,
             )
             rc = max(rc, 1)
+    if (root / ".git").exists():
+        for line in diagnosis_lines(diagnose(root)):
+            print(line)
     print(status_line(doc))
     if require and not at_least(doc["evidence_class"], require):
         print(
@@ -878,6 +1376,13 @@ def main() -> int:
         "--candidate", type=Path, help="read a report file from elsewhere against this tree"
     )
     parser.add_argument("--status", action="store_true", help="one line; writes nothing")
+    parser.add_argument(
+        "--diagnose",
+        action="store_true",
+        help="behaviour kills, control failures, missing reproduction metadata, withdrawn "
+        "evidence and current-tree staleness, each on its own; exit 2 when the history pin "
+        "does not hold; writes nothing",
+    )
     args = parser.parse_args()
     if args.candidate:
         print(render(candidate(args.candidate)), end="")
@@ -885,6 +1390,12 @@ def main() -> int:
     if args.status:
         print(status_line(record()))
         return 0
+    if args.diagnose:
+        got = diagnose()
+        print(render(got), end="")
+        for line in diagnosis_lines(got):
+            print(line, file=sys.stderr)
+        return 2 if got["pin_failures"] else 0
     if args.check:
         return check(ROOT, args.require)
     if args.require:

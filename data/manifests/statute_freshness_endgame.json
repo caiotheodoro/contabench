@@ -27,7 +27,7 @@
   },
   "readiness": {
    "path": "data/manifests/statute_mutant_rerun_readiness.json",
-   "sha256": "a75ea97cfca4e96bdcc937edbe83ad113663e24965c8f2bf2c3a5271d56d8fb0"
+   "sha256": "488d7e08f94cf7d7bba7b4c5c735de59269d78f7eae4b31c996d7cc15712b62e"
   },
   "closure_matrix": {
    "path": "data/manifests/closure_matrix.json"
@@ -179,6 +179,18 @@
     "consequence": "control-bearing: the report's control failures name tests of this file; its movement can move the control list of a future run but no killed row rests on it"
    },
    {
+    "path": "tests/test_statute_mutants_report.py",
+    "how": "changed",
+    "role": "test_module",
+    "classification": "never_run_on_a_mutant",
+    "rows_of_the_report_naming_its_tests": [],
+    "rows_touching_it_only_through_byte_gates": [],
+    "in_the_report_control_failure_list": false,
+    "would_execute_on_a_mutant": false,
+    "test_files_importing_or_naming_it": [],
+    "consequence": "cannot move a row: the run deselected the file as a whole (D105); it still has to parse, and its movement is exactly the never-run exception, not a row movement"
+   },
+   {
     "path": "tests/test_validation_receipt_portability.py",
     "how": "changed",
     "role": "test_module",
@@ -192,10 +204,10 @@
    }
   ],
   "totals": {
-   "differing": 12,
+   "differing": 13,
    "row_bearing": 0,
    "control_bearing": 5,
-   "never_run_on_a_mutant": 0,
+   "never_run_on_a_mutant": 1,
    "would_execute_on_a_mutant": 12
   },
   "why_the_class_is_what_it_is": "0 differing files are row-bearing and the adoption record lists 0 kills not supported: no moved file carries a standing kill, so every killed row still rests on tests that did not move, while the files that did move would execute on a mutant and therefore break byte identity. That combination is exactly kills_supported: weaker than byte identity, stronger than partly_supported, and never an owner decision."

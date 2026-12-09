@@ -1,59 +1,126 @@
 {
- "schema": "contabench.statute_report_adoption_history.v1",
+ "schema": "contabench.statute_report_adoption_history.v2",
  "what": "every statute-mutant report this branch committed that hashes its suite, read against the tree of the run that replaced it as if that run had not been made, and what the classification said set against what that run found",
  "written_by": "scripts/statute_report_adoption.py; reads git history, plants and runs nothing",
  "what_it_is_not": "a test of the classification on a tree where a row moved: where every later run found the verdicts the earlier report had, nothing here could have refuted a weaker rule either. The transitions are the ones this branch happened to have",
  "reports_not_read": "a committed report that names no commit or hashes no suite (the reports before D089) is left out: there is no tree to read it against",
+ "how_the_summary_is_read": {
+  "behaviour_kills": "kills_said_to_stand_killed_again and refuted: mutant verdicts of the later run. A test on a later control list refutes no verdict",
+  "control_failures": "tests_said_to_stand_and_on_a_later_control_list: a test a kill was said to stand on, in a file that is the bytes of the earlier run with no engine or shared file moved, failed in the later run with no mutant planted. It says the two controls disagree on hashed bytes that are equal, not which is right",
+  "reproduction": "a control list is reproduced only by a control-only rerun recorded in data/manifests/statute_report_evidence_status.json; a journal id in a report is a name, not the journal",
+  "withdrawn": "a report withdrawn in that file, on a ground this script could check and under a decision entry, is evidence of nothing: a transition that has it on either side adds to no count above, in favour or against, and is counted under set_aside_with_a_withdrawn_report with its lines kept",
+  "current_tree": "not in this file: every count here is about the trees of past runs. What the committed report is on this tree is data/manifests/statute_report_adoption.json and the --diagnose line"
+ },
  "runs": [
   {
    "run_on": "6673e48702924eb8fa06bb9c8a64d730025358b5",
+   "first_committed_in": "f189d52035f6151733631fec80f8753aab262235",
    "committed_in": "f189d52035f6151733631fec80f8753aab262235",
-   "report_sha256": "360f3a04e0c7cda7298c4a17362743bbc1f5ae73e2c65fcfd3113ecaa57f8948"
+   "report_sha256": "360f3a04e0c7cda7298c4a17362743bbc1f5ae73e2c65fcfd3113ecaa57f8948",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 8,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
+   "first_committed_in": "35ee175bfa8ad6707db351f856051ec149808456",
    "committed_in": "35ee175bfa8ad6707db351f856051ec149808456",
-   "report_sha256": "4c90cab2aa58bf01d694a3fcb21cb3e810745f26ee9c012fac615c823d317a76"
+   "report_sha256": "4c90cab2aa58bf01d694a3fcb21cb3e810745f26ee9c012fac615c823d317a76",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 8,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "a800945c47dfe2f9e906861e32adc82e4f214d86",
+   "first_committed_in": "8519c0c047866ca1501e02cab2a08b0d8fd6fe44",
    "committed_in": "8519c0c047866ca1501e02cab2a08b0d8fd6fe44",
-   "report_sha256": "c96ca666026879a3f4d72998d5afd52b7a1c76435d63e2a40d08de4243421b9e"
+   "report_sha256": "c96ca666026879a3f4d72998d5afd52b7a1c76435d63e2a40d08de4243421b9e",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 9,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
+   "first_committed_in": "96b794b141978f564fd95b680b59ccfbad6f4652",
    "committed_in": "96b794b141978f564fd95b680b59ccfbad6f4652",
-   "report_sha256": "9dc85c7e8cc9c545a944d439aa3b768351248d8220db1be5816a812d951a4f4f"
+   "report_sha256": "9dc85c7e8cc9c545a944d439aa3b768351248d8220db1be5816a812d951a4f4f",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 9,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
+   "first_committed_in": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
    "committed_in": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
-   "report_sha256": "5bfbf490823c5bb5352401aa89ec2cf3ea369c6483ab0504ee4191c64ce059ba"
+   "report_sha256": "5bfbf490823c5bb5352401aa89ec2cf3ea369c6483ab0504ee4191c64ce059ba",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 13,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
+   "first_committed_in": "ffc66244056cf470ba1011d9996c5dd34693532b",
    "committed_in": "ffc66244056cf470ba1011d9996c5dd34693532b",
-   "report_sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5"
+   "report_sha256": "2730e0f7ce4dda4c04f95d8b4ece20f18cd6fbf9b1e8ebd348192b8ac5f20ca5",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 11,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
+   "first_committed_in": "71e7258d150bf419111dcf764d622a11acf0cb88",
    "committed_in": "71e7258d150bf419111dcf764d622a11acf0cb88",
-   "report_sha256": "1201859dfe9aedf9e14cdc4f8105f91f8f127634b71ebc8100027721f8559d7f"
+   "report_sha256": "1201859dfe9aedf9e14cdc4f8105f91f8f127634b71ebc8100027721f8559d7f",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 11,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "2320a6dffd7be64e7a3c562e557034a5428a214c",
+   "first_committed_in": "78f4c74aa1a3d1c12c2caeecf38163d5246455a7",
    "committed_in": "78f4c74aa1a3d1c12c2caeecf38163d5246455a7",
-   "report_sha256": "77f9a605959522667e10e495fbb1b7f10971a9970c0ce86f42cabc3ddb42be26"
+   "report_sha256": "77f9a605959522667e10e495fbb1b7f10971a9970c0ce86f42cabc3ddb42be26",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 13,
+   "measurement_journal_run_id": null,
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "09504a5c420927b59f2000d2eb93161a2885635e",
+   "first_committed_in": "cf95ed3f5e8325d424ff43bf275bde659bbd427b",
    "committed_in": "cf95ed3f5e8325d424ff43bf275bde659bbd427b",
-   "report_sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b"
+   "report_sha256": "5f9694b9ce929edf4ce95c61f4422c23b9e05a6a5546bcb74b9c8426bda5709b",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 25,
+   "measurement_journal_run_id": "run-20261207T070156Z-897614",
+   "control_reproduction": null,
+   "withdrawn": null
   },
   {
    "run_on": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+   "first_committed_in": "edf23b03d01c5a020eeb75f69bbee16f1fdc038e",
    "committed_in": "edf23b03d01c5a020eeb75f69bbee16f1fdc038e",
-   "report_sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4"
+   "report_sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
+   "reinstated_after_another_run_replaced_it": false,
+   "n_control_failures": 472,
+   "measurement_journal_run_id": "run-20261209T012424Z-2377113",
+   "control_reproduction": null,
+   "withdrawn": null
   }
  ],
  "transitions": [
@@ -101,10 +168,22 @@
      "fails_again_on_the_mutant": 0,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 8,
+    "n_on_the_earlier_list": 8,
+    "earlier_entries_not_on_it": [],
+    "n_new": 0,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": true,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 0,
+    "n_new_with_no_hashed_change_behind_them": null,
+    "new_with_no_hashed_change_behind_them_by_file": {}
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "21ce3d14e60b5e60b2d529826eebd690cefdba5e",
@@ -148,10 +227,22 @@
      "fails_again_on_the_mutant": 0,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 9,
+    "n_on_the_earlier_list": 8,
+    "earlier_entries_not_on_it": [],
+    "n_new": 1,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": true,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 1,
+    "n_new_with_no_hashed_change_behind_them": null,
+    "new_with_no_hashed_change_behind_them_by_file": {}
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "a800945c47dfe2f9e906861e32adc82e4f214d86",
@@ -193,10 +284,24 @@
      "fails_again_on_the_mutant": 0,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 9,
+    "n_on_the_earlier_list": 8,
+    "earlier_entries_not_on_it": [
+     "tests/test_strict_json_migration.py::test_the_tree_needs_no_migration_and_a_parser_change_is_refused_without_a_signature"
+    ],
+    "n_new": 1,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": true,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 1,
+    "n_new_with_no_hashed_change_behind_them": null,
+    "new_with_no_hashed_change_behind_them_by_file": {}
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "5986e38267214dfac3cc9a6a537e1fd9e2d9bc5a",
@@ -234,10 +339,22 @@
      "fails_again_on_the_mutant": 387,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 13,
+    "n_on_the_earlier_list": 9,
+    "earlier_entries_not_on_it": [],
+    "n_new": 4,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": false,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 4,
+    "n_new_with_no_hashed_change_behind_them": 0,
+    "new_with_no_hashed_change_behind_them_by_file": {}
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "8a4259b2f7c832a9d4cd818dbd1fc31defa83c18",
@@ -274,10 +391,25 @@
      "fails_again_on_the_mutant": 387,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 11,
+    "n_on_the_earlier_list": 11,
+    "earlier_entries_not_on_it": [
+     "tests/test_decision_scope.py::test_before_a_line_entry_follows_the_merges_nothing_is_said_about_the_lanes",
+     "tests/test_decision_scope.py::test_the_title_of_the_quiet_lane_is_a_hazard_once_the_line_has_the_other_lane"
+    ],
+    "n_new": 0,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": false,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 0,
+    "n_new_with_no_hashed_change_behind_them": 0,
+    "new_with_no_hashed_change_behind_them_by_file": {}
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "07abffb05f4445c0184d53c495fb2fc2ed32fb90",
@@ -321,10 +453,24 @@
      "fails_again_on_the_mutant": 343,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 11,
+    "n_on_the_earlier_list": 10,
+    "earlier_entries_not_on_it": [
+     "tests/test_gb_renewal_design.py::test_the_committed_design_is_what_the_tree_gives"
+    ],
+    "n_new": 1,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": false,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 1,
+    "n_new_with_no_hashed_change_behind_them": 0,
+    "new_with_no_hashed_change_behind_them_by_file": {}
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "f4a4fb8f9a5c6db3368025fccc7a14702b92be57",
@@ -364,10 +510,22 @@
      "fails_again_on_the_mutant": 389,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 13,
+    "n_on_the_earlier_list": 11,
+    "earlier_entries_not_on_it": [],
+    "n_new": 2,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": false,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 2,
+    "n_new_with_no_hashed_change_behind_them": 0,
+    "new_with_no_hashed_change_behind_them_by_file": {}
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "2320a6dffd7be64e7a3c562e557034a5428a214c",
@@ -407,10 +565,25 @@
      "fails_again_on_the_mutant": 389,
      "on_the_later_control_list": [],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": []
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 25,
+    "n_on_the_earlier_list": 13,
+    "earlier_entries_not_on_it": [],
+    "n_new": 12,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": false,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 9,
+    "n_new_with_no_hashed_change_behind_them": 3,
+    "new_with_no_hashed_change_behind_them_by_file": {
+     "tests/test_closure_matrix.py": 2,
+     "tests/test_evidence_matrix.py": 1
+    }
+   },
+   "refuted": [],
+   "withdrawn": null
   },
   {
    "report_of": "09504a5c420927b59f2000d2eb93161a2885635e",
@@ -450,10 +623,71 @@
       "M17: tests/test_rfb_alignment.py::test_arm3_runner_answers_with_the_engine_on_extracted_facts"
      ],
      "not_listed": [],
-     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0
+     "not_listed_and_the_later_row_stopped_at_an_earlier_stage": 0,
+     "mutants_with_a_test_on_the_later_control_list": [
+      {
+       "mutant": "M09",
+       "the_later_run_has_it": "killed_by_behaviour_test",
+       "tests_the_later_row_names": 64
+      },
+      {
+       "mutant": "M17",
+       "the_later_run_has_it": "killed_by_behaviour_test",
+       "tests_the_later_row_names": 52
+      }
+     ]
     }
    },
-   "refuted": []
+   "control_list_of_the_later_run": {
+    "n": 472,
+    "n_on_the_earlier_list": 25,
+    "earlier_entries_not_on_it": [],
+    "n_new": 447,
+    "an_engine_or_shared_file_moved_so_any_entry_can_be_new": false,
+    "n_new_in_a_test_file_that_moved_or_reads_one": 79,
+    "n_new_with_no_hashed_change_behind_them": 368,
+    "new_with_no_hashed_change_behind_them_by_file": {
+     "tests/test_closure_matrix.py": 1,
+     "tests/test_confirmatory_decision.py": 1,
+     "tests/test_decision_scope.py": 5,
+     "tests/test_freeze_tools.py": 1,
+     "tests/test_frozen_authorization_context.py": 65,
+     "tests/test_item_subsets.py": 1,
+     "tests/test_leak_probe_protocol.py": 12,
+     "tests/test_leak_probe_rehearsal.py": 1,
+     "tests/test_number_only_floor.py": 2,
+     "tests/test_outside_rescore.py": 1,
+     "tests/test_paper.py": 41,
+     "tests/test_paper_choice.py": 20,
+     "tests/test_paper_roadmap.py": 61,
+     "tests/test_pilot_withdrawal.py": 3,
+     "tests/test_planalto_archive.py": 2,
+     "tests/test_planalto_source_hashes.py": 11,
+     "tests/test_provenance.py": 2,
+     "tests/test_raw_row_provenance.py": 6,
+     "tests/test_recollection_plan.py": 2,
+     "tests/test_regeneration_only_manifest.py": 70,
+     "tests/test_replay.py": 14,
+     "tests/test_review_hardening.py": 3,
+     "tests/test_review_hostile.py": 1,
+     "tests/test_review_negative_controls.py": 3,
+     "tests/test_review_reviewer_kind.py": 2,
+     "tests/test_rfb_alignment.py": 1,
+     "tests/test_selective_figures.py": 1,
+     "tests/test_signing_reader_parity.py": 1,
+     "tests/test_signing_reader_repair_package.py": 5,
+     "tests/test_source_archive.py": 5,
+     "tests/test_statute_mutants.py": 3,
+     "tests/test_strict_json_followers.py": 1,
+     "tests/test_strict_json_migration.py": 10,
+     "tests/test_strict_json_residuals.py": 2,
+     "tests/test_strict_json_unwalked_pair_execution_readiness.py": 5,
+     "tests/test_t1_real.py": 1,
+     "tests/test_wave2_rehearsal.py": 2
+    }
+   },
+   "refuted": [],
+   "withdrawn": null
   }
  ],
  "summary": {
@@ -466,6 +700,27 @@
   },
   "refuted": [],
   "tests_said_to_stand_and_on_a_later_control_list": 2,
-  "tests_said_to_stand_and_not_listed_by_the_later_run": 0
+  "tests_said_to_stand_and_not_listed_by_the_later_run": 0,
+  "kills_said_to_stand_killed_again": 292,
+  "later_control_lists_a_standing_test_is_on": [
+   {
+    "later_report_sha256": "f471ad6c5d3299eb02b65a8a12fd949d7d2dc4e137eed120d0eb5e0cc5b3e0a4",
+    "run_on": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+    "n_control_failures": 472,
+    "n_new_with_no_hashed_change_behind_them": 368,
+    "control_reproduction": "none recorded",
+    "is_the_report_the_tree_carries": true
+   }
+  ],
+  "set_aside_with_a_withdrawn_report": {
+   "transitions": 0,
+   "refuted": [],
+   "tests_said_to_stand_and_on_a_later_control_list": 0,
+   "tests_said_to_stand_and_not_listed_by_the_later_run": 0,
+   "kills_said_to_stand_killed_again": 0
+  },
+  "reports_withdrawn": [],
+  "reports_replaced_by_an_earlier_report_and_not_withdrawn": [],
+  "evidence_status_problems": []
  }
 }
