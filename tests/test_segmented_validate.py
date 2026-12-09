@@ -309,6 +309,24 @@ def test_an_unsupported_validate_recipe_is_refused_instead_of_reinterpreted(tmp_
         sv.validate_plan(repo)
 
 
+def test_this_tree_validate_plan_is_recognized_exactly() -> None:
+    plan = sv.validate_plan(ROOT)
+    assert plan["test_index"] == plan["steps"].index("test")
+    assert plan["test_recipe"] == "PYTHONPATH=src $(PYTEST) -q"
+
+
+def test_collection_only_disables_skip_audit_but_executed_segments_do_not() -> None:
+    wrapper = "collection-or-segment-wrapper"
+    collection = sv.make_cmd("test", tools(), wrapper, skip_audit=False)
+    segment = sv.make_cmd("test", tools(), wrapper)
+    assert "PYTEST_EXACT_AUDIT=0" in collection
+    assert "PYTEST_SKIP_AUDIT=0" in collection
+    assert "PYTEST_EXACT_AUDIT=0" in segment
+    assert "PYTEST_SKIP_AUDIT=0" not in segment
+    source = (ROOT / "scripts" / "segmented_validate.py").read_text(encoding="utf-8")
+    assert 'make_cmd("test", tools, str(wrapper), skip_audit=False)' in source
+
+
 @needs_git
 def test_step_timeout_is_incomplete_resumable_evidence_not_a_test_failure(tmp_path: Path) -> None:
     toy = ToyRepo(tmp_path, count=1)

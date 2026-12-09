@@ -1,0 +1,432 @@
+{
+  "schema": "contabench.pytest_skip_composition.v1",
+  "what_this_is": "Machine-readable boundary for the rows pytest writes as JUnit <skipped> elements during make test. It pins which node ids may carry such an element, under which machine or tree condition, and with which xunit type/reason. It is an allowance boundary, not a target: when the condition is absent the test must run and pass.",
+  "counting_contract": {
+    "exact_coverage_skipped_count": "scripts/pytest_exact_coverage.py counts every JUnit testcase carrying a <skipped> element. Pytest writes both pytest.skip and strict pytest.xfail rows that way, so this count is an xunit-skipped-element count, not solely a count of pytest.skip calls.",
+    "coverage_boundary": "A skipped or xfailed row is still reported exactly once, so the node-multiset audit can pass while the test did not exercise its assertions. scripts/pytest_skip_composition.py is the composition audit that closes that hole for validation.",
+    "validation_strengthening": "A row not listed in runtime_allowances, a listed row whose condition does not hold, a changed xunit type, or a changed reason fails make test. No skip is required when its condition is absent.",
+    "segmented_collection_only_boundary": "make test defaults PYTEST_SKIP_AUDIT to 1. scripts/segmented_validate.py sets PYTEST_SKIP_AUDIT=0 only for its collection-only preflight, which executes no tests and writes no testcase rows; every executed segment report is still audited. This control is not evidence that any test ran."
+  },
+  "base_context": {
+    "wave19_integrated_commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",
+    "wave19_verifier_boundary": "The authoritative wave-19 report accepts that commit only as an honest validated integration checkpoint and next working base, not as closure, a tag, paper readiness, production evidence, recursive-CI completion, statute/named-defect measurement completion, professional/legal approval, or an owner decision.",
+    "local_reference": "The wave-19 verifier's completed local make validate run used Python 3.12.16 and eight pytest workers: collected=3687 reported=3687 distinct=3687 xunit_skipped=10 exact=yes.",
+    "hosted_reference": "Hosted run 48188295222 of the same commit completed success on Python 3.12.3 and Python 3.15.2; each job reported collected=3687 reported=3687 distinct=3687 xunit_skipped=11 exact=yes."
+  },
+  "extra_hosted_xunit_skip": {
+    "nodeid": "tests/test_paper.py::test_it_compiles_and_an_undefined_value_or_reference_stops_the_compiler",
+    "xunit_type": "pytest.skip",
+    "reason": "no LaTeX engine on PATH",
+    "condition": "pdflatex is absent from PATH",
+    "identification": "Identified as the one extra hosted row. Locally the shared machine has /usr/bin/pdflatex, so this test compiles the paper. The hosted ubuntu-24.04 image 20261129.29.1's included-software index contains no TeX/LaTeX/pdflatex entry and the workflow installs no TeX package; the other eight pytest.skip rows are clean-checkout/tree-state rows common to both environments and the two remaining rows are strict xfails common to both, while the hosted/local count delta is exactly one. The validate workflow now prints a machine-readable pdflatex_path fact on every hosted run so later hosted logs make this PATH condition direct rather than image-inferred.",
+    "evidence_class_before_instrumented_hosted_log": "exact-delta plus static skip inventory plus runner-image/workflow inference; not a model, human, legal, probe, or production evidence claim",
+    "runner_image_evidence": {
+      "image": "ubuntu-24.04",
+      "version": "20261129.29.1",
+      "included_software_url": "https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md",
+      "included_software_raw_sha256": "90f6fdd4d7d3b635dbcbaa692e44ddb08cf07d73f24ba282af9624b5cbc0cd25",
+      "toolset_url": "https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/toolsets/toolset-2404.json",
+      "toolset_raw_sha256": "515f1db51dd5473db4b46933ef4c098aa4f7e79ad0043421cbee661ebd2fde27",
+      "latex_terms_present_in_either_index": 0,
+      "boundary": "The absence of TeX/LaTeX/pdflatex from these public runner-image indices plus a workflow that installs no TeX package is strong static evidence, but not itself an execution log. The workflow probe added in this lane records shutil.which(\"pdflatex\") directly on later hosted runs."
+    }
+  },
+  "reference_compositions": {
+    "local_wave19_shape": {
+      "environment": "clean full checkout on the shared local machine; Python 3.12.16; raw statute/TIPI caches absent; pdflatex present; recollection engine fingerprint moved from the wave-0 inventory base",
+      "xunit_skipped_count": 10,
+      "rows": [
+        {
+          "nodeid": "tests/test_planalto_archive.py::test_index_is_what_the_raw_caches_build",
+          "xunit_type": "pytest.skip",
+          "allowance": "planalto_archive_raw_caches_missing"
+        },
+        {
+          "nodeid": "tests/test_planalto_source_hashes.py::test_manifest_is_what_the_cached_pages_build",
+          "xunit_type": "pytest.skip",
+          "allowance": "planalto_source_corpus_raw_cache_missing"
+        },
+        {
+          "nodeid": "tests/test_planalto_source_hashes.py::test_tipi_manifest_is_what_the_cached_pages_build",
+          "xunit_type": "pytest.skip",
+          "allowance": "planalto_source_tipi_raw_cache_missing"
+        },
+        {
+          "nodeid": "tests/test_recollection.py::test_collect_refuses_when_the_tree_is_not_the_planned_state",
+          "xunit_type": "pytest.skip",
+          "allowance": "recollection_negative_control_engine_moved"
+        },
+        {
+          "nodeid": "tests/test_recollection.py::test_collection_sends_only_the_planned_rows_and_replay_then_passes",
+          "xunit_type": "pytest.skip",
+          "allowance": "recollection_collection_engine_moved"
+        },
+        {
+          "nodeid": "tests/test_recollection.py::test_committed_inventory_and_doc_block_are_what_the_tree_produces",
+          "xunit_type": "pytest.skip",
+          "allowance": "recollection_inventory_engine_moved"
+        },
+        {
+          "nodeid": "tests/test_recollection.py::test_replay_gate_misses_exactly_the_planned_rows",
+          "xunit_type": "pytest.skip",
+          "allowance": "recollection_replay_engine_moved"
+        },
+        {
+          "nodeid": "tests/test_review_hostile.py::test_a_date_not_written_as_the_parser_says_is_refused[2026-W49-3]",
+          "xunit_type": "pytest.xfail",
+          "allowance": "strict_xfail_review_date_week_form"
+        },
+        {
+          "nodeid": "tests/test_review_hostile.py::test_a_date_not_written_as_the_parser_says_is_refused[20261202]",
+          "xunit_type": "pytest.xfail",
+          "allowance": "strict_xfail_review_date_compact_form"
+        },
+        {
+          "nodeid": "tests/test_source_archive.py::test_the_archive_is_what_the_raw_caches_build_with_the_recorded_tools",
+          "xunit_type": "pytest.skip",
+          "allowance": "source_archive_raw_caches_missing"
+        }
+      ]
+    },
+    "hosted_wave19_shape": {
+      "environment": "GitHub Actions ubuntu-24.04 image 20261129.29.1, full-history checkout, Python 3.12.3 or 3.15.2; raw statute/TIPI caches absent; pdflatex absent by runner-image/workflow inference; recollection engine fingerprint moved from the wave-0 inventory base",
+      "xunit_skipped_count": 11,
+      "inherits_local_rows": true,
+      "additional_rows_exactly": [
+        "tests/test_paper.py::test_it_compiles_and_an_undefined_value_or_reference_stops_the_compiler"
+      ],
+      "original_run_boundary": "The wave-19 hosted logs printed only the count, not row names. The composition here is the exact deduction documented in extra_hosted_xunit_skip; instrumented logs after this lane print rows directly."
+    }
+  },
+  "xunit_skip_source_inventory": {
+    "what_this_is": "Complete file-level AST inventory of top-level Python files under tests/ containing pytest.skip, pytest.importorskip, skipif, pytest.xfail or xfail constructs. It is a completeness control for the hosted/local deduction; runtime_allowances remains the enforcement list for rows observed in the reference shape.",
+    "classification_boundary": "Classes state why a construct can produce a JUnit skipped element. They do not permit the row at validation time; only runtime_allowances do.",
+    "files": {
+      "tests/test_ci_conversion_execution.py": {
+        "classes": [
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_ci_ledger_freshness.py": {
+        "classes": [
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_ci_merged_runs.py": {
+        "classes": [
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_ci_receipt.py": {
+        "classes": [
+          "history_or_git_object_availability",
+          "working_tree_state"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_ci_wave15_run_classification.py": {
+        "classes": [
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_conventions_and_agents.py": {
+        "classes": [
+          "git_checkout_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_decision_scope.py": {
+        "classes": [
+          "git_or_worktree_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_frozen_authorization_context.py": {
+        "classes": [
+          "optional_python_dependency_markdown_it"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_frozen_authorization_inline_context.py": {
+        "classes": [
+          "optional_python_dependency_markdown_it"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_generated_staleness.py": {
+        "classes": [
+          "optional_tools_git_make",
+          "committed_record_presence"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_h4_signoff_rehearsal.py": {
+        "classes": [
+          "optional_tool_ssh_keygen"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_integration_gate.py": {
+        "classes": [
+          "optional_tools_git_make",
+          "git_or_worktree_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_integration_lane_run_provenance.py": {
+        "classes": [
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_merge_validation_backfill.py": {
+        "classes": [
+          "git_or_worktree_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_missing_prediction.py": {
+        "classes": [
+          "planted_defect_tree_state"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_named_defect_run.py": {
+        "classes": [
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_outside_rescore.py": {
+        "classes": [
+          "git_checkout_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_paper.py": {
+        "classes": [
+          "optional_tool_pdflatex"
+        ],
+        "wave19_local_hosted_reference": "differs_in_wave19_reference_pdflatex_present_local_absent_hosted"
+      },
+      "tests/test_planalto_archive.py": {
+        "classes": [
+          "raw_cache_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_planalto_source_hashes.py": {
+        "classes": [
+          "raw_cache_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_pytest_exact_coverage.py": {
+        "classes": [
+          "pytest_executable_beside_python"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_rate_consistency.py": {
+        "classes": [
+          "conditional_xfail_tree_state"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_recollection.py": {
+        "classes": [
+          "recollection_engine_fingerprint_tree_state",
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_review_hostile.py": {
+        "classes": [
+          "strict_xfail_tree_state"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_review_production_path.py": {
+        "classes": [
+          "optional_tool_git"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_segmented_validate.py": {
+        "classes": [
+          "optional_tool_git"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_source_archive.py": {
+        "classes": [
+          "raw_cache_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_statute_struck_notes.py": {
+        "classes": [
+          "history_or_git_object_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_strict_json_decision_evidence.py": {
+        "classes": [
+          "committed_rehearsal_manifest_presence"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_strict_json_migration.py": {
+        "classes": [
+          "committed_rehearsal_manifest_presence"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_strict_json_unwalked_pair_design.py": {
+        "classes": [
+          "committed_rehearsal_manifest_presence"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/test_tree_without_git.py": {
+        "classes": [
+          "git_or_worktree_availability"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference"
+      },
+      "tests/history.py": {
+        "classes": [
+          "central_history_missingness_control"
+        ],
+        "wave19_local_hosted_reference": "same_in_wave19_reference",
+        "note": "Shared control for missing commit ancestry: shallow local clones may ordinary-skip while CI fails instead of skipping. It yielded no wave-19 reference row because both clones had the required ancestry."
+      }
+    },
+    "files_with_no_xunit_skip_construct": "all other tests/test_*.py files at the committing tree"
+  },
+  "runtime_allowances": [
+    {
+      "id": "planalto_archive_raw_caches_missing",
+      "nodeid": "tests/test_planalto_archive.py::test_index_is_what_the_raw_caches_build",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "raw_caches_missing"
+      ],
+      "reason_pattern": "^raw pages not cached: \\['corpus/lc214'",
+      "boundary": "The fetched Planalto pages are deliberately not committed. In a clean checkout this rebuild check skips; if the caches are present it must run."
+    },
+    {
+      "id": "planalto_source_corpus_raw_cache_missing",
+      "nodeid": "tests/test_planalto_source_hashes.py::test_manifest_is_what_the_cached_pages_build",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "raw_caches_missing"
+      ],
+      "reason_pattern": "^raw pages not cached: \\['lc214'",
+      "boundary": "Same absent raw-cache boundary for the corpus source-hash manifest."
+    },
+    {
+      "id": "planalto_source_tipi_raw_cache_missing",
+      "nodeid": "tests/test_planalto_source_hashes.py::test_tipi_manifest_is_what_the_cached_pages_build",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "raw_caches_missing"
+      ],
+      "reason_pattern": "^raw pages not cached: \\['decreto_12549_2025'",
+      "boundary": "Same absent raw-cache boundary for the TIPI source-hash manifest."
+    },
+    {
+      "id": "source_archive_raw_caches_missing",
+      "nodeid": "tests/test_source_archive.py::test_the_archive_is_what_the_raw_caches_build_with_the_recorded_tools",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "raw_caches_missing"
+      ],
+      "reason_pattern": "^the raw caches are not on disk \\(they are not committed\\)$",
+      "boundary": "Same absent raw-cache boundary for non-Planalto source extraction."
+    },
+    {
+      "id": "recollection_inventory_engine_moved",
+      "nodeid": "tests/test_recollection.py::test_committed_inventory_and_doc_block_are_what_the_tree_produces",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "recollection_engine_moved"
+      ],
+      "reason_pattern": "^the engine is no longer the one the inventory was planned on",
+      "boundary": "The wave-0 recollection inventory applies only to its recorded engine fingerprint. On the moved wave-19 engine these rows are tree-state skips, not machine-dependent skips."
+    },
+    {
+      "id": "recollection_negative_control_engine_moved",
+      "nodeid": "tests/test_recollection.py::test_collect_refuses_when_the_tree_is_not_the_planned_state",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "recollection_engine_moved"
+      ],
+      "reason_pattern": "^on a moved tree the pending rows may be the planned ones$",
+      "boundary": "Same recollection tree-state boundary for the negative control."
+    },
+    {
+      "id": "recollection_replay_engine_moved",
+      "nodeid": "tests/test_recollection.py::test_replay_gate_misses_exactly_the_planned_rows",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "recollection_engine_moved"
+      ],
+      "reason_pattern": "^the engine is no longer the one the inventory was planned on",
+      "boundary": "Same recollection tree-state boundary for the replay control."
+    },
+    {
+      "id": "recollection_collection_engine_moved",
+      "nodeid": "tests/test_recollection.py::test_collection_sends_only_the_planned_rows_and_replay_then_passes",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "recollection_engine_moved"
+      ],
+      "reason_pattern": "^the engine is no longer the one the inventory was planned on",
+      "boundary": "Same recollection tree-state boundary for the scripted collection control; the test never calls a model."
+    },
+    {
+      "id": "paper_compile_pdflatex_missing",
+      "nodeid": "tests/test_paper.py::test_it_compiles_and_an_undefined_value_or_reference_stops_the_compiler",
+      "xunit_type": "pytest.skip",
+      "allowed_when": [
+        "pdflatex_missing"
+      ],
+      "reason_pattern": "^no LaTeX engine on PATH$",
+      "boundary": "This is the sole expected hosted/local composition difference: the shared local machine has pdflatex and the hosted runner image does not. If pdflatex is present the paper compile test must run and pass."
+    },
+    {
+      "id": "strict_xfail_review_date_compact_form",
+      "nodeid": "tests/test_review_hostile.py::test_a_date_not_written_as_the_parser_says_is_refused[20261202]",
+      "xunit_type": "pytest.xfail",
+      "allowed_when": [
+        "always"
+      ],
+      "reason_pattern": "^D125: the parser takes dates not written YYYY-MM-DD$",
+      "boundary": "A strict xfail pinned to D125. It is counted as a JUnit skipped element but is not a pytest.skip environment skip; strict=True makes the suite fail if the defect is fixed."
+    },
+    {
+      "id": "strict_xfail_review_date_week_form",
+      "nodeid": "tests/test_review_hostile.py::test_a_date_not_written_as_the_parser_says_is_refused[2026-W49-3]",
+      "xunit_type": "pytest.xfail",
+      "allowed_when": [
+        "always"
+      ],
+      "reason_pattern": "^D125: the parser takes dates not written YYYY-MM-DD$",
+      "boundary": "Same strict-xfail boundary for the ISO-week malformed date form."
+    }
+  ],
+  "not_evidence_of": [
+    "production readiness",
+    "paper or submission readiness",
+    "recursive-CI completion",
+    "current-tree statute-mutant completion",
+    "current-tree named-defect completion",
+    "professional, legal, reviewer, strict-parsing, H4, loss-profile, owner, or operator approval",
+    "a probe, a test_frozen construction, or a model call"
+  ]
+}

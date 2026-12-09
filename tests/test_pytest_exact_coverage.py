@@ -108,7 +108,7 @@ def test_exact_junit_multiset_passes(tmp_path: Path, monkeypatch: pytest.MonkeyP
         xml,
         [
             ("tests.test_toy", "test_one", ""),
-            ("tests.test_toy", "test_two", "<skipped/>"),
+            ("tests.test_toy", "test_two", '<skipped type="pytest.skip" message="why"/>'),
         ],
     )
     monkeypatch.setattr(
@@ -125,6 +125,17 @@ def test_exact_junit_multiset_passes(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert result["passed"] is True
     assert result["collected"] == result["reported"] == 2
     assert result["skipped"] == 1
+    rows = pec.read_junit(xml, root)["skipped_rows"]
+    assert rows == [
+        {
+            "nodeid": "tests/test_toy.py::test_two",
+            "failed": False,
+            "error": False,
+            "skipped": True,
+            "skip_reason": "why",
+            "skip_type": "pytest.skip",
+        }
+    ]
 
 
 def test_missing_unexpected_duplicate_failure_and_error_rows_are_refused(

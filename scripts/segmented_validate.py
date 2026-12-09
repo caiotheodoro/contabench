@@ -233,13 +233,16 @@ def target_recipe(makefile: Path, target: str) -> list[str]:
     return target_recipe_text(makefile.read_text(encoding="utf-8", errors="replace"), target)
 
 EXACT_COVERAGE_TEST_RECIPE = [
-    '@echo "pytest-execution: workers=$(PYTEST_WORKERS) dist=$(if $(filter-out 1,$(PYTEST_WORKERS)),loadfile,serial) exact_coverage_audit=$(PYTEST_EXACT_AUDIT)"; \\',
+    '@echo "pytest-execution: workers=$(PYTEST_WORKERS) dist=$(if $(filter-out 1,$(PYTEST_WORKERS)),loadfile,serial) exact_coverage_audit=$(PYTEST_EXACT_AUDIT) skip_composition_audit=$(PYTEST_SKIP_AUDIT)"; \\',
     'xml_file="$$(mktemp)"; \\',
     'pytest_rc=0; \\',
     'PYTHONPATH=src $(PYTEST) -q $(PYTEST_PARALLEL_ARGS) --junitxml="$$xml_file" || pytest_rc=$$?; \\',
     'audit_rc=0; \\',
     'if [ "$$pytest_rc" -eq 0 ] && [ "$(PYTEST_EXACT_AUDIT)" = "1" ]; then \\',
     '$(PYTHON) scripts/pytest_exact_coverage.py audit --pytest "$(PYTEST)" --junit "$$xml_file" || audit_rc=$$?; \\',
+    'fi; \\',
+    'if [ "$$pytest_rc" -eq 0 ] && [ "$(PYTEST_SKIP_AUDIT)" = "1" ]; then \\',
+    'PYTHONPATH=src $(PYTHON) scripts/pytest_skip_composition.py audit --junit "$$xml_file" || audit_rc=$$?; \\',
     'fi; \\',
     'rm -f "$$xml_file"; \\',
     'if [ "$$pytest_rc" -ne 0 ]; then exit "$$pytest_rc"; fi; \\',
@@ -387,7 +390,13 @@ def run_logged(
         raise
 
 
-def make_cmd(target: str, tools: Tools, extra_pytest: str | None = None) -> list[str]:
+def make_cmd(
+    target: str,
+    tools: Tools,
+    extra_pytest: str | None = None,
+    *,
+    skip_audit: bool = True,
+) -> list[str]:
     pytest_value = extra_pytest if extra_pytest is not None else tools.pytest
     cmd = [
         "make",
@@ -397,10 +406,15 @@ def make_cmd(target: str, tools: Tools, extra_pytest: str | None = None) -> list
         f"RUFF={tools.ruff}",
     ]
     if extra_pytest is not None:
-        # A segmented pytest report covers only that segment by design. The outer JUnit audit
-        # would wrongly compare it with the whole collection; the segment reporter performs
-        # the exact per-segment accounting instead.
+        # A segmented pytest report covers only that segment by design. The outer exact-coverage
+        # audit would wrongly compare it with the whole collection; the segment reporter performs
+        # exact per-segment node accounting instead. The skip-composition audit compares no
+        # collection, so the Makefile still runs it against each executed segment report. A
+        # collection-only preflight writes no testcase rows at all, so only that non-execution
+        # invocation disables the composition audit explicitly.
         cmd.append("PYTEST_EXACT_AUDIT=0")
+        if not skip_audit:
+            cmd.append("PYTEST_SKIP_AUDIT=0")
     return cmd
 
 
@@ -445,7 +459,7 @@ def collect_tests(
     wrapper = run_dir / "collection.wrapper.py"
     nodes_path.unlink(missing_ok=True)
     write_collector_wrapper(wrapper, tools.python, nodes_path)
-    argv = make_cmd("test", tools, str(wrapper))
+    argv = make_cmd("test", tools, str(wrapper), skip_audit=False)
     rc = run_logged(argv, cwd, log_path, timeout_seconds=timeout_seconds)
     try:
         nodeids = json.loads(nodes_path.read_text(encoding="utf-8"))
@@ -729,6 +743,7 @@ def initial_receipt(
             "pytest interaction effects across segment boundaries are not measured",
             "passed segments are not rerun on resume, so the receipt is of a segmented run rather than one continuous pytest process",
             "pytest is entered through pytest.main in a generated wrapper with a passive outcome-reporter plugin, not through the console script alone",
+            "PYTEST_EXACT_AUDIT=0 disables the whole-collection exact-coverage audit in the Makefile test recipe; the skip-composition audit still runs against each executed segment report because it compares no collection, while the collection-only preflight sets PYTEST_SKIP_AUDIT=0 because it writes no testcase rows",
             "the pytest cache provider is disabled in every collection and segment process",
             "collection is run as a preflight before the validate steps and again on every resume; the segmented artifact is therefore not a bit-for-bit rehearsal of validate ordering",
             "a process killed in a way that cannot write state is discovered only when resume or harvest finds a segment still marked running",
