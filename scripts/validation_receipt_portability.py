@@ -20,12 +20,28 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+try:
+    from scripts.validation_receipt_shape import (
+        portable_package_shape_problems,
+        revision2_raw_shape_problems,
+    )
+except ModuleNotFoundError:  # importlib direct-file loading in tests
+    _shape_spec = importlib.util.spec_from_file_location(
+        "_validation_receipt_shape", Path(__file__).with_name("validation_receipt_shape.py")
+    )
+    assert _shape_spec is not None and _shape_spec.loader is not None
+    _shape_module = importlib.util.module_from_spec(_shape_spec)
+    _shape_spec.loader.exec_module(_shape_module)
+    portable_package_shape_problems = _shape_module.portable_package_shape_problems
+    revision2_raw_shape_problems = _shape_module.revision2_raw_shape_problems
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_REL = "data/manifests/validation_receipt_portability.json"
@@ -34,6 +50,7 @@ SCHEMA = "contabench.validation_receipt_portability.v1"
 RECEIPT_SCHEMA = "contabench.validate_receipt.v1"
 PORTABLE_SCHEMA = "contabench.validate_receipt_portable.v1"
 ENVIRONMENT_SCHEMA = "contabench.validate_receipt_environment.v1"
+PROGRESS_SCHEMA = "contabench.validate_receipt_progress.v1"
 EVIDENCE_CLASS = "local_noncryptographic_controlled_environment"
 
 
@@ -116,7 +133,7 @@ def portable_log_name_valid(sha: str, log: dict[str, Any]) -> bool:
     match = re.fullmatch(r"([0-9a-f]{40})\.attempt-([1-9][0-9]*)\.log\.gz", name)
     if match is None or match.group(1) != sha:
         return False
-    return int(match.group(2)) == log.get("attempt")
+    return type(log.get("attempt")) is int and int(match.group(2)) == log.get("attempt")
 
 
 def verify_package(
@@ -141,6 +158,9 @@ def verify_package(
             "validation_rc": None,
             "evidence_class": None,
         }
+    problems.extend(
+        "portable package shape: " + problem for problem in portable_package_shape_problems(package)
+    )
     if package.get("schema") != PORTABLE_SCHEMA:
         problems.append("the package is not a portable validate-receipt package")
     sha = package.get("commit")
@@ -162,6 +182,9 @@ def verify_package(
             raw = None
             problems.append("the raw receipt is not readable")
     if raw is not None:
+        problems.extend(
+            "raw receipt shape: " + problem for problem in revision2_raw_shape_problems(raw)
+        )
         if raw.get("schema") != RECEIPT_SCHEMA:
             problems.append("the raw receipt is not a validate receipt")
         for key in ("commit", "tree", "command", "rc", "mode"):
@@ -176,10 +199,31 @@ def verify_package(
             problems.append(
                 "the raw receipt does not use the portable receipt-directory-relative progress binding"
             )
+        if progress.get("schema") != PROGRESS_SCHEMA:
+            problems.append("the raw receipt progress binding is not the progress schema")
+        if type(progress.get("attempt")) is not int or progress.get("attempt", 0) < 1:
+            problems.append("the raw receipt progress attempt is not a positive integer")
+        if (
+            type(progress.get("interrupted_attempts_before_this_one")) is not int
+            or progress.get("interrupted_attempts_before_this_one", -1) < 0
+        ):
+            problems.append(
+                "the raw receipt interrupted-attempt count is not a non-negative integer"
+            )
         if sanitized_copy != raw:
             problems.append("the sanitized copy is not exactly the machine-independent raw receipt")
         if raw.get("receipt_format_revision") != 2:
             problems.append("the raw receipt is not a revision-2 controlled-environment receipt")
+        if type(raw.get("rc")) is not int:
+            problems.append("the raw receipt does not record the exit code as an integer")
+        if type(package.get("rc")) is not int:
+            problems.append("the package does not restate the exit code as an integer")
+        if raw.get("mode") not in {"scratch_clone", "in_place"}:
+            problems.append("the raw receipt names a mode outside the controlled receipt modes")
+        if raw.get("clean_before") is not True:
+            problems.append("the raw receipt does not record a clean tree before validation")
+        if raw.get("clean_after") is not True:
+            problems.append("the raw receipt does not record a clean tree after validation")
         if raw.get("evidence_class") != EVIDENCE_CLASS:
             problems.append(
                 "the raw receipt does not name the local noncryptographic controlled-environment class"
@@ -203,6 +247,16 @@ def verify_package(
             problems.append(
                 "the package progress binding is not the raw receipt's progress attempt"
             )
+        package_progress = package.get("progress", {})
+        if type(package_progress.get("attempt")) is not int:
+            problems.append("the package progress attempt is not an integer")
+        if type(package.get("log", {}).get("attempt")) is not int:
+            problems.append("the package compressed-log attempt is not an integer")
+        if (
+            type(package_progress.get("interrupted_attempts_before_this_one")) is not int
+            or package_progress.get("interrupted_attempts_before_this_one", -1) < 0
+        ):
+            problems.append("the package interrupted-attempt count is not a non-negative integer")
         if package.get("writer", {}).get("receipt_format_revision") != raw.get(
             "receipt_format_revision"
         ):
@@ -256,6 +310,8 @@ def verify_package(
         compressed = compressed_log_path.read_bytes()
         if sha256_bytes(compressed) != log.get("compressed_sha256"):
             problems.append("the compressed-log digest does not match")
+        if len(compressed) != log.get("compressed_bytes"):
+            problems.append("the compressed-log byte count does not match")
         try:
             uncompressed = gzip.decompress(compressed)
         except OSError:
@@ -358,6 +414,7 @@ def inventory(repo: Path = ROOT) -> tuple[list[dict[str, Any]], list[str]]:
 def input_hashes(repo: Path, rows: list[dict[str, Any]]) -> dict[str, str]:
     paths = [
         repo / "scripts/validation_receipt_portability.py",
+        repo / "scripts/validation_receipt_shape.py",
         repo / "scripts/integration_gate.py",
     ]
     for row in rows:

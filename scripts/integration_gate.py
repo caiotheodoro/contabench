@@ -59,6 +59,7 @@ import datetime
 import fnmatch
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -2135,19 +2136,68 @@ def portable_package_boundary_valid(package: dict) -> bool:
 
 
 def portable_package_matches_raw(package: dict, raw: dict) -> bool:
-    """Whether the companion restates exactly the revision-2 raw receipt it binds."""
+    """Whether the companion restates exactly a well-formed revision-2 raw receipt."""
+    try:
+        from scripts.validation_receipt_shape import (
+            portable_package_shape_problems,
+            revision2_raw_shape_problems,
+        )
+    except ModuleNotFoundError:  # importlib direct-file loading in tests
+        shape_spec = importlib.util.spec_from_file_location(
+            "_validation_receipt_shape", Path(__file__).with_name("validation_receipt_shape.py")
+        )
+        assert shape_spec is not None and shape_spec.loader is not None
+        shape_module = importlib.util.module_from_spec(shape_spec)
+        shape_spec.loader.exec_module(shape_module)
+        portable_package_shape_problems = shape_module.portable_package_shape_problems
+        revision2_raw_shape_problems = shape_module.revision2_raw_shape_problems
+
+    if revision2_raw_shape_problems(raw) or portable_package_shape_problems(package):
+        return False
     if raw.get("receipt_format_revision") != RECEIPT_FORMAT_REVISION:
+        return False
+    if type(raw.get("rc")) is not int:
+        return False
+    if raw.get("mode") not in {"scratch_clone", "in_place"}:
+        return False
+    if raw.get("clean_before") is not True or raw.get("clean_after") is not True:
         return False
     for key in ("commit", "tree", "command", "rc", "mode"):
         if package.get(key) != raw.get(key):
             return False
     progress = raw.get("progress", {})
+    if (
+        progress.get("file") != f"progress/{raw.get('commit')}.json"
+        or progress.get("machine_local_path_recorded") is not False
+        or progress.get("schema") != PROGRESS_SCHEMA
+        or type(progress.get("attempt")) is not int
+        or progress.get("attempt", 0) < 1
+        or type(progress.get("interrupted_attempts_before_this_one")) is not int
+        or progress.get("interrupted_attempts_before_this_one", -1) < 0
+    ):
+        return False
+    if type(package.get("rc")) is not int:
+        return False
+    package_progress = package.get("progress", {})
+    package_log = package.get("log", {})
+    if (
+        type(package_progress.get("attempt")) is not int
+        or type(package_progress.get("interrupted_attempts_before_this_one")) is not int
+        or package_progress.get("interrupted_attempts_before_this_one", -1) < 0
+        or type(package_log.get("attempt")) is not int
+    ):
+        return False
     sanitized = json.loads(json.dumps(raw))
     return (
         package.get("raw_receipt", {}).get("sanitized_copy") == sanitized
         and package.get("environment") == raw.get("environment")
         and package.get("log", {}).get("attempt") == progress.get("attempt")
         and package.get("progress", {}).get("attempt") == progress.get("attempt")
+        and package.get("progress", {}).get("schema") == progress.get("schema")
+        and package.get("progress", {}).get("machine_local_path_recorded")
+        == progress.get("machine_local_path_recorded")
+        and package.get("progress", {}).get("interrupted_attempts_before_this_one")
+        == progress.get("interrupted_attempts_before_this_one")
         and package.get("writer", {}).get("receipt_format_revision")
         == raw.get("receipt_format_revision")
     )
@@ -2165,7 +2215,7 @@ def portable_log_name_valid(sha: str, log: dict) -> bool:
     match = re.fullmatch(r"([0-9a-f]{40})\.attempt-([1-9][0-9]*)\.log\.gz", name)
     if match is None or match.group(1) != sha:
         return False
-    return int(match.group(2)) == log.get("attempt")
+    return type(log.get("attempt")) is int and int(match.group(2)) == log.get("attempt")
 
 
 def receipt_tree_problems(repo: Path) -> list[str]:
@@ -2301,6 +2351,10 @@ class Toy:
         self.write("value.txt", "good\n")
         self.write(".gitignore", "__pycache__/\n.pytest_cache/\n")
         self.write(SCRIPT_REL, (ROOT / SCRIPT_REL).read_text(encoding="utf-8"))
+        self.write(
+            "scripts/validation_receipt_shape.py",
+            (ROOT / "scripts/validation_receipt_shape.py").read_text(encoding="utf-8"),
+        )
         self.write(GATE_REL, (ROOT / GATE_REL).read_text(encoding="utf-8"))
         self.commit("base")
         # The real gate names the wave-8 base by hash. The toy cannot know its root hash before

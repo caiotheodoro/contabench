@@ -314,3 +314,46 @@ def test_a_validate_log_collision_starts_no_process_and_is_not_a_validation_fail
     assert attempt["interruption"]["kind"] == "log_path_collision"
     assert attempt["interruption"]["validation_failure"] is False
     assert attempt["log_written"] is False
+
+
+def test_portable_adoption_matching_refuses_a_consistently_malformed_raw_receipt() -> None:
+    sha = "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a"
+    receipt_dir = ROOT / "data" / "integration" / "validate_receipts"
+    raw = json.loads((receipt_dir / f"{sha}.json").read_text(encoding="utf-8"))
+    package = json.loads((receipt_dir / f"{sha}.portable.json").read_text(encoding="utf-8"))
+    assert ig.portable_package_matches_raw(package, raw) is True
+
+    for key, value in (
+        ("rc", "2"),
+        ("mode", "synthetic_mode"),
+        ("clean_before", False),
+        ("clean_after", False),
+    ):
+        mutated_raw = json.loads(json.dumps(raw))
+        mutated_package = json.loads(json.dumps(package))
+        mutated_raw[key] = value
+        mutated_package[key] = value
+        mutated_package["raw_receipt"]["sanitized_copy"] = mutated_raw
+        assert ig.portable_package_matches_raw(mutated_package, mutated_raw) is False, key
+
+    mutated_raw = json.loads(json.dumps(raw))
+    mutated_package = json.loads(json.dumps(package))
+    mutated_raw["progress"]["machine_local_path_recorded"] = True
+    mutated_package["raw_receipt"]["sanitized_copy"] = mutated_raw
+    assert ig.portable_package_matches_raw(mutated_package, mutated_raw) is False
+
+    mutated_raw = json.loads(json.dumps(raw))
+    mutated_package = json.loads(json.dumps(package))
+    mutated_raw["progress"]["attempt"] = True
+    mutated_package["log"]["attempt"] = True
+    mutated_package["progress"]["attempt"] = True
+    mutated_package["raw_receipt"]["sanitized_copy"] = mutated_raw
+    assert ig.portable_package_matches_raw(mutated_package, mutated_raw) is False
+
+    mutated_raw = json.loads(json.dumps(raw))
+    mutated_package = json.loads(json.dumps(package))
+    mutated_raw["python"] = 1
+    mutated_raw["environment"]["host"]["system"] = 1
+    mutated_package["environment"] = mutated_raw["environment"]
+    mutated_package["raw_receipt"]["sanitized_copy"] = mutated_raw
+    assert ig.portable_package_matches_raw(mutated_package, mutated_raw) is False
