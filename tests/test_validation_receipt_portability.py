@@ -88,62 +88,71 @@ def _canonical_gzip(data: bytes) -> bytes:
 
 
 def _write_synthetic_package(tmp_path: Path, *, rc: int = 0) -> Path:
+    """Write a well-shaped synthetic revision-2 pair for HEAD in a temporary directory."""
     sha = _git("rev-parse", "HEAD")
     tree = _git("rev-parse", "HEAD^{tree}")
-    environment = {
-        "schema": vp.ENVIRONMENT_SCHEMA,
-        "environment_control": {
-            "kind": "controlled_allowlist_not_sterile",
-            "values_recorded": False,
-            "dropped_variable_names_recorded": False,
-        },
-        "boundary": {"sterile_environment": False, "scratch_is_not_sterile": True},
+    template_sha = "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a"
+    receipt_dir = ROOT / "data" / "integration" / "validate_receipts"
+    raw = json.loads((receipt_dir / f"{template_sha}.json").read_text(encoding="utf-8"))
+    package = json.loads(
+        (receipt_dir / f"{template_sha}.portable.json").read_text(encoding="utf-8")
+    )
+
+    environment = raw["environment"]
+    environment["boundary"]["source"] = {
+        "class": "scratch_clone_exact_git_tree",
+        "exact_git_tree": True,
+        "working_tree_might_contain_ignored_files": False,
     }
-    raw = {
-        "schema": vp.RECEIPT_SCHEMA,
-        "receipt_format_revision": 2,
-        "evidence_class": vp.EVIDENCE_CLASS,
-        "hosted_evidence": False,
-        "cryptographic_authenticity": False,
-        "sterile_environment": False,
-        "commit": sha,
-        "tree": tree,
-        "command": "make validate",
-        "rc": rc,
-        "mode": "scratch_clone",
-        "clean_before": True,
-        "clean_after": True,
-        "environment": environment,
-        "progress": {
-            "file": f"progress/{sha}.json",
-            "machine_local_path_recorded": False,
-            "attempt": 1,
-        },
+    environment["boundary"]["toolchain"] = {
+        "class": "recorder_tools_injected_into_scratch_clone",
+        "fresh_environment_constructed": False,
+        "integrator_tool_environment_used": True,
     }
+    raw.update(
+        {
+            "commit": sha,
+            "tree": tree,
+            "command": "make validate",
+            "rc": rc,
+            "mode": "scratch_clone",
+            "clean_before": True,
+            "clean_after": True,
+        }
+    )
+    raw["progress"].update({"file": f"progress/{sha}.json", "attempt": 1})
     raw_text = json.dumps(raw, indent=2) + "\n"
     raw_path = tmp_path / f"{sha}.json"
     raw_path.write_text(raw_text, encoding="utf-8")
+
     log_bytes = b"validate output\ncomplete\n"
     compressed = _canonical_gzip(log_bytes)
     log_name = f"{sha}.attempt-1.log.gz"
     (tmp_path / log_name).write_bytes(compressed)
-    sanitized = json.loads(json.dumps(raw))
-    package = {
-        "schema": vp.PORTABLE_SCHEMA,
-        "commit": sha,
-        "tree": tree,
-        "command": "make validate",
-        "rc": rc,
-        "mode": "scratch_clone",
-        "writer": {"receipt_format_revision": 2},
-        "progress": {"attempt": 1},
-        "raw_receipt": {
+
+    package.update(
+        {
+            "commit": sha,
+            "tree": tree,
+            "command": "make validate",
+            "rc": rc,
+            "mode": "scratch_clone",
+            "environment": environment,
+        }
+    )
+    package["raw_receipt"].update(
+        {
+            "file_name": f"{sha}.json",
             "sha256": _sha256(raw_text.encode()),
             "bytes": len(raw_text.encode()),
-            "sanitized_copy": sanitized,
-        },
-        "log": {
+            "sanitized_copy": json.loads(json.dumps(raw)),
+        }
+    )
+    package["progress"].update({"attempt": 1, "interrupted_attempts_before_this_one": 0})
+    package["log"].update(
+        {
             "attempt": 1,
+            "uncompressed_file_name": f"{sha}.attempt-1.log",
             "portable_file_name": log_name,
             "compressed_sha256": _sha256(compressed),
             "compressed_bytes": len(compressed),
@@ -151,13 +160,8 @@ def _write_synthetic_package(tmp_path: Path, *, rc: int = 0) -> Path:
             "uncompressed_bytes": len(log_bytes),
             "uncompressed_lines": len(log_bytes.splitlines()),
             "complete_output": True,
-        },
-        "environment": environment,
-        "usage_controls": {"evidence_class": vp.EVIDENCE_CLASS},
-        "noncryptographic": True,
-        "hosted_evidence": False,
-        "sterile_environment": False,
-    }
+        }
+    )
     path = tmp_path / f"{sha}.portable.json"
     path.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
     return path
@@ -315,3 +319,105 @@ def test_verify_file_refuses_digest_or_git_binding_substitution(tmp_path: Path) 
     verdict = vp.verify_package(package, repo=ROOT)
     assert verdict["valid"] is False
     assert any("compressed-log digest" in problem for problem in verdict["problems"])
+
+
+def _rewrite_receipt_pair(package: Path, mutate) -> None:
+    """Apply the same well-formed-looking mutation to a raw receipt and its package."""
+    doc = json.loads(package.read_text(encoding="utf-8"))
+    sha = doc["commit"]
+    raw_path = package.with_name(f"{sha}.json")
+    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    mutate(raw, doc)
+    raw_text = json.dumps(raw, indent=2) + "\n"
+    raw_path.write_text(raw_text, encoding="utf-8")
+    doc["raw_receipt"]["sha256"] = _sha256(raw_text.encode())
+    doc["raw_receipt"]["bytes"] = len(raw_text.encode())
+    doc["raw_receipt"]["sanitized_copy"] = raw
+    package.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
+def test_verify_file_refuses_a_consistently_malformed_raw_receipt(tmp_path: Path) -> None:
+    cases = [
+        ("rc", "2", "exit code as an integer"),
+        ("mode", "synthetic_mode", "outside the controlled receipt modes"),
+        ("clean_before", False, "clean tree before validation"),
+        ("clean_after", False, "clean tree after validation"),
+    ]
+    for key, value, expected in cases:
+        case_dir = tmp_path / key
+        case_dir.mkdir()
+        package = _write_synthetic_package(case_dir, rc=2)
+
+        def mutate(raw: dict, doc: dict, key=key, value=value) -> None:
+            raw[key] = value
+            if key in doc:
+                doc[key] = value
+
+        _rewrite_receipt_pair(package, mutate)
+        verdict = vp.verify_package(package, repo=ROOT)
+        assert verdict["valid"] is False, key
+        assert any(expected in problem for problem in verdict["problems"]), (
+            key,
+            verdict["problems"],
+        )
+
+
+def test_verify_file_refuses_wrong_scalar_types_in_a_consistent_pair(tmp_path: Path) -> None:
+    cases = [
+        (("python",), 1, "python is not a string"),
+        (("started_utc",), 1, "started_utc is not a UTC second timestamp"),
+        (("tail",), "not-a-list", "tail is not a list of strings"),
+        (("environment", "host", "system"), 1, "host.system is not a string"),
+        (
+            ("environment", "tools", "python", "executable_bytes"),
+            "1",
+            "executable_bytes is not an integer",
+        ),
+        (
+            ("environment", "boundary", "source", "exact_git_tree"),
+            1,
+            "exact_git_tree is not a boolean",
+        ),
+    ]
+    for index, (path, value, expected) in enumerate(cases):
+        case_dir = tmp_path / str(index)
+        case_dir.mkdir()
+        package = _write_synthetic_package(case_dir, rc=2)
+
+        def mutate(raw: dict, doc: dict, path=path, value=value) -> None:
+            node = raw
+            for key in path[:-1]:
+                node = node[key]
+            node[path[-1]] = value
+
+        _rewrite_receipt_pair(package, mutate)
+        verdict = vp.verify_package(package, repo=ROOT)
+        assert verdict["valid"] is False, path
+        assert any(expected in problem for problem in verdict["problems"]), (
+            path,
+            verdict["problems"],
+        )
+
+
+def test_verify_file_refuses_boolean_attempts_in_a_consistent_pair(tmp_path: Path) -> None:
+    package = _write_synthetic_package(tmp_path)
+
+    def mutate(raw: dict, doc: dict) -> None:
+        raw["progress"]["attempt"] = True
+        doc["progress"]["attempt"] = True
+        doc["log"]["attempt"] = True
+
+    _rewrite_receipt_pair(package, mutate)
+    verdict = vp.verify_package(package, repo=ROOT)
+    assert verdict["valid"] is False
+    assert any("progress attempt" in problem for problem in verdict["problems"])
+
+
+def test_verify_file_refuses_a_wrong_compressed_byte_count(tmp_path: Path) -> None:
+    package = _write_synthetic_package(tmp_path)
+    doc = json.loads(package.read_text(encoding="utf-8"))
+    doc["log"]["compressed_bytes"] += 1
+    package.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    verdict = vp.verify_package(package, repo=ROOT)
+    assert verdict["valid"] is False
+    assert any("compressed-log byte count" in problem for problem in verdict["problems"])

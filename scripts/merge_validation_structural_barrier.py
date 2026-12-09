@@ -53,6 +53,7 @@ INPUT_RELS = (
     "Makefile",
     "scripts/decision_scope.py",
     "scripts/integration_gate.py",
+    "scripts/validation_receipt_shape.py",
     "scripts/merge_validation_backfill.py",
     "scripts/merge_validation_structural_barrier.py",
     "tests/test_decision_scope.py",
