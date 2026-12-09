@@ -2,25 +2,25 @@
   "schema": "contabench.ci_recursive_conversion_readiness.v3",
   "what": "Exact offline inventory and fail-closed readiness state of the committed temporary recursive-CI rows. It is not hosted evidence, exact evidence, validation, permission to fetch, or a conversion. The same-commit storage preflight reads the displacement packet but decides it never. Input references use the one-line path#sha256 form so the CI receipt digest-holder reader can audit which recording inputs the artifact prints.",
   "input_files": {
-    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:14726dd3260c98c89aa259e60edbc4cfcfd340f071f64a03e7dc16d9ef642b67",
-    "receipt": "data/manifests/ci_receipt.json#sha256:0776db50844ebd0a4c1fd2e98ad3633d63843c1a3819352ae184fbc23db9184b",
-    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:87be285d4c906dbb3f346f35cbd997ec71bb08066c02b0966ee3cc6044600e10",
-    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:b4206326ad523f7e9a66e6515be5a99752d3113e07ea267a8fd4845dc8eda452",
-    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:fc184719fb6fcfd763bd3b7949d3a23390463c538a57dd3b2ef620ef00ac0850"
+    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:6b7ff19f7713bf0028b2f2e1124b353656be53c31387dae10186e020ab02ff54",
+    "receipt": "data/manifests/ci_receipt.json#sha256:949e76e35da2dca0cee31811d998f8b627fc150f3400f55a4831f255e96bdf8e",
+    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:8c2e4d96bb27504c510397e5965f0c679945bb01b76fbb1cbee520864e3b2c49",
+    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:38cfde3460460b23bd1c764850a25a1d2057ee3874709d366ef0d08f0c0a6ab2",
+    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:17f889927495156fd68879edd8be3376e4d7aab7939e0142cd53bdf0b41b8501"
   },
   "ledger_input_state": {
-    "fetched_at": "2026-12-09T20:40:54Z",
-    "n_runs": 376
+    "fetched_at": "2026-12-09T22:40:17Z",
+    "n_runs": 377
   },
   "inventory": {
-    "n_temporary_rows": 87,
+    "n_temporary_rows": 88,
     "counts_by_conclusion": {
       "cancelled": 20,
-      "failure": 67
+      "failure": 68
     },
     "counts_by_matrix_shape": {
       "all_jobs_cancelled": 15,
-      "all_jobs_failure": 60,
+      "all_jobs_failure": 61,
       "one_job_cancelled_one_job_failure": 9,
       "one_job_cancelled_one_job_success": 3
     },
@@ -5171,18 +5171,77 @@
         },
         "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
         "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
+      },
+      {
+        "run_id": 48410104213,
+        "head_sha": "ece0beb6c567b13022fe85e6adec0000a0b70c91",
+        "conclusion": "failure",
+        "stated_in": "DECISIONS.md D307; ISSUES.md issue 16",
+        "head_branch": "contabench-wave21-integrated",
+        "created_at": "2026-12-09T21:31:30Z",
+        "typed_prose_claim_present": true,
+        "exact_observation_present": false,
+        "ledger_projection": {
+          "matrix_shape": "all_jobs_failure",
+          "job_conclusions": {
+            "validate (3.12)": "failure",
+            "validate (3.15)": "failure"
+          },
+          "failed_test_projection": "at_least_one_failed_test_named_in_ledger_projection",
+          "pytest_failure_error_progress_markers": {
+            "validate (3.12)": 1,
+            "validate (3.15)": 1
+          },
+          "timeout_state": "not_applicable_no_cancelled_run_or_job_in_projection",
+          "unread_detail_state": "unknown: neither a job log nor an annotation is exact committed evidence for this row",
+          "projection_not_evidence": true
+        },
+        "green_strict_descendants_in_committed_receipt": [],
+        "same_commit_storage_preflight": {
+          "state": "ordinary_storage_shape_under_current_rule",
+          "row_is_latest_listed_run": true,
+          "latest_listed_run": {
+            "run_id": 48410104213,
+            "head_sha": "ece0beb6c567b13022fe85e6adec0000a0b70c91",
+            "conclusion": "failure",
+            "head_branch": "contabench-wave21-integrated",
+            "created_at": "2026-12-09T21:31:30Z",
+            "job_conclusions": {
+              "validate (3.12)": "failure",
+              "validate (3.15)": "failure"
+            },
+            "ledger_projection_not_evidence": true
+          },
+          "canonical_observation_in_committed_receipt": null,
+          "same_conversion_run_ids_of_this_commit_in_temporary_scope": [
+            48410104213
+          ],
+          "required_exact_evidence_to_complete_latest": null,
+          "owner_decision_required_before_write": false,
+          "owner_question_id": null,
+          "mechanical_refusal_under_current_storage_rule": null,
+          "projected_write_mode_if_refusal_is_resolved": "canonical",
+          "preflight_not_network_or_evidence": true
+        },
+        "permanent_cancellation_kind": {
+          "holds_now": false,
+          "why_not_or_not_applicable": "the run concluded failure, not cancelled",
+          "conditional_boundary": "only a whole-cancelled run whose every job concluded cancelled with no failed test or pytest failure/error progress marker read and whose ledger lists a later same-branch run may use the permanent cancellation kind; a partial cancellation, mixed matrix, failure, timeout, unfinished run or unknown completion may not"
+        },
+        "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+        "conversion_requirement_if_candidate_becomes_exactly_green": "exact_fetch_required_after_every_external_precondition"
       }
     ]
   },
   "conversion_storage_preflight": {
     "state": "blocked_owner_displacement_decision_null",
-    "n_temporary_rows": 87,
+    "n_temporary_rows": 88,
     "counts_by_state": {
       "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
-      "ordinary_storage_shape_under_current_rule": 85,
+      "ordinary_storage_shape_under_current_rule": 86,
       "requires_exact_green_evidence_of_latest_in_same_conversion": 1
     },
-    "n_rows_ordinary_storage_shape": 85,
+    "n_rows_ordinary_storage_shape": 86,
     "n_owner_displacement_blocking_rows": 1,
     "owner_displacement_blocking_rows": [
       {
@@ -5251,7 +5310,7 @@
       "question_id": "ci-run-displacement-policy",
       "owner": "operator",
       "packet_file": "data/integration/ci_run_displacement_operator_packet.json",
-      "packet_input": "data/integration/ci_run_displacement_operator_packet.json#sha256:fc184719fb6fcfd763bd3b7949d3a23390463c538a57dd3b2ef620ef00ac0850",
+      "packet_input": "data/integration/ci_run_displacement_operator_packet.json#sha256:17f889927495156fd68879edd8be3376e4d7aab7939e0142cd53bdf0b41b8501",
       "decision": null,
       "decision_is_null": true,
       "recording_surface": "a dated DECISIONS.md entry plus the code/test change it names",
@@ -5265,15 +5324,15 @@
     "claimed_outside_ledger_rows": [],
     "n_unjustified_ledger_rows": 0,
     "unjustified_ledger_rows": [],
-    "n_rows_in_offline_conversion_scope": 87,
+    "n_rows_in_offline_conversion_scope": 88,
     "boundary_rule": "a typed claim outside the ledger and an unjustified ledger row are recording debt in the offline conversion scope, but neither is exact evidence; an unfinished run is not claimable and is not typed as a conclusion"
   },
   "overall_readiness": {
     "state": "blocked_no_green_strict_descendant_in_committed_receipt",
-    "n_rows_blocked": 87,
+    "n_rows_blocked": 88,
     "n_rows_with_green_strict_descendant": 0,
     "conversion_executed_by_this_reader": false,
-    "ledger_boundary": "the committed ledger was fetched at 2026-12-09T20:40:54Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
+    "ledger_boundary": "the committed ledger was fetched at 2026-12-09T22:40:17Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
   },
   "execution_preconditions": [
     {

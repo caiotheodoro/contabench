@@ -2977,12 +2977,6 @@
       "kind": "reversal:hash_holder"
     },
     {
-      "artifact": "data/manifests/evidence_provenance.json",
-      "dependent": "strict-policy-walkback-consequences",
-      "detail": "make evidence-provenance",
-      "kind": "reversal:hash_holder"
-    },
-    {
       "artifact": "data/manifests/gold_hashes.json",
       "dependent": "strict-policy-walkback-consequences",
       "detail": "make manifests",
@@ -3232,12 +3226,12 @@
     "operator_decision_register": {
       "bytes": 93504,
       "path": "data/manifests/operator_decision_register.json",
-      "sha256": "99c1cdc33316af17f38708ca319e9f298c3b84cd3c04033a054564e860716aff"
+      "sha256": "e47618fa5391b321a54c3dec70c551fba8ec73d62644721619a26e381711e360"
     },
     "operator_evidence_endgame": {
       "bytes": 523812,
       "path": "data/manifests/operator_evidence_endgame.json",
-      "sha256": "4e8f30c84f1d625b1a435f57a2deab9c6de89cccd33469978b01577ed8313aa6"
+      "sha256": "b4ca572db30a31f46eb8a2f318eb342e0b88f749bba2b0acdff80e8d4ee53135"
     },
     "review_blind_minimum": {
       "bytes": 166232,
@@ -3247,22 +3241,22 @@
     "review_operator_packet": {
       "bytes": 60093,
       "path": "data/manifests/review_operator_packet.json",
-      "sha256": "237ffa17f08705902c3c8b62d6e88dcc065b0247412bcb75bd094299d7a9a9f9"
+      "sha256": "2926f83c490093a926f90dae9aa6af6e052795242678ecb33397c71bad0d14ca"
     },
     "strict_decision_evidence": {
-      "bytes": 101153,
+      "bytes": 100148,
       "path": "data/manifests/strict_json_decision_evidence.json",
-      "sha256": "2ad098cdb42e7203a421e24fe09d9027db61389eb4773cb3974dab8df8f74f1f"
+      "sha256": "f851f09e92d5d0937ab8594f2d5eaa9f7e03ba514ba0c9d539eb204050ac1259"
     },
     "strict_pair_readiness": {
       "bytes": 30643,
       "path": "data/manifests/strict_json_unwalked_pair_execution_readiness.json",
-      "sha256": "ce8353b084aeca2e2008cb8480a2a3c695e576492bbfb7eddfa7bce300438106"
+      "sha256": "c2602071bcb5870e2b501aae553ad1e683fbdc43acbeb57fb609b64c718c7506"
     },
     "strict_policy_consequences": {
-      "bytes": 142632,
+      "bytes": 141689,
       "path": "data/manifests/strict_json_policy_consequences.json",
-      "sha256": "a2c1d5256f3a8e5c8c72bae4695024035f7d6fa11020d6ac888654a7168b44db"
+      "sha256": "6bdcb013b67e299d3b6549537570f32dc61c3571c9796fdbc709f0f17ca5d883"
     },
     "strict_signoff": {
       "bytes": 517,
@@ -3286,7 +3280,7 @@
   "overall": {
     "complete": false,
     "counts": {
-      "artifact_dependency_edges": 528,
+      "artifact_dependency_edges": 527,
       "by_answer_state": {
         "unanswered_in_committed_ledger": 58,
         "undecided": 37,
@@ -3298,11 +3292,11 @@
         "legal_professional_source": 46,
         "operator_decision_register": 37
       },
-      "dependency_artifacts": 86,
+      "dependency_artifacts": 85,
       "exact_question_rows": 100,
       "h4_rows_unsigned": 5,
       "legal_questions_unanswered_in_committed_ledger": 58,
-      "local_dependency_artifacts": 86,
+      "local_dependency_artifacts": 85,
       "operator_rows_undecided": 37,
       "reversal_surface_rows": 24,
       "reversal_surface_rows_by_domain": {
@@ -13307,18 +13301,6 @@
           "level": 2,
           "through": "the hash of a file that holds it",
           "written_by": "make evidence-completion-matrix"
-        },
-        {
-          "artifact": "data/manifests/evidence_provenance.json",
-          "follows": [
-            "amount_parser_file",
-            "envelope_parser_file",
-            "t1_real_rows",
-            "t1_real_summaries"
-          ],
-          "level": 3,
-          "through": "the hash of a file that holds it",
-          "written_by": "make evidence-provenance"
         },
         {
           "artifact": "data/manifests/gold_hashes.json",

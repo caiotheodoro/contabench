@@ -22,7 +22,7 @@ This atlas is not evidence, permission, an execution order or a decision. It doe
 | Legal questions unanswered in the committed ledger | 58 |
 | H4 rows unsigned | 5 |
 | Reversal/hard-stop surface rows | 24 |
-| Artifact dependency edges | 528 |
+| Artifact dependency edges | 527 |
 
 ## Reversal and hard-stop surfaces
 
@@ -50,7 +50,7 @@ This atlas is not evidence, permission, an execution order or a decision. It doe
 | `strict-walk-reversal-envelope_object_first_then_text` | `strict_parsing_unwalked_pairs_and_signoff` | parser_policy_walk_reversed_in_scratch | 8 reversal steps, failures=0, every_byte_as_before=true |
 | `strict-walk-reversal-envelope_one_object_bare_or_fenced` | `strict_parsing_unwalked_pairs_and_signoff` | parser_policy_walk_reversed_in_scratch | 8 reversal steps, failures=0, every_byte_as_before=true |
 | `strict-walk-reversal-string_only_and_one_object_bare_or_fenced` | `strict_parsing_unwalked_pairs_and_signoff` | parser_policy_walk_reversed_in_scratch | 9 reversal steps, failures=0, every_byte_as_before=true |
-| `strict-policy-walkback-consequences` | `strict_parsing_unwalked_pairs_and_signoff` | walkback_artifact_dependency_matrix | 29 hash-holder files; 5 things not restored |
+| `strict-policy-walkback-consequences` | `strict_parsing_unwalked_pairs_and_signoff` | walkback_artifact_dependency_matrix | 28 hash-holder files; 5 things not restored |
 | `h4-signoff-withdrawal-rehearsal` | `h4_reading_signoff` | signature_withdrawal_rehearsal_only | 36 of 72 rehearsed paths; current signoff unsigned |
 
 ## Exact operator decision questions

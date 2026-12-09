@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "what": "Projection, written by scripts/ci_receipt.py fetch, of every run of .github/workflows/validate.yml the GitHub Actions API listed for caiotheodoro/contabench at fetched_at. Not the raw API response: the fields kept are the ones below. failed_subtarget, failed_tests and pytest_progress are read from the log of a job that did not succeed, which is not stored; for a cancelled job failed_subtarget is the sub-target that was running when the job was cancelled, not one that failed, and pytest failure/error progress markers are failure signals even when no final failed-test summary was reached.",
-  "fetched_at": "2026-12-09T20:40:54Z",
+  "fetched_at": "2026-12-09T22:40:17Z",
   "runs": [
     {
       "id": 46576852079,
@@ -23712,6 +23712,62 @@
             ".": 3780,
             "s": 9,
             "F": 8,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 48410104213,
+      "run_number": 377,
+      "run_attempt": 1,
+      "event": "push",
+      "head_branch": "contabench-wave21-integrated",
+      "head_sha": "ece0beb6c567b13022fe85e6adec0000a0b70c91",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T21:31:30Z",
+      "html_url": "https://github.com/caiotheodoro/contabench/actions/runs/48410104213",
+      "jobs": [
+        {
+          "id": 148683028175,
+          "name": "validate (3.12)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_temporary_rows_decision_packet.py::test_committed_packet_and_document_are_what_the_builder_gives"
+          ],
+          "pytest_progress": {
+            ".": 3787,
+            "s": 9,
+            "F": 1,
+            "E": 0,
+            "x": 2,
+            "X": 0
+          }
+        },
+        {
+          "id": 148683028754,
+          "name": "validate (3.15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "failed_steps": [
+            "make validate"
+          ],
+          "failed_subtarget": "test",
+          "failed_tests": [
+            "tests/test_ci_temporary_rows_decision_packet.py::test_committed_packet_and_document_are_what_the_builder_gives"
+          ],
+          "pytest_progress": {
+            ".": 3787,
+            "s": 9,
+            "F": 1,
             "E": 0,
             "x": 2,
             "X": 0
