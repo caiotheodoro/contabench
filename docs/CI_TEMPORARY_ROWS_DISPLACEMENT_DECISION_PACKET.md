@@ -25,8 +25,8 @@ The committed ledger was fetched at `2026-12-09T22:40:17Z` and lists 377 runs. A
 | Storage state `requires_exact_green_evidence_of_latest_in_same_conversion` | 1 |
 | Readiness state `blocked_no_green_strict_descendant_in_committed_receipt` | 88 |
 | Permanent cancellation kind holds now | 0 |
-| Strict ancestors of HEAD | 87 |
-| Outside the history of HEAD | 1 |
+| Strict ancestors of HEAD | 88 |
+| Outside the history of HEAD | 0 |
 
 ## What the decision can and cannot move
 
@@ -218,7 +218,7 @@ Uninspected external preconditions: faithful local validation receipt of the exa
 | 48319131024 | `79667bbd6a5837c0734fd7df4061a8b64aeed364` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
 | 48370925146 | `1b8371b0148d3f0c1ba7e700e48fc3a0401be4e4` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
 | 48392930364 | `4377c903138dfab49878b863aeb03e576907f7ce` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
-| 48410104213 | `ece0beb6c567b13022fe85e6adec0000a0b70c91` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | false | false | `strict_descendant` |
+| 48410104213 | `ece0beb6c567b13022fe85e6adec0000a0b70c91` | failure | `all_jobs_failure` | `ordinary_storage_shape_under_current_rule` | true | false | `strict_descendant` |
 
 ## Not established
 
