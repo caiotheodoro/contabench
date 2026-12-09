@@ -60,6 +60,8 @@ def test_policy_is_internally_exact_about_the_wave19_shapes() -> None:
     assert len({row["nodeid"] for row in local["rows"]}) == 10
     assert sum(row["xunit_type"] == "pytest.xfail" for row in local["rows"]) == 2
     assert sum(row["xunit_type"] == "pytest.skip" for row in local["rows"]) == 8
+    boundary = POLICY["counting_contract"]["segmented_collection_only_boundary"]
+    assert "executes no tests" in boundary and "every executed segment" in boundary
 
 
 def test_every_runtime_allowance_names_a_real_test_and_a_decidable_condition() -> None:
@@ -225,6 +227,8 @@ def test_makefile_and_workflow_make_the_boundary_machine_visible() -> None:
     exact = "scripts/pytest_exact_coverage.py audit"
     composition = "scripts/pytest_skip_composition.py audit"
     assert exact in makefile and composition in makefile
+    assert "PYTEST_SKIP_AUDIT ?= 1" in makefile
+    assert '[ "$(PYTEST_SKIP_AUDIT)" = "1" ]' in makefile
     assert makefile.index(exact) < makefile.index(composition)
     workflow = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
     assert "contabench-skip-environment" in workflow

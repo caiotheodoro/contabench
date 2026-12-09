@@ -4,7 +4,8 @@
   "counting_contract": {
     "exact_coverage_skipped_count": "scripts/pytest_exact_coverage.py counts every JUnit testcase carrying a <skipped> element. Pytest writes both pytest.skip and strict pytest.xfail rows that way, so this count is an xunit-skipped-element count, not solely a count of pytest.skip calls.",
     "coverage_boundary": "A skipped or xfailed row is still reported exactly once, so the node-multiset audit can pass while the test did not exercise its assertions. scripts/pytest_skip_composition.py is the composition audit that closes that hole for validation.",
-    "validation_strengthening": "A row not listed in runtime_allowances, a listed row whose condition does not hold, a changed xunit type, or a changed reason fails make test. No skip is required when its condition is absent."
+    "validation_strengthening": "A row not listed in runtime_allowances, a listed row whose condition does not hold, a changed xunit type, or a changed reason fails make test. No skip is required when its condition is absent.",
+    "segmented_collection_only_boundary": "make test defaults PYTEST_SKIP_AUDIT to 1. scripts/segmented_validate.py sets PYTEST_SKIP_AUDIT=0 only for its collection-only preflight, which executes no tests and writes no testcase rows; every executed segment report is still audited. This control is not evidence that any test ran."
   },
   "base_context": {
     "wave19_integrated_commit": "1257559e6af5d17e06a54602ce47bcb8892dacba",

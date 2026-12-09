@@ -6,7 +6,9 @@ Machine-readable source: `data/testing/pytest_skip_composition.json`. Its
 `tests/history.py` control), with only `tests/test_paper.py` classified as
 different between the wave-19 local and hosted reference environments. Runtime audit:
 `scripts/pytest_skip_composition.py`, wired into `make test` immediately after the exact
-node-coverage audit.
+node-coverage audit. It defaults on (`PYTEST_SKIP_AUDIT ?= 1`). The segmented-validation
+collection-only preflight is not test execution and writes no testcase rows; only that internal
+preflight sets `PYTEST_SKIP_AUDIT=0`. Executed segment reports still get the audit.
 
 This document is only about pytest execution composition at wave-19 commit
 `1257559e6af5d17e06a54602ce47bcb8892dacba` and the boundary mechanism added in this lane. It is

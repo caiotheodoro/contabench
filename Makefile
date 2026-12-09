@@ -17,10 +17,11 @@ lint: ## Ruff lint and format check over src and tests.
 
 PYTEST_WORKERS ?= 1
 PYTEST_EXACT_AUDIT ?= 1
+PYTEST_SKIP_AUDIT ?= 1
 PYTEST_PARALLEL_ARGS = $(if $(filter-out 1,$(PYTEST_WORKERS)),-n $(PYTEST_WORKERS) --dist loadfile,)
 
 test: ## Run full pytest suite and audit that its JUnit report covers every collected node exactly once.
-	@echo "pytest-execution: workers=$(PYTEST_WORKERS) dist=$(if $(filter-out 1,$(PYTEST_WORKERS)),loadfile,serial) exact_coverage_audit=$(PYTEST_EXACT_AUDIT)"; \
+	@echo "pytest-execution: workers=$(PYTEST_WORKERS) dist=$(if $(filter-out 1,$(PYTEST_WORKERS)),loadfile,serial) exact_coverage_audit=$(PYTEST_EXACT_AUDIT) skip_composition_audit=$(PYTEST_SKIP_AUDIT)"; \
 	xml_file="$$(mktemp)"; \
 	pytest_rc=0; \
 	PYTHONPATH=src $(PYTEST) -q $(PYTEST_PARALLEL_ARGS) --junitxml="$$xml_file" || pytest_rc=$$?; \
@@ -28,7 +29,7 @@ test: ## Run full pytest suite and audit that its JUnit report covers every coll
 	if [ "$$pytest_rc" -eq 0 ] && [ "$(PYTEST_EXACT_AUDIT)" = "1" ]; then \
 		$(PYTHON) scripts/pytest_exact_coverage.py audit --pytest "$(PYTEST)" --junit "$$xml_file" || audit_rc=$$?; \
 	fi; \
-	if [ "$$pytest_rc" -eq 0 ]; then \
+	if [ "$$pytest_rc" -eq 0 ] && [ "$(PYTEST_SKIP_AUDIT)" = "1" ]; then \
 		PYTHONPATH=src $(PYTHON) scripts/pytest_skip_composition.py audit --junit "$$xml_file" || audit_rc=$$?; \
 	fi; \
 	rm -f "$$xml_file"; \
