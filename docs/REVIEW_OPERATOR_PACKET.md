@@ -23,7 +23,7 @@ These are the committed bytes this packet reads. `send_class` says whether the f
 | `data/manifests/review_pack/kits.json` | `ab392ca345291ad6af3d0f176af62d741fb0c4c2523627fcdfdc4d3eb68c9f8d` | 2019 | committed checksums of every kit member and archive | `never_sent` |
 | `docs/review/INSTRUCOES_REVISOR.md` | `326503c4d7cfa6dee8d5c82020e7c62f52066faba6f17a694302a0c7b60bee14` | 7043 | the reviewer instructions, copied into each kit | `inside_kit` |
 | `docs/REVIEW_PROTOCOL.md` | `6ce7c0c05f7021964af6cc1f9ccb794b61c6accc201ca05ce08862cb7264d841` | 25926 | the protocol the operator follows | `operator_only` |
-| `DECISIONS.md` | `105b8ef1404b12a8984129f680a71b1ae952e952c2f2ce3b3ac0f24df65a208f` | 1655295 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
+| `DECISIONS.md` | `d96f6057043e1c141f6b5ee974b29432105e27d87c39ae4add7fd1fcf2e60037` | 1659533 | the decision log in which operator answers, resolution citations and intake lines stand | `never_sent` |
 | `data/closure/closure_spec.json` | `448a97da9e4a67cf6f16315b1f0adc0674f4ffa44b3f1f8f485c6ec2ca2dbdc5` | 159165 | closure gates for the open review decisions | `operator_only` |
 | `data/operator/decision_register.json` | `8d36c55c6e9147df4d190d56409abea4eaac79e8a9906df5f301eef8aba6a960` | 55280 | hand-kept register of operator questions, all undecided unless the operator acts | `operator_only` |
 | `docs/OPERATOR_DECISION_REGISTER.md` | `94e4229abf33ef1b9d7c4f782f59b2c027bfafc19e9e6f9e190c115d2691e45b` | 54832 | rendered operator-decision register used before engagement | `operator_only` |

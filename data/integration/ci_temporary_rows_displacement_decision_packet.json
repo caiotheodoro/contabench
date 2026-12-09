@@ -43,39 +43,39 @@
     }
   },
   "inputs": {
-    "readiness_inventory": "data/integration/ci_recursive_conversion_readiness.json#sha256:f72a7faa9e851bce02124bd77b47fd0079f9d936006bd558a87cf36ad4e1de76",
-    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:5820673f5b3a8fd52efaf3aa38ea7c448706e4bf8c246f1382135d786bc99ce8",
-    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:1e3f704602f045984b5ec3b1f547f0904d98c47a636b2477b9fae2301546fc8f",
-    "receipt": "data/manifests/ci_receipt.json#sha256:8adb1675743c7be94567b51e35ea4a51361f1a7d866738a43411e98ebbba1439",
-    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:3e06ba0dcacada2ada994c7492fec147465f87391635a8e6b3ba07e4b0934058",
-    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:91679169dd9f1ebe66d82bed86c1000da7454510e5ef6c60ab23dc07f7d8c133",
+    "readiness_inventory": "data/integration/ci_recursive_conversion_readiness.json#sha256:afe8076a316bdd5261c6e75d1d254c4f2263da956fbe86e45930d6902b45c3aa",
+    "run_displacement_operator_packet": "data/integration/ci_run_displacement_operator_packet.json#sha256:92f1c4192353a4a7fd24dc7dad06ad055482db32c080647fd3cac11fa63e302c",
+    "ledger": "data/manifests/ci_evidence/runs_ledger.json#sha256:6b15b0aa52dd854ee3ed2759e686f8899be43f8d4e8ff974c247c0b991a476c9",
+    "receipt": "data/manifests/ci_receipt.json#sha256:bacaeb4ed16517a48a632f816a2b0094c6e538640fcb7e9fb00f5cf9de67dd6e",
+    "justifications": "data/manifests/ci_merged_run_justifications.json#sha256:b4fdcd5bc2deb7ea0a45237d634d71177e7bcc8408e168fe2261b13ea7a90f39",
+    "prose_claims": "data/manifests/ci_evidence/prose_claims.json#sha256:3add2dbbc9b31178b4e2c8aad9d1b1809c4bedaeea69f9fe375669848d2e0772",
     "script": "scripts/ci_temporary_rows_decision_packet.py#sha256:e18fd27deb971454050896bba7e20ea1a96ba0ded5052a2e6e34935d18fe548b"
   },
   "ledger_boundary": {
-    "fetched_at": "2026-12-09T15:16:25Z",
-    "n_runs": 374,
-    "reading": "the committed ledger was fetched at 2026-12-09T15:16:25Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
+    "fetched_at": "2026-12-09T19:35:07Z",
+    "n_runs": 375,
+    "reading": "the committed ledger was fetched at 2026-12-09T19:35:07Z; a later hosted run is outside this inventory until lawful recording, and that absence is neither success, failure, cancellation, timeout nor unknown justification evidence"
   },
   "inventory_summary": {
-    "n_temporary_rows": 85,
-    "n_distinct_commits": 84,
+    "n_temporary_rows": 86,
+    "n_distinct_commits": 85,
     "counts_by_conclusion": {
       "cancelled": 20,
-      "failure": 65
+      "failure": 66
     },
     "counts_by_matrix_shape": {
       "all_jobs_cancelled": 15,
-      "all_jobs_failure": 58,
+      "all_jobs_failure": 59,
       "one_job_cancelled_one_job_failure": 9,
       "one_job_cancelled_one_job_success": 3
     },
     "counts_by_storage_state": {
       "blocked_existing_canonical_observation_latest_row_in_conversion": 1,
-      "ordinary_storage_shape_under_current_rule": 83,
+      "ordinary_storage_shape_under_current_rule": 84,
       "requires_exact_green_evidence_of_latest_in_same_conversion": 1
     },
     "counts_by_readiness_state": {
-      "blocked_no_green_strict_descendant_in_committed_receipt": 85
+      "blocked_no_green_strict_descendant_in_committed_receipt": 86
     },
     "counts_by_stated_in": {
       "DECISIONS.md D270; ISSUES.md issue 16": 8,
@@ -96,18 +96,19 @@
       "DECISIONS.md D295; ISSUES.md issue 16": 1,
       "DECISIONS.md D300; ISSUES.md issue 16": 14,
       "DECISIONS.md D302; ISSUES.md issue 16": 1,
-      "DECISIONS.md D304; ISSUES.md issue 16": 18
+      "DECISIONS.md D304; ISSUES.md issue 16": 18,
+      "DECISIONS.md D305; ISSUES.md issue 16": 1
     },
     "n_rows_whose_permanent_cancellation_kind_holds_now": 0,
-    "n_rows_strict_ancestors_of_head": 84,
+    "n_rows_strict_ancestors_of_head": 85,
     "n_rows_outside_history_of_head": 1
   },
   "what_the_decision_is_necessary_and_sufficient_for": {
     "n_rows_whose_storage_reading_depends_on_the_rule": 1,
-    "n_rows_whose_state_is_the_same_under_every_rule_and_deferral": 84,
+    "n_rows_whose_state_is_the_same_under_every_rule_and_deferral": 85,
     "n_rows_the_writer_refuses_until_the_decision_and_its_code_change": 1,
     "n_rows_convertible_by_the_decision_alone_under_any_rule": 0,
-    "n_rows_blocked_by_no_green_strict_descendant_whatever_is_chosen": 85,
+    "n_rows_blocked_by_no_green_strict_descendant_whatever_is_chosen": 86,
     "n_rows_also_needing_exact_evidence_of_a_later_run_in_the_same_conversion": 1,
     "writer_refusal_reads_no_displacement_rule": true,
     "reading": "The refusal of `scripts/ci_receipt.py::_conversion_write_modes` is a storage rule on the latest listed run and the canonical observation; it reads none of the receipt's displacement functions. Choosing a rule therefore changes how the receipt check reads the rule-sensitive rows and nothing about what the writer will store, until the code/test change the dated decision names. No rule gives any row a green strict descendant."
@@ -117,7 +118,7 @@
       "rule": "latest_listed_run_that_concluded_something",
       "in_force": true,
       "n_temporary_rows_read_by_the_rule": 1,
-      "n_temporary_rows_not_read_by_the_rule": 84,
+      "n_temporary_rows_not_read_by_the_rule": 85,
       "n_temporary_rows_displacing_a_stored_observation": 1,
       "rows_read_by_the_rule": [
         {
@@ -129,7 +130,7 @@
         }
       ],
       "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
-      "n_temporary_rows_still_temporary_after_the_choice_alone": 85,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 86,
       "conversion_writer_refusal_removed_by_the_choice_alone": false,
       "receipt_latest_run_check_projection": {
         "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
@@ -160,7 +161,7 @@
       "rule": "latest_listed_run",
       "in_force": false,
       "n_temporary_rows_read_by_the_rule": 1,
-      "n_temporary_rows_not_read_by_the_rule": 84,
+      "n_temporary_rows_not_read_by_the_rule": 85,
       "n_temporary_rows_displacing_a_stored_observation": 1,
       "rows_read_by_the_rule": [
         {
@@ -172,7 +173,7 @@
         }
       ],
       "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
-      "n_temporary_rows_still_temporary_after_the_choice_alone": 85,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 86,
       "conversion_writer_refusal_removed_by_the_choice_alone": false,
       "receipt_latest_run_check_projection": {
         "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
@@ -217,7 +218,7 @@
       "rule": "latest_run_that_was_not_cancelled_whole",
       "in_force": false,
       "n_temporary_rows_read_by_the_rule": 1,
-      "n_temporary_rows_not_read_by_the_rule": 84,
+      "n_temporary_rows_not_read_by_the_rule": 85,
       "n_temporary_rows_displacing_a_stored_observation": 1,
       "rows_read_by_the_rule": [
         {
@@ -229,7 +230,7 @@
         }
       ],
       "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
-      "n_temporary_rows_still_temporary_after_the_choice_alone": 85,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 86,
       "conversion_writer_refusal_removed_by_the_choice_alone": false,
       "receipt_latest_run_check_projection": {
         "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
@@ -260,7 +261,7 @@
       "rule": "latest_concluded_run_unless_inconclusive_cancellation",
       "in_force": false,
       "n_temporary_rows_read_by_the_rule": 1,
-      "n_temporary_rows_not_read_by_the_rule": 84,
+      "n_temporary_rows_not_read_by_the_rule": 85,
       "n_temporary_rows_displacing_a_stored_observation": 0,
       "rows_read_by_the_rule": [
         {
@@ -272,7 +273,7 @@
         }
       ],
       "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
-      "n_temporary_rows_still_temporary_after_the_choice_alone": 85,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 86,
       "conversion_writer_refusal_removed_by_the_choice_alone": false,
       "receipt_latest_run_check_projection": {
         "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
@@ -295,7 +296,7 @@
       "rule": "latest_run_on_the_observed_branch",
       "in_force": false,
       "n_temporary_rows_read_by_the_rule": 1,
-      "n_temporary_rows_not_read_by_the_rule": 84,
+      "n_temporary_rows_not_read_by_the_rule": 85,
       "n_temporary_rows_displacing_a_stored_observation": 0,
       "rows_read_by_the_rule": [
         {
@@ -307,7 +308,7 @@
         }
       ],
       "n_temporary_rows_with_a_green_strict_descendant_after_the_choice": 0,
-      "n_temporary_rows_still_temporary_after_the_choice_alone": 85,
+      "n_temporary_rows_still_temporary_after_the_choice_alone": 86,
       "conversion_writer_refusal_removed_by_the_choice_alone": false,
       "receipt_latest_run_check_projection": {
         "projection_condition": "only if the policy is implemented exactly, every generated follower is rebuilt, and no evidence changes meanwhile",
@@ -329,7 +330,7 @@
   ],
   "non_rule_disposition": {
     "id": "leave_the_head_unrecorded",
-    "n_temporary_rows_still_temporary": 85,
+    "n_temporary_rows_still_temporary": 86,
     "n_rows_the_writer_still_refuses": 1,
     "rollback": "remove the deferral record and return the question to undecided, or supersede it with a dated policy decision; because deferral changes no implementation, there is no code rollback beyond generated bookkeeping"
   },
@@ -338,7 +339,7 @@
       "id": "strict_descendant",
       "state": "unsatisfied_in_committed_receipt",
       "requirement": "the answering green commit must be a strict git descendant of each red or cancelled commit it answers; equality never answers a row",
-      "n_temporary_rows_unmet_in_committed_inputs": 85,
+      "n_temporary_rows_unmet_in_committed_inputs": 86,
       "moved_by_the_displacement_decision": false
     },
     {
@@ -398,10 +399,10 @@
     "what": "What one exactly green strict descendant of HEAD would answer by ancestry. The commit name and run id are synthetic and exist nowhere; no commit is called green, and HEAD itself can answer no row because equality never does.",
     "synthetic_commit": "ffffffffffffffffffffffffffffffffffffffff",
     "synthetic_run_id": 99999999999,
-    "n_rows_answerable_by_ancestry": 85,
+    "n_rows_answerable_by_ancestry": 86,
     "n_rows_not_answerable_by_ancestry": 0,
     "rows_not_answerable_by_ancestry": [],
-    "n_exact_fetch_required": 85,
+    "n_exact_fetch_required": 86,
     "n_permanent_cancellation_kind_available": 0,
     "n_already_exact": 0,
     "n_ancestor_green_rows": 3,
@@ -2283,6 +2284,28 @@
       "stated_in": "DECISIONS.md D304; ISSUES.md issue 16",
       "head_branch": "contabench-wave21-integrated",
       "created_at": "2026-12-09T14:02:45Z",
+      "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
+      "storage_state": "ordinary_storage_shape_under_current_rule",
+      "row_is_latest_listed_run_of_its_commit": true,
+      "permanent_cancellation_kind_holds_now": false,
+      "in_history_of_head": true,
+      "strict_ancestor_of_head": true,
+      "unmet_preconditions": [
+        "strict_descendant"
+      ],
+      "displacement_rule_sensitivity": {
+        "depends_on_the_rule": false,
+        "reading": "No stored observation of this commit exists, so no candidate rule reads this row: its state is the same under every rule and under deferral."
+      }
+    },
+    {
+      "run_id": 48370925146,
+      "head_sha": "1b8371b0148d3f0c1ba7e700e48fc3a0401be4e4",
+      "conclusion": "failure",
+      "matrix_shape": "all_jobs_failure",
+      "stated_in": "DECISIONS.md D305; ISSUES.md issue 16",
+      "head_branch": "contabench-wave21-integrated",
+      "created_at": "2026-12-09T18:12:11Z",
       "readiness_state": "blocked_no_green_strict_descendant_in_committed_receipt",
       "storage_state": "ordinary_storage_shape_under_current_rule",
       "row_is_latest_listed_run_of_its_commit": true,

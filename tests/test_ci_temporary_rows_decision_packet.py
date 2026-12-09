@@ -199,7 +199,7 @@ def test_the_descendant_boundary_is_ancestry_only(packet: dict) -> None:
         )
         if row["head_sha"] == "79667bbd6a5837c0734fd7df4061a8b64aeed364":
             assert row["in_history_of_head"] is True
-            assert row["strict_ancestor_of_head"] is False
+            assert row["strict_ancestor_of_head"] is True
 
 
 def test_the_dry_run_rewrite_reported_is_the_rewrite_of_the_tree(packet: dict) -> None:

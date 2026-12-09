@@ -368,6 +368,29 @@ WAVE19_TEMPORARY_ROWS = {
 }
 
 
+WAVE21_TEMPORARY_ROWS = {
+    48265925763: ("fd19329523905168b2fd487905b59d3e85865e6c", "cancelled", "DECISIONS.md D304"),
+    48265961618: ("cd7f1801f5a664e64ca100ca8405a458a1961813", "failure", "DECISIONS.md D304"),
+    48266693016: ("9bc487e23e3378992bde7153fef7314ee924274c", "cancelled", "DECISIONS.md D304"),
+    48266708456: ("3d37b0e504bafa4e8ed2ab8931f915f04cd33ecd", "failure", "DECISIONS.md D304"),
+    48267117502: ("a995c5d8348b2918f0760bbc25f9ada8879cc3aa", "failure", "DECISIONS.md D304"),
+    48267277540: ("769da666c2cf06718000bd353aa6cd936cc7971c", "cancelled", "DECISIONS.md D304"),
+    48267547584: ("3155c02b5d1560a424dfd7e1211894d7b128d5c6", "failure", "DECISIONS.md D304"),
+    48267573387: ("3aced48d483e38451fcf4e847f65df769b3da5c7", "failure", "DECISIONS.md D304"),
+    48267658031: ("2e4a5d19ac0998c1c950ad8a181a3c7797493e28", "failure", "DECISIONS.md D304"),
+    48271963789: ("098958e44e92b9128049f1f3eeef8af6a71f61c4", "failure", "DECISIONS.md D304"),
+    48272562813: ("fb972451ab15c6bd867ecd060ddbb8087c879d04", "failure", "DECISIONS.md D304"),
+    48273353632: ("48adc22648891aa47a50ecfcf95eca36f3c0131f", "failure", "DECISIONS.md D304"),
+    48274992055: ("682c435a53884c035c603b10e4277f8bb6dbde36", "failure", "DECISIONS.md D304"),
+    48298465134: ("93d114731c8809015574dc64ef6237d58d961619", "failure", "DECISIONS.md D304"),
+    48314983788: ("3909cbaa887e2826a6355cc8e3fc85013a3267ae", "cancelled", "DECISIONS.md D304"),
+    48317104623: ("5e239b8e2701097f4657afaab7cf52458f0c1169", "cancelled", "DECISIONS.md D304"),
+    48318265920: ("377b29fdb18c17afaa141409cf7b7b7675f19cb3", "failure", "DECISIONS.md D304"),
+    48319131024: ("79667bbd6a5837c0734fd7df4061a8b64aeed364", "failure", "DECISIONS.md D304"),
+    48370925146: ("1b8371b0148d3f0c1ba7e700e48fc3a0401be4e4", "failure", "DECISIONS.md D305"),
+}
+
+
 def test_the_current_temporary_rows_are_visible_disclosed_debt_with_exact_expiry_state() -> None:
     """Pin the current temporary CI debt exactly, with the wave-17 nine a named subset.
 
@@ -385,6 +408,7 @@ def test_the_current_temporary_rows_are_visible_disclosed_debt_with_exact_expiry
         **WAVE17_TEMPORARY_ROWS,
         **WAVE18_TEMPORARY_ROWS,
         **WAVE19_TEMPORARY_ROWS,
+        **WAVE21_TEMPORARY_ROWS,
     }
     justifications = json.loads(
         (ROOT / "data/manifests/ci_merged_run_justifications.json").read_text(encoding="utf-8")
