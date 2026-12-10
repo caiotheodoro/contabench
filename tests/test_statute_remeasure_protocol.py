@@ -6,7 +6,14 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+
+needs_git_checkout = pytest.mark.skipif(
+    not (ROOT / ".git").exists(),
+    reason="a copy without .git cannot read HEAD or history",
+)
 
 
 def _tool():
@@ -20,6 +27,7 @@ def _tool():
     return module
 
 
+@needs_git_checkout
 def test_selftest_of_the_classification_and_operator_blocks_passes() -> None:
     assert _tool().selftest(ROOT) == 0
 

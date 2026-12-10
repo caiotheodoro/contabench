@@ -12,7 +12,14 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+
+needs_git_checkout = pytest.mark.skipif(
+    not (ROOT / ".git").exists(),
+    reason="a copy without .git cannot read HEAD or history",
+)
 
 spec = importlib.util.spec_from_file_location(
     "_final_validation_chain", ROOT / "scripts" / "final_validation_chain.py"
@@ -159,6 +166,7 @@ def test_the_recursive_order_names_the_red_evidence_and_follower_fixed_point() -
     )
 
 
+@needs_git_checkout
 def test_chain_status_is_offline_facts_not_validation_and_keeps_typed_claims_separate() -> None:
     status = chain.chain_status(ROOT, "HEAD")
     assert status["schema"] == chain.SCHEMA
@@ -215,6 +223,7 @@ def test_the_makefile_exposes_the_rehearsal_status_and_read_only_run_inspection(
     assert "final-validation-chain" not in validate_block
 
 
+@needs_git_checkout
 def test_local_receipt_reader_refuses_a_tree_mismatch(tmp_path: Path) -> None:
     sha = chain._git(ROOT, "rev-parse", "HEAD").strip()
     wrong_tree = "0" * 40

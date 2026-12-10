@@ -560,6 +560,7 @@ def test_the_fixed_interval_key_bound_counts_distinct_keys_not_commit_rows() -> 
     assert summary["bounds_not_coverage"] is True
 
 
+@needs_working_tree
 def test_the_retirement_control_is_strict_and_the_records_reader_passes_only_through_it() -> None:
     assert gs.supplementary_trace_problems(ROOT, _map()) == []
     assert gs.retirement_problems(ROOT) == []
@@ -575,6 +576,7 @@ def test_the_retirement_control_is_strict_and_the_records_reader_passes_only_thr
     )
 
 
+@needs_working_tree
 def test_the_targeted_generated_content_controls_are_exactly_scoped_and_keep_the_prose_boundary() -> (
     None
 ):
@@ -778,6 +780,7 @@ def test_the_coverage_boundary_requires_both_machine_declaration_lines(tmp_path)
     assert found["reversal_clause_required_phrases"] == list(gs.COVERAGE_REVERSAL_REQUIRED_PHRASES)
 
 
+@needs_working_tree
 def test_the_retirement_spec_is_required_and_explicitly_not_coverage(monkeypatch) -> None:
     gmap = _map()
     missing = copy.deepcopy(gmap)
@@ -800,6 +803,7 @@ def test_the_retirement_spec_is_required_and_explicitly_not_coverage(monkeypatch
     )
 
 
+@needs_working_tree
 def test_the_retirement_control_refuses_a_silent_change_of_scope(monkeypatch) -> None:
     gmap = _map()
     shrunk = copy.deepcopy(gmap)

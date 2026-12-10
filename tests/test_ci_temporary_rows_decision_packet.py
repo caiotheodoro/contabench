@@ -16,6 +16,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
+needs_git_checkout = pytest.mark.skipif(
+    not (ROOT / ".git").exists(),
+    reason="a copy without .git cannot read HEAD or history",
+)
+
 
 def _script():
     name = "_ci_temporary_rows_decision_packet"
@@ -42,12 +47,14 @@ def inventory() -> dict:
     return json.loads((ROOT / dp.readiness.OUT).read_text(encoding="utf-8"))
 
 
+@needs_git_checkout
 def test_committed_packet_and_document_are_what_the_builder_gives(packet: dict) -> None:
     assert dp.check_packet(ROOT) == []
     assert (ROOT / dp.OUT).read_text(encoding="utf-8") == dp._dump(packet)
     assert (ROOT / dp.DOC).read_text(encoding="utf-8") == dp.document_text(packet)
 
 
+@needs_git_checkout
 def test_nothing_is_decided_recommended_fetched_or_converted(packet: dict) -> None:
     assert packet["decision"] is None
     assert packet["recommended_rule"] is None
@@ -63,6 +70,7 @@ def test_nothing_is_decided_recommended_fetched_or_converted(packet: dict) -> No
     assert "sha256" not in document
 
 
+@needs_git_checkout
 def test_every_inventory_row_is_carried_once_with_its_own_facts(
     packet: dict, inventory: dict
 ) -> None:
@@ -85,6 +93,7 @@ def test_every_inventory_row_is_carried_once_with_its_own_facts(
     )
 
 
+@needs_git_checkout
 def test_a_rule_reads_exactly_the_owner_blocking_rows_and_no_other(
     packet: dict, inventory: dict
 ) -> None:
@@ -112,6 +121,7 @@ def test_a_rule_reads_exactly_the_owner_blocking_rows_and_no_other(
             assert "same_commit_canonical_storage_policy" not in row["unmet_preconditions"]
 
 
+@needs_git_checkout
 def test_every_rule_is_crossed_and_agrees_with_the_operator_packet(packet: dict) -> None:
     operator = json.loads((ROOT / dp.displacement.OPERATOR_PACKET).read_text(encoding="utf-8"))
     assert [item["rule"] for item in packet["policy_cross"]] == list(dp.displacement.RULES)
@@ -133,6 +143,7 @@ def test_every_rule_is_crossed_and_agrees_with_the_operator_packet(packet: dict)
         )
 
 
+@needs_git_checkout
 def test_no_choice_alone_converts_a_row_or_removes_the_writer_refusal(
     packet: dict, inventory: dict
 ) -> None:
@@ -173,6 +184,7 @@ def test_the_writer_refusal_fact_is_read_from_the_writer_source(
     assert dp._writer_reads_no_rule() is False
 
 
+@needs_git_checkout
 def test_the_descendant_boundary_is_ancestry_only(packet: dict) -> None:
     boundary = packet["descendant_boundary"]
     rows = packet["rows"]
@@ -202,6 +214,7 @@ def test_the_descendant_boundary_is_ancestry_only(packet: dict) -> None:
             assert row["strict_ancestor_of_head"] is True
 
 
+@needs_git_checkout
 def test_the_dry_run_rewrite_reported_is_the_rewrite_of_the_tree(packet: dict) -> None:
     rewrite = dp.merged_runs.conversion_rewrite(ROOT, write=False)
     reported = packet["offline_rewrite_available_now"]
@@ -210,6 +223,7 @@ def test_the_dry_run_rewrite_reported_is_the_rewrite_of_the_tree(packet: dict) -
     assert reported["written"] is False
 
 
+@needs_git_checkout
 def test_a_decided_operator_packet_is_refused(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -237,6 +251,7 @@ def test_a_decided_operator_packet_is_refused(
         monkeypatch.setattr(dp.json, "loads", real_loads)
 
 
+@needs_git_checkout
 def test_a_row_with_a_stored_observation_the_operator_packet_does_not_price_is_refused(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

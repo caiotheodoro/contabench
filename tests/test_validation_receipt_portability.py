@@ -15,7 +15,14 @@ import json
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+
+needs_git_checkout = pytest.mark.skipif(
+    not (ROOT / ".git").exists(),
+    reason="a copy without .git cannot read HEAD or history",
+)
 
 _spec = importlib.util.spec_from_file_location(
     "_validation_receipt_portability", ROOT / "scripts" / "validation_receipt_portability.py"
@@ -167,6 +174,7 @@ def _write_synthetic_package(tmp_path: Path, *, rc: int = 0) -> Path:
     return path
 
 
+@needs_git_checkout
 def test_committed_manifest_is_byte_current() -> None:
     assert (ROOT / vp.OUT_REL).read_text(encoding="utf-8") == vp.render_json(vp.build(ROOT))
 
@@ -221,6 +229,7 @@ def test_committed_receipt_inventory_keeps_legacy_and_portable_red_receipts_dist
     assert "hosted CI matrix evidence" in controls["never_accepted_as"]
 
 
+@needs_git_checkout
 def test_verify_file_validates_artifact_integrity_without_turning_it_into_a_pass(
     tmp_path: Path,
 ) -> None:
@@ -233,6 +242,7 @@ def test_verify_file_validates_artifact_integrity_without_turning_it_into_a_pass
     assert "never hosted, cryptographic or sterile" in verdict["consumption_boundary"]
 
 
+@needs_git_checkout
 def test_verify_file_refuses_overclaiming_sterile_or_hosted_evidence(tmp_path: Path) -> None:
     package = _write_synthetic_package(tmp_path)
     doc = json.loads(package.read_text(encoding="utf-8"))
@@ -250,6 +260,7 @@ def test_verify_file_refuses_overclaiming_sterile_or_hosted_evidence(tmp_path: P
     assert any("scratch/sterile" in problem for problem in verdict["problems"])
 
 
+@needs_git_checkout
 def test_verify_file_refuses_command_or_environment_substitution(tmp_path: Path) -> None:
     package = _write_synthetic_package(tmp_path)
     doc = json.loads(package.read_text(encoding="utf-8"))
@@ -275,6 +286,7 @@ def test_verify_file_refuses_command_or_environment_substitution(tmp_path: Path)
     )
 
 
+@needs_git_checkout
 def test_verify_file_refuses_an_unbound_or_pathlike_compressed_log_name(tmp_path: Path) -> None:
     package = _write_synthetic_package(tmp_path)
     doc = json.loads(package.read_text(encoding="utf-8"))
@@ -291,6 +303,7 @@ def test_verify_file_refuses_an_unbound_or_pathlike_compressed_log_name(tmp_path
     assert any("safely bind the commit and attempt" in problem for problem in verdict["problems"])
 
 
+@needs_git_checkout
 def test_verify_file_refuses_digest_or_git_binding_substitution(tmp_path: Path) -> None:
     package = _write_synthetic_package(tmp_path)
     doc = json.loads(package.read_text(encoding="utf-8"))
@@ -336,6 +349,7 @@ def _rewrite_receipt_pair(package: Path, mutate) -> None:
     package.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
 
+@needs_git_checkout
 def test_verify_file_refuses_a_consistently_malformed_raw_receipt(tmp_path: Path) -> None:
     cases = [
         ("rc", "2", "exit code as an integer"),
@@ -362,6 +376,7 @@ def test_verify_file_refuses_a_consistently_malformed_raw_receipt(tmp_path: Path
         )
 
 
+@needs_git_checkout
 def test_verify_file_refuses_wrong_scalar_types_in_a_consistent_pair(tmp_path: Path) -> None:
     cases = [
         (("python",), 1, "python is not a string"),
@@ -399,6 +414,7 @@ def test_verify_file_refuses_wrong_scalar_types_in_a_consistent_pair(tmp_path: P
         )
 
 
+@needs_git_checkout
 def test_verify_file_refuses_boolean_attempts_in_a_consistent_pair(tmp_path: Path) -> None:
     package = _write_synthetic_package(tmp_path)
 
@@ -413,6 +429,7 @@ def test_verify_file_refuses_boolean_attempts_in_a_consistent_pair(tmp_path: Pat
     assert any("progress attempt" in problem for problem in verdict["problems"])
 
 
+@needs_git_checkout
 def test_verify_file_refuses_a_wrong_compressed_byte_count(tmp_path: Path) -> None:
     package = _write_synthetic_package(tmp_path)
     doc = json.loads(package.read_text(encoding="utf-8"))

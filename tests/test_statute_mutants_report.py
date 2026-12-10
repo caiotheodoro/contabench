@@ -40,9 +40,15 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
 from history import missing_history
 
 ROOT = Path(__file__).resolve().parents[1]
+
+needs_git_checkout = pytest.mark.skipif(
+    not (ROOT / ".git").exists(),
+    reason="a copy without .git cannot read HEAD or history",
+)
 REPORT = ROOT / "data/manifests/statute_mutants_report.json"
 FRESHNESS = ROOT / "data/manifests/statute_mutants_freshness.json"
 ORIGIN = ROOT / "data/manifests/statute_mutants_report_origin.json"
@@ -1188,6 +1194,7 @@ def _roadmap_fails(paper, roadmap, root: Path, needle: str) -> bool:
     return any(needle in p for p in roadmap.problems(paper, root, None))
 
 
+@needs_git_checkout
 def test_committed_mutant_row_carries_machine_checked_adoption_provenance() -> None:
     paper, roadmap = _paper_modules()
     spec = json.loads((ROOT / roadmap.ROADMAP).read_text(encoding="utf-8"))
@@ -1849,6 +1856,7 @@ def test_execution_preconditions_are_exact_operational_controls() -> None:
     )
 
 
+@needs_git_checkout
 def test_controlled_full_run_refuses_before_pytest_without_validation_and_heavy_authorization(
     tmp_path: Path,
 ) -> None:
@@ -1884,6 +1892,7 @@ def test_controlled_full_run_refuses_before_pytest_without_validation_and_heavy_
     assert "control:" not in proc.stdout
 
 
+@needs_git_checkout
 def test_controlled_resume_refuses_when_no_same_content_journal_exists(tmp_path: Path) -> None:
     env = {
         "PATH": os.environ.get("PATH", ""),

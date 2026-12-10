@@ -10,7 +10,14 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+
+needs_git_checkout = pytest.mark.skipif(
+    not (ROOT / ".git").exists(),
+    reason="a copy without .git cannot read HEAD or history",
+)
 
 
 def _script():
@@ -122,6 +129,7 @@ EXPECTED_ROWS = {
 EXPIRED_BY_D288_CORRECTION: set[int] = set()
 
 
+@needs_git_checkout
 def test_the_committed_readiness_artifact_is_byte_current() -> None:
     assert rr.check_inventory(ROOT) == []
     artifact = json.loads((ROOT / rr.OUT).read_text(encoding="utf-8"))
@@ -131,6 +139,7 @@ def test_the_committed_readiness_artifact_is_byte_current() -> None:
     assert len(artifact["input_files"]["receipt"].rsplit("#sha256:", 1)[1]) == 64
 
 
+@needs_git_checkout
 def test_the_inventory_is_exactly_the_88_temporary_rows_with_exact_expiry_state() -> None:
     data = rr.inventory(ROOT)
     assert data["inventory"]["n_temporary_rows"] == 88
@@ -164,6 +173,7 @@ def test_the_inventory_is_exactly_the_88_temporary_rows_with_exact_expiry_state(
     assert ledger["fetched_at"] in data["overall_readiness"]["ledger_boundary"]
 
 
+@needs_git_checkout
 def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> None:
     data = rr.inventory(ROOT)
     boundary = data["recording_boundary_rows"]
@@ -185,6 +195,7 @@ def test_the_successor_is_inventory_and_conversion_scope_but_not_evidence() -> N
     assert "unfinished run is not claimable" in boundary["boundary_rule"]
 
 
+@needs_git_checkout
 def test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requirement() -> None:
     data = rr.inventory(ROOT)
     preflight = data["conversion_storage_preflight"]
@@ -279,6 +290,7 @@ def test_machine_storage_preflight_names_the_owner_blocker_and_latest_green_requ
     )
 
 
+@needs_git_checkout
 def test_cancellation_failure_timeout_and_unknown_stay_distinct() -> None:
     rows = {row["run_id"]: row for row in rr.inventory(ROOT)["inventory"]["rows"]}
     assert rows[47768197942]["ledger_projection"]["matrix_shape"] == (
@@ -319,6 +331,7 @@ def test_cancellation_failure_timeout_and_unknown_stay_distinct() -> None:
     assert "timeout is never inferred" in rr.inventory(ROOT)["preservation_rule"]
 
 
+@needs_git_checkout
 def test_the_offline_candidate_shape_names_all_rows_without_calling_the_candidate_green() -> None:
     synthetic_sha = "f" * 40
     candidate = rr.candidate_readiness(
