@@ -2613,7 +2613,7 @@
   },
   "decisions_ingested": {
     "from": "D103",
-    "through": "D310",
+    "through": "D311",
     "own_entries": [],
     "entries": {
       "D103": {
@@ -3591,6 +3591,10 @@
       "D310": {
         "gates": [],
         "nothing_open_because": "the red-validation recording entry preserves the completed two-test generated-cascade failure of the receipt-adoption head, rebuilds only bookkeeping/generated followers in dependency order without weakening a gate, validates no current commit, starts no matrix and decides nothing"
+      },
+      "D311": {
+        "gates": [],
+        "nothing_open_because": "the red-validation recording entry preserves the completed two-test strict/operator generated-cascade failure of the D310 repair head, rebuilds only bookkeeping/generated followers through a byte-stable cross-family cascade without weakening a gate, validates no current commit, starts no matrix and decides nothing"
       }
     }
   }

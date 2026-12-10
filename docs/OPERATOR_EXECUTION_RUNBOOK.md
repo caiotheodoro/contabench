@@ -2438,9 +2438,9 @@ Relation to the package phases below: these rows are the canonical row-level own
 |---|---|---|---|
 | data/manifests/operator_decision_register.json | owner/operator decision inventory | `e47618fa5391b321a54c3dec70c551fba8ec73d62644721619a26e381711e360` | 93504 |
 | data/manifests/operator_decision_agenda.json | mechanically minimum decision subsets | `9b220705c446b18097d2e4eddf6552d3814f9980d6e2559a77db9921b4538b0d` | 313113 |
-| data/manifests/closure_matrix.json | open gates and action refusals | `83fba9d16781f345f621d98127df5e2187931f5d0e3789358e1e5887bbd6a30a` | 438857 |
+| data/manifests/closure_matrix.json | open gates and action refusals | `3cdc33cf7cc215961f2fdcdd0016b0302089fb30eb608522b9d58a263cfbef22` | 439253 |
 | data/manifests/freeze_readiness.json | freeze and paper readiness items | `9b61b90d8822b2ccd4a2f4be67853f583627c6be77fa9c74e3529e4af8c73998` | 7781 |
-| data/manifests/review_operator_packet.json | professional-review operator packet | `6a450671add856a4a54f120632d84a5e0329c2bd63e4b9d8f210b69c17cd6401` | 60093 |
+| data/manifests/review_operator_packet.json | professional-review operator packet | `021a16abf96abf170fc54258a029a2c31a26712498a36c61e7ec10ea4f61b6f2` | 60093 |
 | data/manifests/review_production_path.json | professional-review refusal state | `cafc7873d9a08944dfc9f9d2655dc1ae45ecf3cd1fe487eb23f5b8ba91f2b9dd` | 41907 |
 | data/manifests/review_blind_minimum.json | minimum-blind scripted controls and unregistered candidate rules | `88f186ef30630bd7708ff9c1de33bf4ea940428f23d901c018b0ef616b17eb55` | 166232 |
 | data/legal_archive/execution_packet.json | legal-source acquisition execution packet | `e561de877855551954f4240f824ec874998d0b2d39cc690912ff79b6ba9b8bae` | 35171 |
@@ -2454,13 +2454,13 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/strict_json_signoff.json | strict-parsing signoff state | `417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37` | 517 |
 | data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `2ad098cdb42e7203a421e24fe09d9027db61389eb4773cb3974dab8df8f74f1f` | 101153 |
 | data/manifests/strict_json_migration_rehearsal.json | completed strict migration rehearsal state | `6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef` | 44917 |
-| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `b070f5257e359bac25cb68b386bf230db9d5d6e2010027ddbc5c3fec3b2e7a49` | 46702 |
+| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `14284bf5173032c7469aa443535cbd56fc02272a78364fc7881f80813a96cc59` | 46336 |
 | data/manifests/h4_signoff.json | H4 signoff state | `1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23` | 703 |
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
 | data/manifests/h4_signoff_rehearsal.json | H4 rehearsal and forgery controls | `179ed4ce4b31276b5d812a87f0998a8f51b12e69e4169a24812298d999446151` | 97275 |
-| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `7044559224183f2da144d0d6934b99f091553fc4b6b2ecd6a68700cf5dac062d` | 34071 |
-| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `fc0dfe2e3012ba7ed62350be2b47f774b684a510d1290d1e975ba2a1bbcdf6aa` | 361394 |
+| data/manifests/evidence_completion_matrix.json | cross-domain conservative evidence-completion matrix | `56ab759c1892532619ed93121d08a5276ccddf54e7044bf7a8f0b30604e8d9c7` | 34071 |
+| data/manifests/operator_evidence_execution_matrix.json | actor-level operator/professional evidence execution matrix | `b4e7ea27b093ac0301cc54be35fd4861b5f2675ef1882b82496d3eaed01eb41e` | 361394 |
 | data/manifests/loss_profile_derivation.json | loss-profile derivation | `3bc5bbd3ead52052ba806cd05db3c689d213d25aa3f4cc7ee8588ea2b6ec2f17` | 32672 |
 | data/manifests/loss_profile_sensitivity.json | loss-profile sensitivity packet | `74a7b47660105be6557a8a0e384c8cf9c4c7eeac4988af658dc5f00d12a30c2e` | 524359 |
 | data/manifests/loss_profile_decision_deepening.json | loss-profile adoption consequences | `4ffd86b2e197817d4c9de58d5f930edff0d0b8794891ab2d8866bbf359a1f828` | 422442 |
