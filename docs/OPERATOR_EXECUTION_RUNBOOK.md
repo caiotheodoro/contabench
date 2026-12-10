@@ -2450,11 +2450,11 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/legal_l234_review_evidence.json | L2/L3/L4 evidence gaps and questions | `baba46b7f57ba201253d9c80cca309426fcb6ba64d553a097b7700ae95fd550c` | 71874 |
 | data/manifests/legal_l234_prototype_tests.json | prototype patch test record | `9e7285d6880d527e6a315cc5e8793954236824310598297ea94bcf6b89130ee5` | 16220 |
 | data/manifests/selective_pair_decision_packages.json | L2/L3 policy consequences | `462216df87bccc6be14088d4eb689a34418f2f33ada9e36fa81840eb45080ab6` | 45262 |
-| data/manifests/strict_json_unwalked_pair_execution_readiness.json | strict-pair execution readiness | `c2602071bcb5870e2b501aae553ad1e683fbdc43acbeb57fb609b64c718c7506` | 30643 |
+| data/manifests/strict_json_unwalked_pair_execution_readiness.json | strict-pair execution readiness | `ce8353b084aeca2e2008cb8480a2a3c695e576492bbfb7eddfa7bce300438106` | 30643 |
 | data/manifests/strict_json_signoff.json | strict-parsing signoff state | `417581c5487f304066cd2c6b2b0de8b854e51a5fee10c9f371736dc22bd91d37` | 517 |
-| data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `f851f09e92d5d0937ab8594f2d5eaa9f7e03ba514ba0c9d539eb204050ac1259` | 100148 |
+| data/manifests/strict_json_decision_evidence.json | strict-pair signature evidence gate | `2ad098cdb42e7203a421e24fe09d9027db61389eb4773cb3974dab8df8f74f1f` | 101153 |
 | data/manifests/strict_json_migration_rehearsal.json | completed strict migration rehearsal state | `6034e8134c787321ee4959b844551de177163af94609f34cbfc187e2c4eb17ef` | 44917 |
-| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `79baa85879806645e6323b76f7562ddb7e5a87d8d013e7bfb2d2d29f8481e0fc` | 45584 |
+| data/signing_readers/reader_parity.json | signing-reader hazard and repair package | `b070f5257e359bac25cb68b386bf230db9d5d6e2010027ddbc5c3fec3b2e7a49` | 46702 |
 | data/manifests/h4_signoff.json | H4 signoff state | `1b02029bea3b4a096f12e40d50a7f93d550af323f9a5f88df7ae4831f3bd6b23` | 703 |
 | data/manifests/h4_operator_key.json | H4 operator key state | `072dede09f200e051480dd69c463b13354e9b4b438274825c73669ae5abbf71a` | 585 |
 | data/manifests/h4_signoff_packet.json | H4 evidence packet | `dff81a25606277453014c1ab7bd521aa003a38bc720d067a62fbe24e80f8edce` | 75933 |
@@ -2470,7 +2470,7 @@ Relation to the package phases below: these rows are the canonical row-level own
 | data/manifests/statute_report_adoption.json | statute-mutant adoption state | `ba3e72a3fe7cf8946c58e075c12401677053919d8624d57454e7ae5331d6acf7` | 12502 |
 | data/manifests/named_defects_report.json | old named-defect report state | `0bf9ebc1be2f3989735c9165303432ff5230b7aebfcbfd66d353736af410a099` | 45162 |
 | data/manifests/gb_renewal_record.json | G-b renewal decision state | `342a4f7c6cd947cd66b7d82f31dc91a819b6ce17a517eb621d39515732aea973` | 646 |
-| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `25cba0223120ca56d9cd2a8ab85bad2caee3d61d4c207637ec2cc4fb6bfd77e3` | 101626 |
+| data/integration/merge_validation_structural_barrier/wave9-integrated.json | push-gate installation and merge-chain policy packet | `0bffd2c0eb8e0499e90897c39a58761c6334bbe177c3b78f2e434bbd950c06a2` | 101626 |
 | scripts/operator_execution_runbook.py | this generator | `a5d71c97d464fd610cf8dabdad20f8cb95523563a2ff0f24beacb2287b145cb4` | 126007 |
 | data/integration/validate_receipts/1257559e6af5d17e06a54602ce47bcb8892dacba.json | commit-scoped local validation receipt inventory | `d5118c21304843b60a78509c9b03f1fd27e4c80e5e3c12b6c3e8d93b5bf79658` | 5056 |
 | data/integration/validate_receipts/1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json | commit-scoped local validation receipt inventory | `519391e61a9ba12be3604f526d3eeb3f3c97659ae7a8d60ff6d69e8138ab9e86` | 5482 |

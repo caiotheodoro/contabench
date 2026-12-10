@@ -117,27 +117,27 @@ Rehearsal: 5 of 5 scenarios held, in 1 invocation of commit `054b546` (0 paths d
 | Policy | Walked alone | Walked in a pair | T1-Real rows predicted to move | README rows predicted to change | Withdrawn pilot rows read differently | Files predicted stale | Files the walk moved | Focused tests failing after the walk | Sentences that stop being true | Hostile probes the tree reads / of them refused | Walk restored every byte | Gate refuses a signature of it alone today |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `number_any` | the tree | none | 0 | 0 | 0 | 0 | not walked | not walked | 0 | 14 / 0 | not walked | no |
-| `number_plain` | yes | none | 0 | 0 | 0 | 25 | 6 | 7 | 3 | 14 / 2 | yes | no |
-| `string_only` | yes | `string_only_and_one_object_bare_or_fenced` | 0 | 0 | 0 | 25 | 6 | 9 | 3 | 14 / 3 | yes | no |
+| `number_plain` | yes | none | 0 | 0 | 0 | 26 | 6 | 7 | 3 | 14 / 2 | yes | no |
+| `string_only` | yes | `string_only_and_one_object_bare_or_fenced` | 0 | 0 | 0 | 26 | 6 | 9 | 3 | 14 / 3 | yes | no |
 
 `t1_real_envelope`:
 
 | Policy | Walked alone | Walked in a pair | T1-Real rows predicted to move | README rows predicted to change | Withdrawn pilot rows read differently | Files predicted stale | Files the walk moved | Focused tests failing after the walk | Sentences that stop being true | Hostile probes the tree reads / of them refused | Walk restored every byte | Gate refuses a signature of it alone today |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `first_to_last_brace` | the tree | none | 0 | 0 | 0 | 0 | not walked | not walked | 0 | 11 / 0 | not walked | no |
-| `object_first_then_text` | yes | none | 0 | 0 | 0 | 25 | 6 | 3 | 3 | 11 / 3 | yes | no |
-| `one_object_bare_or_fenced` | yes | `string_only_and_one_object_bare_or_fenced` | 31 | 3 | 0 | 28 | 9 | 5 | 4 | 11 / 4 | yes | no |
-| `one_bare_object` | no | none | 82 | 3 | 0 | 28 | not walked | not walked | 4 | 11 / 4 | not walked | yes |
+| `object_first_then_text` | yes | none | 0 | 0 | 0 | 26 | 6 | 3 | 3 | 11 / 3 | yes | no |
+| `one_object_bare_or_fenced` | yes | `string_only_and_one_object_bare_or_fenced` | 31 | 3 | 0 | 29 | 9 | 5 | 4 | 11 / 4 | yes | no |
+| `one_bare_object` | no | none | 82 | 3 | 0 | 29 | not walked | not walked | 4 | 11 / 4 | not walked | yes |
 
 ### 3. Prediction against walk
 
 | Scenario | Files predicted stale | Files the walk moved | In both | T1-Real rows predicted / walked | Summary values predicted / walked | README rows predicted / lines the walk added | Predicted README rows are the copy's rows |
 |---|---|---|---|---|---|---|---|
-| `amount_number_plain` | 25 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
-| `amount_string_only` | 25 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
-| `envelope_object_first_then_text` | 25 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
-| `envelope_one_object_bare_or_fenced` | 28 | 9 | 4 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
-| `string_only_and_one_object_bare_or_fenced` | 28 | 11 | 5 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
+| `amount_number_plain` | 26 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
+| `amount_string_only` | 26 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
+| `envelope_object_first_then_text` | 26 | 6 | 4 | 0 / 0 | 0 / 0 | 0 / 0 | yes |
+| `envelope_one_object_bare_or_fenced` | 29 | 9 | 4 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
+| `string_only_and_one_object_bare_or_fenced` | 29 | 11 | 5 | 31 / 31 | 39 / 39 | 3 / 3 | yes |
 
 Predicted stale and not moved by a walk (stale after a signature until its target runs):
 
@@ -146,6 +146,7 @@ Predicted stale and not moved by a walk (stale after a signature until its targe
 | `data/manifests/claims_gate_mutation.json` | make claims-mutation | 2 of 5 | no |
 | `data/manifests/decision_scope.json` | make decision-scope; it names the trees of past entries and follows the fingerprint when an entry is next written on the line | 5 of 5 | no |
 | `data/manifests/evidence_completion_matrix.json` | make evidence-completion-matrix | 5 of 5 | no |
+| `data/manifests/evidence_provenance.json` | make evidence-provenance | 5 of 5 | no |
 | `data/manifests/operator_evidence_endgame.json` | make operator-evidence-endgame | 5 of 5 | no |
 | `data/manifests/operator_evidence_execution_matrix.json` | make operator-evidence-execution-matrix | 5 of 5 | no |
 | `data/manifests/operator_evidence_reversal_atlas.json` | make operator-evidence-reversal-atlas | 5 of 5 | no |
