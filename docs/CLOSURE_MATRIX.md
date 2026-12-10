@@ -219,7 +219,7 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | N9 | every operator decision is open; no professional review, answers pending, no tag, stale G-b evidence | `issue-30-paper-choice`, `freeze:h4-reading-signed`, `issue-18-h4-operator-key`, `issue-31-loss-profiles`, `issue-25-amount-type`, `issue-25-t1real-envelope`, `issue-26-number-channel`, `issue-24-planalto-archive`, `freeze:leak-evidence-current`, `review-reviewers-engaged`, `freeze:model-arm-summary-on-current-gold`, `freeze:prereg-not-a-draft` | 12 of 12 |
 | N10 | the hosted run of the wave-5 head is not recorded in the tree (not numbered in the report: section 2 row Hosted CI, section 3 row 8) | `verifier5-n10-wave5-head-run-recorded` | 0 of 1 |
 
-### Entries D103 to D309 and the gates that carry what each left open
+### Entries D103 to D310 and the gates that carry what each left open
 
 | Entry | Gates | Open among them |
 |---|---|---|
@@ -430,4 +430,5 @@ The report is not in the tree; its SHA-256 is `c5050e568a6d4136ef6f234681150fb5c
 | D307 | none: the recording entry discloses the completed failed hosted run of the wave-21 D306 repair commit as temporary typed debt without exact evidence, records the matching completed failed local validation as an attributed statement, repairs the self-referential temporary-row packet ancestry and downstream bookkeeping without weakening a gate, expires no temporary row, executes no conversion or measurement, creates no validation of the recording commit, closes no gate and decides nothing | 0 of 0 |
 | D308 | none: the measurement-harness repair entry records the completed red no-git copy surface of the first controlled named-defect matrix, makes git-only validation tests skip explicitly only where no git metadata exists, changes no gate or measurement outcome, validates no commit, completes no matrix and decides nothing | 0 of 0 |
 | D309 | none: the receipt-adoption entry records completed red validation of the measurement-harness repair commit as ancestor evidence, adopts one red and one green local validate receipt through the controlled mechanism, enlarges exact portability pins without weakening them, validates no current commit, starts no matrix and decides nothing | 0 of 0 |
+| D310 | none: the red-validation recording entry preserves the completed two-test generated-cascade failure of the receipt-adoption head, rebuilds only bookkeeping/generated followers in dependency order without weakening a gate, validates no current commit, starts no matrix and decides nothing | 0 of 0 |
 <!-- END GENERATED: closure-matrix -->
