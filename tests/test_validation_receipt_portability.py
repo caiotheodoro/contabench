@@ -42,9 +42,15 @@ EXPECTED_RED_PORTABLE_RECEIPTS = frozenset(
         "b9b113752ec3f391cca4606ac1b3cee5878f7154",
         "1c5b8b6ad1cfae6203830f5baa96769d9f368a78",
         "6bffc9105af64c696a1cf4166eca6e1a1bc82f2a",
+        "3e9f46d5bd462be2919287d84b4edc544e29f253",
     }
 )
-EXPECTED_GREEN_PORTABLE_RECEIPTS = frozenset({"1257559e6af5d17e06a54602ce47bcb8892dacba"})
+EXPECTED_GREEN_PORTABLE_RECEIPTS = frozenset(
+    {
+        "1257559e6af5d17e06a54602ce47bcb8892dacba",
+        "4d838d4d711ee9a00e29796560cbb2d049a25747",
+    }
+)
 EXPECTED_PORTABLE_RECEIPTS = EXPECTED_RED_PORTABLE_RECEIPTS | EXPECTED_GREEN_PORTABLE_RECEIPTS
 EXPECTED_LEGACY_RECEIPTS = frozenset(
     {
@@ -60,6 +66,12 @@ EXPECTED_RECEIPT_DIR_FILES = frozenset(
         "1257559e6af5d17e06a54602ce47bcb8892dacba.attempt-1.log.gz",
         "1257559e6af5d17e06a54602ce47bcb8892dacba.json",
         "1257559e6af5d17e06a54602ce47bcb8892dacba.portable.json",
+        "3e9f46d5bd462be2919287d84b4edc544e29f253.attempt-1.log.gz",
+        "3e9f46d5bd462be2919287d84b4edc544e29f253.json",
+        "3e9f46d5bd462be2919287d84b4edc544e29f253.portable.json",
+        "4d838d4d711ee9a00e29796560cbb2d049a25747.attempt-1.log.gz",
+        "4d838d4d711ee9a00e29796560cbb2d049a25747.json",
+        "4d838d4d711ee9a00e29796560cbb2d049a25747.portable.json",
         "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.attempt-1.log.gz",
         "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.json",
         "1c5b8b6ad1cfae6203830f5baa96769d9f368a78.portable.json",

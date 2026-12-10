@@ -1,0 +1,136 @@
+{
+  "schema": "contabench.validate_receipt.v1",
+  "what": "One local run of the exit condition on one commit, written by scripts/integration_gate.py record-validate. Not a hosted run and not an observation of one; one machine, one interpreter.",
+  "receipt_format_revision": 2,
+  "evidence_class": "local_noncryptographic_controlled_environment",
+  "hosted_evidence": false,
+  "cryptographic_authenticity": false,
+  "sterile_environment": false,
+  "commit": "3e9f46d5bd462be2919287d84b4edc544e29f253",
+  "tree": "e5c61f3596ee735f4ffaecbfa710616ee6f99882",
+  "command": "make validate",
+  "rc": 2,
+  "mode": "in_place",
+  "clean_before": true,
+  "clean_after": true,
+  "python": "Python 3.12.16",
+  "environment": {
+    "schema": "contabench.validate_receipt_environment.v1",
+    "captured_utc": "2026-12-10T03:36:57Z",
+    "host": {
+      "system": "Linux",
+      "release": "6.8.0-1060-aws",
+      "machine": "x86_64",
+      "python_implementation": "CPython",
+      "hostname_recorded": false,
+      "username_recorded": false
+    },
+    "tools": {
+      "python": {
+        "name": "python",
+        "version_output_first_line": "Python 3.12.16",
+        "executable_location_class": "outside_recorder_checkout",
+        "executable_path_recorded": false,
+        "executable_sha256": "584e018b4a228c47708e5cd25a415b6192746faa5e31ae7f108cb0cfe7a4716c",
+        "executable_bytes": 31059872,
+        "executable_digest_error": null
+      },
+      "pytest": {
+        "name": "pytest",
+        "version_output_first_line": "pytest 9.2.0",
+        "executable_location_class": "recorder_tree_virtualenv",
+        "executable_path_recorded": false,
+        "executable_sha256": "f0423909f891f7829c3e9e6314645249d753fd2089b6c2e497032627745bee7f",
+        "executable_bytes": 369,
+        "executable_digest_error": null
+      },
+      "ruff": {
+        "name": "ruff",
+        "version_output_first_line": "ruff 0.17.6",
+        "executable_location_class": "recorder_tree_virtualenv",
+        "executable_path_recorded": false,
+        "executable_sha256": "8fb6a01bcc4c3e610aeb445642d4dbd928889bb0aee66aad50bbf9606414757d",
+        "executable_bytes": 24536896,
+        "executable_digest_error": null
+      }
+    },
+    "python_distributions": {
+      "sha256": "bc7ad12fb10b1c82e036c1bbeccb733d52d0e01ce0446040a2427b7e43bf8500",
+      "distribution_count": 20,
+      "error": null
+    },
+    "environment_control": {
+      "kind": "controlled_allowlist_not_sterile",
+      "passed_variable_names": [
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "LOGNAME",
+        "PATH",
+        "PYTEST_WORKERS",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONNOUSERSITE",
+        "SHELL",
+        "USER"
+      ],
+      "fixed_values": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTHONNOUSERSITE": "1",
+        "LC_ALL": "C.UTF-8",
+        "PYTEST_WORKERS": "auto"
+      },
+      "values_recorded": false,
+      "inherited_variable_count": 34,
+      "inherited_variables_passed_count": 6,
+      "dropped_variable_count": 28,
+      "sensitive_named_dropped_count": 1,
+      "agent_or_test_prefixed_dropped_count": 3,
+      "dropped_variable_names_recorded": false,
+      "meaning": "the validate process received only the named operational variables plus fixed Python/locale/test-scheduling settings; inherited values, including any secret values, are not evidence content"
+    },
+    "boundary": {
+      "source": {
+        "class": "in_place_clean_worktree",
+        "exact_git_tree": true,
+        "working_tree_might_contain_ignored_files": true
+      },
+      "toolchain": {
+        "class": "recorder_or_tree_tools_in_place",
+        "fresh_environment_constructed": false,
+        "integrator_tool_environment_used": true
+      },
+      "scratch_is_not_sterile": true,
+      "sterile_environment": false,
+      "not_sterile_because": [
+        "the compiler/interpreter, pytest, ruff and installed distributions are host or recorder tools, not freshly constructed inside the scratch clone",
+        "a controlled environment allowlist is not a clean-room operating system, container, hosted runner or cryptographic witness",
+        "in-place mode can also be influenced by ignored files even when git porcelain is clean"
+      ]
+    }
+  },
+  "started_utc": "2026-12-10T03:36:57Z",
+  "ended_utc": "2026-12-10T03:56:16Z",
+  "tail": [
+    "tests/test_operator_evidence_endgame.py:39: AssertionError",
+    "=========================== short test summary info ============================",
+    "FAILED tests/test_evidence_provenance.py::test_the_committed_manifest_and_block_are_what_the_tree_gives",
+    "FAILED tests/test_operator_execution_runbook.py::test_committed_runbook_files_are_what_the_tree_gives",
+    "FAILED tests/test_review_operator_packet.py::test_record_and_document_are_what_this_tree_gives",
+    "FAILED tests/test_review_operator_packet.py::test_operator_file_hashes_are_exactly_the_committed_bytes",
+    "FAILED tests/test_merge_validation_structural_barrier.py::test_the_committed_packet_and_document_block_are_current",
+    "FAILED tests/test_owner_operator_prerequisites.py::test_committed_outputs_are_what_the_tree_gives",
+    "FAILED tests/test_operator_evidence_endgame.py::test_committed_outputs_are_what_the_tree_gives",
+    "make[1]: *** [Makefile:24: test] Error 1",
+    "make[1]: Leaving directory '<tree>'",
+    "make: *** [Makefile:307: validate] Error 2"
+  ],
+  "progress": {
+    "file": "progress/3e9f46d5bd462be2919287d84b4edc544e29f253.json",
+    "machine_local_path_recorded": false,
+    "attempt": 1,
+    "schema": "contabench.validate_receipt_progress.v1",
+    "interrupted_attempts_before_this_one": 0
+  }
+}
